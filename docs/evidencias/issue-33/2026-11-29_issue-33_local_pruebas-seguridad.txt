@@ -1,1 +1,6 @@
+NOTICE:  OK 1: la API lee datos, pero no borra tablas, no hace DELETE y no crea tablas
+NOTICE:  OK 2: los 100000 destinatarios tienen teléfono y dirección cifrados
+NOTICE:  OK 3: sin la llave, descifrar() falla con ZN007
+NOTICE:  OK 4: el trigger cifra al guardar, deja la máscara ******4567 y descifrar() regresa el original
+NOTICE:  OK 5: análisis no lee destinatario ni contraseñas ni escribe; la vista da D-54591746e04c y ******3708
 Pruebas del #33 terminadas: todo OK.
