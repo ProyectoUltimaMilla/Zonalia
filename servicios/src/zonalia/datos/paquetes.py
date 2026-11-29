@@ -118,6 +118,10 @@ class RepositorioAsignaciones:
         conexion = self._conectar()
         try:
             with conexion.cursor() as cursor:
+                # Quién asigna, para el historial del trigger del #11 (solo esta transacción).
+                cursor.execute(
+                    "SELECT set_config('zonalia.usuario_id', %s, true)", (str(asignado_por),)
+                )
                 cursor.execute(
                     "CALL asignar_paquete(%s, %s, %s, %s, %s)",
                     (zona_id, paquete_id, repartidor_id, asignado_por, fecha),

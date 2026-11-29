@@ -31,3 +31,7 @@ class UsuarioDuplicadoError(ZonaliaError):
 
 class UsuarioNoEncontradoError(ZonaliaError):
     """El usuario que se quiere consultar o cambiar no existe (#28)."""
+
+
+class PaqueteAjenoError(ZonaliaError):
+    """El paquete no está en la ruta de hoy del repartidor que intenta confirmarlo (#27)."""
