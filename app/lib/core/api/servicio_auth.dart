@@ -10,7 +10,7 @@ class Credenciales {
 
 /// Habla con POST /auth/login de la API (#13).
 class ServicioAuth {
-  ServicioAuth([ClienteApi? api]) : _api = api ?? ClienteApi();
+  ServicioAuth(this._api);
 
   final ClienteApi _api;
 

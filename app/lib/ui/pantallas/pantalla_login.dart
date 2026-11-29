@@ -21,7 +21,8 @@ class _PantallaLoginState extends State<PantallaLogin> {
   final _formulario = GlobalKey<FormState>();
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
-  late final ServicioAuth _servicio = widget.servicio ?? ServicioAuth();
+  late final ServicioAuth _servicio =
+      widget.servicio ?? ServicioAuth(context.read<ClienteApi>());
   bool _cargando = false;
   bool _ocultar = true;
   String? _error;
