@@ -1,0 +1,6 @@
+HTTP/1.1 301 Moved Permanently
+Server: nginx
+Date: Sun, 29 Nov 2026 19:09:03 GMT
+{"estado":"ok"}
+sin la CA: certificado no confiable (correcto)
+('zonalia_api', True, 'TLSv1.3')

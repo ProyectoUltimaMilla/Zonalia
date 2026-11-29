@@ -54,4 +54,7 @@ def conninfo_desde_entorno() -> str:
         user=os.environ.get("POSTGRES_API_USER", ""),
         password=os.environ.get("POSTGRES_API_PASSWORD", ""),
         options=opciones_llave(),
+        # TLS (#26): en N1 se verifica el certificado de la base con la CA interna.
+        sslmode=os.environ.get("POSTGRES_SSLMODE", "prefer"),
+        sslrootcert=os.environ.get("POSTGRES_SSLROOTCERT") or None,
     )
