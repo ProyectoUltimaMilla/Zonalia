@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zonalia (#26, #35): la API usa un certificado de la CA interna del equipo
+     (infra/tls). Android solo confía en los certificados del sistema; esto le dice que
+     también confíe en los que el usuario instaló a mano (Ajustes > Seguridad >
+     Instalar certificado > Certificado de CA). HTTP sin cifrar sigue prohibido. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
