@@ -54,8 +54,7 @@ erDiagram
 
 ## Fragmentación
 
-- **Horizontal:** `paquete` está declarada con `PARTITION BY LIST (zona_id)`. Por ahora todo cae en la partición `paquete_sin_zona`. En el issue #12, cuando el equipo cierre las zonas (#9), se crea una partición por zona y se registra en `directorio_fragmentos`.
-- **Vertical:** `destinatario` separa los datos personales del paquete. Comparte su llave, así que se une 1 a 1 sin perder información.
+- **Horizontal:** `paquete` está declarada con `PARTITION BY LIST (zona_id)` y tiene una partición por zona (`paquete_z1_centro` a `paquete_z5_poniente`, #12). `paquete_sin_zona` queda como partición por omisión y debe estar vacía. Dónde vive cada partición lo dice `directorio_fragmentos`.
 
 ## Reglas en la base: procedimiento, funciones y triggers (#11)
 
