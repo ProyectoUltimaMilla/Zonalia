@@ -6,7 +6,8 @@ COPY pyproject.toml ./
 COPY src ./src
 RUN pip install --no-cache-dir .
 
-RUN useradd --create-home zonalia
+RUN useradd --create-home zonalia \
+    && mkdir -p /app/evidencias && chown zonalia /app/evidencias
 USER zonalia
 
 EXPOSE 8000
