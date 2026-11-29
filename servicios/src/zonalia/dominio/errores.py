@@ -23,3 +23,11 @@ class DireccionInvalidaError(ZonaliaError):
 
 class TransicionInvalidaError(ZonaliaError):
     """El paquete no puede pasar de su estado actual al que se pide (ZN001, ZN003)."""
+
+
+class UsuarioDuplicadoError(ZonaliaError):
+    """Ya existe un usuario con ese nombre de usuario (#28)."""
+
+
+class UsuarioNoEncontradoError(ZonaliaError):
+    """El usuario que se quiere consultar o cambiar no existe (#28)."""
