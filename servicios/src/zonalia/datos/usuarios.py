@@ -36,6 +36,15 @@ class RepositorioUsuariosPostgres:
         return UsuarioGuardado(*fila) if fila else None
 
 
+def opciones_llave() -> str | None:
+    """Manda la llave de cifrado del destinatario (#33) como variable de la sesión.
+
+    La llave nunca se guarda en la base: solo viaja en cada conexión de la API.
+    """
+    llave = os.environ.get("LLAVE_CIFRADO_DESTINATARIO", "")
+    return f"-c zonalia.llave_cifrado={llave}" if llave else None
+
+
 def conninfo_desde_entorno() -> str:
     """Arma la conexión con las variables del .env. Usa el primer host de POSTGRES_HOSTS."""
     host = os.environ.get("POSTGRES_HOSTS", "localhost").split(",")[0].strip()
@@ -44,4 +53,5 @@ def conninfo_desde_entorno() -> str:
         dbname=os.environ.get("POSTGRES_DB", "zonalia"),
         user=os.environ.get("POSTGRES_API_USER", ""),
         password=os.environ.get("POSTGRES_API_PASSWORD", ""),
+        options=opciones_llave(),
     )
