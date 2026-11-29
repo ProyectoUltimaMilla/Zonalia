@@ -326,6 +326,11 @@ def cargar(datos: Datos, conninfo: str, reiniciar: bool = False) -> None:  # pra
         if reiniciar:
             nombres = sql.SQL(", ").join(sql.Identifier(t) for t in tablas)
             cursor.execute(sql.SQL("TRUNCATE {} RESTART IDENTITY CASCADE").format(nombres))
+        # El trigger del #33 cifra teléfono y dirección al copiar; necesita la llave en la sesión.
+        llave = os.environ.get("LLAVE_CIFRADO_DESTINATARIO", "")
+        if len(llave) < 32:
+            raise SystemExit("Falta LLAVE_CIFRADO_DESTINATARIO en el .env (32 caracteres o más).")
+        cursor.execute("SELECT set_config('zonalia.llave_cifrado', %s, false)", (llave,))
         cursor.execute("SELECT count(*) FROM paquete")
         if cursor.fetchone()[0]:
             raise SystemExit("La base ya tiene paquetes. Usa --reiniciar para vaciarla antes.")

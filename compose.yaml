@@ -17,6 +17,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD}
       POSTGRES_REPLICACION_USER: ${POSTGRES_REPLICACION_USER}
       POSTGRES_REPLICACION_PASSWORD: ${POSTGRES_REPLICACION_PASSWORD}
+      # Cuentas de la API y de análisis (#33): 009_roles.sql las crea al arrancar por primera vez.
+      POSTGRES_API_USER: ${POSTGRES_API_USER}
+      POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD}
+      POSTGRES_ANALISIS_USER: ${POSTGRES_ANALISIS_USER}
+      POSTGRES_ANALISIS_PASSWORD: ${POSTGRES_ANALISIS_PASSWORD}
     volumes:
       - db-datos:/var/lib/postgresql/data
       - ./db/esquema:/docker-entrypoint-initdb.d:ro
@@ -32,7 +37,7 @@ services:
     restart: unless-stopped
 
   # Réplica de n2 por la VPN (#19). Su volumen se llena una sola vez con
-  # pg_basebackup (ver db/replicacion/README.md); después arranca como réplica.
+  # pg_basebackup (ver docs/bd/replicacion.md); después arranca como réplica.
   db-replica:
     image: postgres:16
     profiles: ["n3"]
@@ -84,6 +89,7 @@ services:
       MONGO_USER: ${MONGO_USER}
       MONGO_PASSWORD: ${MONGO_PASSWORD}
       MONGO_HOST: ${MONGO_HOST}
+      LLAVE_CIFRADO_DESTINATARIO: ${LLAVE_CIFRADO_DESTINATARIO}
       JWT_SECRETO: ${JWT_SECRETO}
       JWT_MINUTOS_EXPIRACION: ${JWT_MINUTOS_EXPIRACION}
       CORS_ORIGENES: ${CORS_ORIGENES}
