@@ -12,7 +12,14 @@ N2 (primario) envía cada cambio a N3 (réplica) en vivo por la VPN (*streaming 
 ## Cómo se arma
 
 1. N2: `docker compose --profile n2 up -d db` con `IP_PUBLICACION_DB=10.10.0.2` y luego `db/replicacion/primario.sql`.
-2. N3: `pg_basebackup` con `docker compose --profile n3 run …` y luego `docker compose --profile n3 up -d db-replica`.
+2. N3, con `PRIMARIO_HOST=10.10.0.2` en el `.env`, copia la base del primario y arranca como réplica:
+
+   ```bash
+   docker compose --profile n3 run --rm --no-deps --user postgres --entrypoint bash db-replica -c 'pg_basebackup -h "$PRIMARIO_HOST" -U "$POSTGRES_REPLICACION_USER" -D /var/lib/postgresql/data -R -S replica_n3 -X stream -P'
+   docker compose --profile n3 up -d db-replica
+   ```
+
+   Para la réplica síncrona del ADR-002, en N2: `ALTER SYSTEM SET synchronous_standby_names = '*';` y `SELECT pg_reload_conf();`. Sin este paso la réplica queda asíncrona.
 3. Estado en cualquiera de los dos: `db/replicacion/estado.sql`.
 
 ## Resultados
@@ -29,4 +36,4 @@ Ensayo del 26 de noviembre con las dos bases en una sola laptop (evidencia en `d
 | Tiempo por cambio confirmado | 0.59 ms asíncrona, 1.42 ms síncrona |
 | N3 detenido con réplica síncrona | El cambio en N2 espera (191 s en la prueba) y se completa solo al volver N3 |
 
-La prueba de falla (apagar N2 y promover N3) es el #25.
+La prueba de falla (apagar N2 y promover N3) está en [prueba-falla.md](prueba-falla.md) (#25).

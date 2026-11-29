@@ -19,6 +19,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD}
       POSTGRES_REPLICACION_USER: ${POSTGRES_REPLICACION_USER}
       POSTGRES_REPLICACION_PASSWORD: ${POSTGRES_REPLICACION_PASSWORD}
+      # Cuenta del vigilante (#25): 010_vigilante.sql la crea al arrancar por primera vez.
+      VIGILANTE_USER: ${VIGILANTE_USER}
+      VIGILANTE_PASSWORD: ${VIGILANTE_PASSWORD}
       # Cuentas de la API y de análisis (#33): 009_roles.sql las crea al arrancar por primera vez.
       POSTGRES_API_USER: ${POSTGRES_API_USER}
       POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD}
@@ -134,6 +137,25 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    restart: unless-stopped
+
+  # Vigilante de la base en N1 (#25, ADR-004): si N1 y N3 dejan de ver a N2, promueve N3.
+  vigilante:
+    build: ./servicios
+    profiles: ["n1"]
+    command: ["python", "-m", "zonalia.vigilante"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      VIGILANTE_USER: ${VIGILANTE_USER}
+      VIGILANTE_PASSWORD: ${VIGILANTE_PASSWORD}
+      VIGILANTE_N2: ${VIGILANTE_N2:-10.10.0.2}
+      VIGILANTE_N3: ${VIGILANTE_N3:-10.10.0.3}
+      VIGILANTE_SEGUNDOS: ${VIGILANTE_SEGUNDOS:-5}
+      VIGILANTE_FALLAS: ${VIGILANTE_FALLAS:-3}
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-verify-full}
+      POSTGRES_SSLROOTCERT: /tls/ca.crt
+    volumes:
+      - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
     restart: unless-stopped
 
   # IDS pasivo en N1 (#24): mira el tráfico que llega a Nginx y anota alertas, no bloquea.
