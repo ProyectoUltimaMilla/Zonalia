@@ -1,0 +1,112 @@
+[
+  {
+    "guia": "JT9900000001",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "Persona Ficticia Uno",
+    "telefono": "4490000001",
+    "calle_numero": "Calle Uno 101",
+    "referencias": "",
+    "colonia": "Aguascalientes Centro",
+    "codigo_postal": "20000",
+    "peso_kg": "1.20"
+  },
+  {
+    "guia": "JT9900000002",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "Persona Ficticia Dos",
+    "telefono": "4490000002",
+    "calle_numero": "Calle Dos 202",
+    "referencias": "Portón negro",
+    "colonia": "  colinas del rio ",
+    "codigo_postal": "20010",
+    "peso_kg": "2.50"
+  },
+  {
+    "guia": "JT9900000003",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "Persona Ficticia Tres",
+    "telefono": "4490000003",
+    "calle_numero": "Calle Tres 303",
+    "referencias": "",
+    "colonia": "OLIVARES SANTANA",
+    "codigo_postal": "20010",
+    "peso_kg": ""
+  },
+  {
+    "guia": "JT9900000004",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "Persona Ficticia Cuatro",
+    "telefono": "4490000004",
+    "calle_numero": "Calle Cuatro 404",
+    "referencias": "",
+    "colonia": " Buenos Aires",
+    "codigo_postal": "20020",
+    "peso_kg": "0.80"
+  },
+  {
+    "guia": "JT9900000005",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "Persona Ficticia Cinco",
+    "telefono": "4490000005",
+    "calle_numero": "Calle Cinco 505",
+    "referencias": "",
+    "colonia": "Aguascalientes Centro",
+    "codigo_postal": "2000",
+    "peso_kg": "1.00"
+  },
+  {
+    "guia": "JT9900000006",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "Persona Ficticia Seis",
+    "telefono": "4490000006",
+    "calle_numero": "Calle Seis 606",
+    "referencias": "",
+    "colonia": "Colonia Inventada",
+    "codigo_postal": "99999",
+    "peso_kg": "1.00"
+  },
+  {
+    "guia": "JT9900000007",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "Persona Ficticia Siete",
+    "telefono": "4490000007",
+    "calle_numero": "Calle Siete 707",
+    "referencias": "",
+    "colonia": "Buenos Aires",
+    "codigo_postal": "20010",
+    "peso_kg": "1.00"
+  },
+  {
+    "guia": "JT9900000008",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "",
+    "telefono": "4490000008",
+    "calle_numero": "Calle Ocho 808",
+    "referencias": "",
+    "colonia": "Aguascalientes Centro",
+    "codigo_postal": "20000",
+    "peso_kg": "1.00"
+  },
+  {
+    "guia": "JT9900000009",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "Persona Ficticia Nueve",
+    "telefono": "4490000009",
+    "calle_numero": "Calle Nueve 909",
+    "referencias": "",
+    "colonia": "Aguascalientes Centro",
+    "codigo_postal": "20000",
+    "peso_kg": "-3"
+  },
+  {
+    "guia": "JT9900000002",
+    "fecha_recepcion": "2026-11-26",
+    "destinatario": "Persona Ficticia Dos",
+    "telefono": "4490000002",
+    "calle_numero": "Calle Dos 202",
+    "referencias": "Portón negro",
+    "colonia": "Colinas del Río",
+    "codigo_postal": "20010",
+    "peso_kg": "2.50"
+  }
+]

@@ -1,0 +1,11 @@
+guia,fecha_recepcion,destinatario,telefono,calle_numero,referencias,colonia,codigo_postal,peso_kg
+JT9900000001,2026-11-26,Persona Ficticia Uno,4490000001,Calle Uno 101,,Aguascalientes Centro,20000,1.20
+JT9900000002,2026-11-26,Persona Ficticia Dos,4490000002,Calle Dos 202,Portón negro,  colinas del rio ,20010,2.50
+JT9900000003,2026-11-26,Persona Ficticia Tres,4490000003,Calle Tres 303,,OLIVARES SANTANA,20010,
+JT9900000004,2026-11-26,Persona Ficticia Cuatro,4490000004,Calle Cuatro 404,, Buenos Aires,20020,0.80
+JT9900000005,2026-11-26,Persona Ficticia Cinco,4490000005,Calle Cinco 505,,Aguascalientes Centro,2000,1.00
+JT9900000006,2026-11-26,Persona Ficticia Seis,4490000006,Calle Seis 606,,Colonia Inventada,99999,1.00
+JT9900000007,2026-11-26,Persona Ficticia Siete,4490000007,Calle Siete 707,,Buenos Aires,20010,1.00
+JT9900000008,2026-11-26,,4490000008,Calle Ocho 808,,Aguascalientes Centro,20000,1.00
+JT9900000009,2026-11-26,Persona Ficticia Nueve,4490000009,Calle Nueve 909,,Aguascalientes Centro,20000,-3
+JT9900000002,2026-11-26,Persona Ficticia Dos,4490000002,Calle Dos 202,Portón negro,Colinas del Río,20010,2.50
