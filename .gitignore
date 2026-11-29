@@ -4,6 +4,8 @@
 *.key
 *.crt
 *.p12
+*.srl
+infra/tls/certs/
 *.jks
 *.keystore
 wg*.conf
