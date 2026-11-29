@@ -46,10 +46,18 @@ def opciones_llave() -> str | None:
 
 
 def conninfo_desde_entorno() -> str:
-    """Arma la conexión con las variables del .env. Usa el primer host de POSTGRES_HOSTS."""
-    host = os.environ.get("POSTGRES_HOSTS", "localhost").split(",")[0].strip()
+    """Arma la conexión con las variables del .env.
+
+    POSTGRES_HOSTS trae N2 y N3 (#25). libpq los prueba en orden y se queda con el que
+    acepta escrituras (target_session_attrs=read-write): si N2 se cae y el vigilante
+    promueve a N3, la API sigue sin cambiar nada. connect_timeout evita esperar mucho
+    a un nodo apagado.
+    """
+    hosts = ",".join(h.strip() for h in os.environ.get("POSTGRES_HOSTS", "localhost").split(","))
     return psycopg.conninfo.make_conninfo(
-        host=host,
+        host=hosts,
+        target_session_attrs="read-write",
+        connect_timeout=int(os.environ.get("POSTGRES_TIMEOUT", "3")),
         dbname=os.environ.get("POSTGRES_DB", "zonalia"),
         user=os.environ.get("POSTGRES_API_USER", ""),
         password=os.environ.get("POSTGRES_API_PASSWORD", ""),
