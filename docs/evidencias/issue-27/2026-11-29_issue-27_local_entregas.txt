@@ -1,0 +1,12 @@
+1. GET /mi-ruta como rep01: 200, 12 paradas
+   primera: zona 1, paquete 99860, estado asignado, teléfono descifrado 4492509859
+2. POST /mi-ruta/iniciar: 200 {'paquetes_en_ruta': 12}
+3. Entrega con foto y ubicación: 201, entrega 99811, repetida=False, evento en MongoDB=True
+4. La misma confirmación otra vez: 200, entrega 99811, repetida=True (debe ser la misma entrega)
+5. Intento fallido con motivo: 201, resultado fallido
+6. Paquete que no es de rep01: 403 {'detail': 'El paquete 50000 no está en tu ruta de hoy'}
+7. Verificación como supervisor1: 200 {'tiene_foto': True, 'foto_integra': True, 'firma_valida': True}
+8. Historial del paquete entregado:
+   recibido -> asignado por admin
+   asignado -> en_ruta por rep01
+   en_ruta -> entregado por rep01

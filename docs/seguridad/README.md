@@ -7,6 +7,7 @@ Documentación de seguridad del sistema (lineamientos IV-d). Las configuraciones
 | `riesgos.md` | Tríada CIA: activos, vulnerabilidades, amenazas, defensas, incluida la IA como riesgo | IV-d1 | #10 | Hugo |
 | `marco-legal.md` | Leyes aplicables a los datos personales del sistema | Entrega 2 | #17 | Hugo |
 | `bitacora-accesos.md` | Cómo se registran los accesos a la API | IV-d4 | #16 | Hugo |
+| `firma-entregas.md` | Evidencia de entrega con huella SHA-256 y firma Ed25519 | IV-d5 | #27 | Jesús |
 | `trafico.md` | Análisis de tráfico (Wireshark o tcpdump) y bitácora de uso de red | IV-d4, d6 | #31 | Hugo |
 | `inyeccion.md` | Pruebas de inyección SQL y NoSQL | IV-e3 | #37 | Hugo |
 | `hackeo-etico.md` | nmap / OWASP ZAP: qué se encontró y qué se corrigió | IV-d7 | #47 | Hugo |
