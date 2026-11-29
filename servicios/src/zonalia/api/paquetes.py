@@ -7,6 +7,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 
+from zonalia.api.fechas import hoy
 from zonalia.api.seguridad import UsuarioActual, requiere_rol, usuario_actual
 from zonalia.datos.paquetes import (
     AsignacionHecha,
@@ -80,7 +81,7 @@ def crear_asignacion(
             datos.paquete_id,
             datos.repartidor_id,
             usuario.usuario_id,
-            datos.fecha or date.today(),
+            datos.fecha or hoy(),
         )
     except RepartidorSaturadoError as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
