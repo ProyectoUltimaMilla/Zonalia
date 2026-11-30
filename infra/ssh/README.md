@@ -1,0 +1,50 @@
+# SSH con llaves y sin administrador directo (#34)
+
+SSH sirve para administrar un nodo desde otra laptop por la VPN (por ejemplo, revisar la réplica en N3 sin ir a esa laptop). Se endurece así:
+
+- Solo con llave Ed25519: la contraseña se rechaza aunque sea correcta.
+- Sin entrar como root (macOS) ni como administrador directo.
+- 3 intentos y 30 segundos para autenticarse; sin reenvío de puertos.
+- El puerto 22 solo se abre desde la VPN (firewall, `infra/firewall/`).
+
+## 1. Llave de quien administra (en tu laptop)
+
+```powershell
+ssh-keygen -t ed25519 -C "zonalia-TU_NOMBRE"
+```
+
+Acepta la ruta que propone y ponle una frase. La llave privada (`id_ed25519`) nunca sale de tu laptop; solo compartes `id_ed25519.pub`.
+
+## 2. Servidor en el nodo
+
+**Windows** (PowerShell como administrador):
+
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+Copy-Item infra\ssh\sshd_zonalia.conf C:\ProgramData\ssh\sshd_zonalia.conf
+# El Include va AL INICIO: sshd se queda con el primer valor que lee, y al final caería dentro del bloque "Match Group administrators".
+$c = Get-Content C:\ProgramData\ssh\sshd_config; Set-Content C:\ProgramData\ssh\sshd_config (@("Include sshd_zonalia.conf") + $c)
+# En Windows, las llaves de cuentas administradoras van en este archivo:
+Add-Content C:\ProgramData\ssh\administrators_authorized_keys "LA_LLAVE_PUBLICA"
+icacls C:\ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "Administradores:F" /grant "SYSTEM:F"
+Start-Service sshd; Set-Service sshd -StartupType Automatic
+```
+
+**macOS**: **Ajustes del Sistema → General → Compartir → Sesión remota** (activado, solo tu usuario) y luego:
+
+```bash
+# 000- para que se lea antes que 100-macos.conf: sshd se queda con el primer valor que lee.
+sudo cp infra/ssh/sshd_zonalia.conf /etc/ssh/sshd_config.d/000-zonalia.conf
+mkdir -p ~/.ssh && echo "LA_LLAVE_PUBLICA" >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+sudo launchctl kickstart -k system/com.openssh.sshd
+sudo sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|maxauthtries)'
+```
+
+## 3. Prueba
+
+Desde otra laptop por la VPN:
+
+```powershell
+ssh USUARIO@10.10.0.2                                                       # entra con la llave
+ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password USUARIO@10.10.0.2   # Permission denied (publickey)
+```
