@@ -58,6 +58,27 @@ docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d 
 
 Cómo se protege la evidencia: `docs/seguridad/firma-entregas.md`.
 
+## Importar manifiestos (#30)
+
+`POST /manifiestos` (supervisor o admin) recibe el manifiesto del día como archivo `.csv` o `.json` (máximo 2 MB) y la `paqueteria_id` (1 = J&T Express). Usa los importadores del #22 con el catálogo de colonias de la base, guarda en una sola transacción el manifiesto, los paquetes en la partición de su zona y los destinatarios (el trigger del #33 cifra teléfono y dirección), y responde:
+
+```json
+{"manifiesto_id": 145, "guardados": 4, "duplicados_en_archivo": 1, "rechazados": [{"guia": "JT9900000005", "motivo": "Código postal inválido: '2000'"}]}
+```
+
+| Código | Cuándo |
+| --- | --- |
+| `201` | Se guardó al menos un paquete |
+| `409` | Ese archivo ya se importó para esa paquetería, o todas sus guías ya estaban registradas |
+| `413` / `415` | Archivo de más de 2 MB o que no es `.csv` ni `.json` |
+| `422` | Faltan columnas, el JSON no es una lista o ninguna fila es válida (con la lista de rechazados) |
+
+Para probarlo con el manifiesto de ejemplo, primero guarda el token del supervisor en `$env:TOKEN` (sale de `POST /auth/login`):
+
+```powershell
+curl.exe --cacert ..\infra\tls\certs\ca.crt -H "Authorization: Bearer $env:TOKEN" -F archivo=@tests/datos/manifiesto_sucio.csv https://localhost/manifiestos
+```
+
 ## Generador de datos sintéticos (#15)
 
 Crea 100 000 paquetes ficticios con semilla fija (la misma semilla da siempre los mismos datos): destinatarios inventados con Faker, un manifiesto por día en CSV y JSON, rutas, asignaciones, entregas y el historial de estados. Las colonias y zonas son las del catálogo de `db/catalogos/` (#9). Ningún dato es real.
