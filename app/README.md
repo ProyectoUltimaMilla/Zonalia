@@ -1,7 +1,41 @@
 # app
 
-Aplicación Flutter para Android, web y escritorio (lineamientos IV-c). Responsable principal: Jesús.
+Aplicación Flutter para Android, web y Windows de escritorio (lineamientos IV-c). Responsable principal: Jesús.
 
 - Se crea en el issue #14 (esqueleto). Las pantallas llegan en #23, #35, #38, #40, #42 y #43; la persistencia local en #41; las compilaciones en #46.
 - Las pruebas de widgets van en `app/test/`.
 - La decisión de manejo de estado se documenta en `docs/decisiones/` (ADR-006).
+
+## Cómo correrla
+
+```powershell
+cd app
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d chrome
+```
+
+La app habla con la API por HTTPS (Nginx, #26). Por omisión usa `https://localhost`; en el teléfono o en otra laptop se le pasa la IP de N1 en la VPN:
+
+```powershell
+flutter run -d <tu-telefono> --dart-define=API_URL=https://10.10.0.1
+```
+
+## Confiar en la CA interna
+
+El certificado de la API lo firma la CA del equipo (`infra/tls/certs/ca.crt`), así que cada dispositivo tiene que confiar en ella una vez:
+
+- **Windows (escritorio y Chrome):** `certutil -user -addstore Root infra\tls\certs\ca.crt`
+- **Android:** copia `ca.crt` al teléfono y abre *Ajustes > Seguridad > Más ajustes > Instalar certificado > Certificado de CA*. `android/app/src/main/res/xml/network_security_config.xml` le dice a la app que confíe en los certificados instalados así.
+- **macOS:** abre `ca.crt` con Acceso a Llaveros y márcalo como *Confiar siempre*.
+
+## Pantallas del repartidor (#35)
+
+| Pantalla | Archivo | Qué hace |
+| --- | --- | --- |
+| Mis entregas | `lib/ui/pantallas/pantalla_repartidor.dart` | Ruta de hoy en orden, avance, botón *Iniciar ruta*, mensaje claro sin red |
+| Detalle | `lib/ui/pantallas/pantalla_parada.dart` | Destinatario, dirección, teléfono y los botones *Confirmar entrega* y *No se pudo entregar* |
+| Confirmación | `lib/ui/pantallas/pantalla_confirmar.dart` | Foto (cámara en Android, archivo en web y Windows), ubicación con captura manual si no hay permiso, motivo si falló |
+
+Cada confirmación lleva una clave de idempotencia (`lib/core/clave.dart`) que se crea al abrir la pantalla: si se corta la red y el repartidor vuelve a tocar *Enviar*, la API la guarda una sola vez.

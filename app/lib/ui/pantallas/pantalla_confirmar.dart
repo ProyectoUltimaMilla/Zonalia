@@ -1,0 +1,331 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/api/cliente_api.dart';
+import '../../core/api/servicio_ruta.dart';
+import '../../core/clave.dart';
+import '../../core/dispositivo/foto.dart';
+import '../../core/dispositivo/ubicacion.dart';
+import '../../core/modelos/parada.dart';
+import '../../estado/ruta_del_dia.dart';
+
+/// Motivos de una entrega fallida que el repartidor elige con un toque.
+const motivosFallo = [
+  'Nadie en casa',
+  'Dirección incorrecta o incompleta',
+  'El destinatario lo rechazó',
+  'Zona insegura o sin acceso',
+];
+
+/// Confirmación de una entrega (#35): foto, ubicación y, si falló, el motivo.
+class PantallaConfirmar extends StatefulWidget {
+  const PantallaConfirmar({
+    super.key,
+    required this.parada,
+    required this.resultado,
+  });
+
+  final Parada parada;
+
+  /// 'entregado' o 'fallido'.
+  final String resultado;
+
+  @override
+  State<PantallaConfirmar> createState() => _PantallaConfirmarState();
+}
+
+class _PantallaConfirmarState extends State<PantallaConfirmar> {
+  /// Se crea una vez por pantalla: si se reintenta el envío, la API ve la misma
+  /// clave y no guarda la entrega dos veces.
+  final String _clave = nuevaClave();
+  final _formulario = GlobalKey<FormState>();
+  final _latitud = TextEditingController();
+  final _longitud = TextEditingController();
+  final _motivoOtro = TextEditingController();
+
+  FotoTomada? _foto;
+  String? _motivo;
+  String? _avisoUbicacion;
+  bool _buscandoUbicacion = false;
+  bool _enviando = false;
+  String? _error;
+
+  bool get _esEntrega => widget.resultado == 'entregado';
+
+  @override
+  void initState() {
+    super.initState();
+    _buscarUbicacion();
+  }
+
+  @override
+  void dispose() {
+    _latitud.dispose();
+    _longitud.dispose();
+    _motivoOtro.dispose();
+    super.dispose();
+  }
+
+  Future<void> _buscarUbicacion() async {
+    setState(() {
+      _buscandoUbicacion = true;
+      _avisoUbicacion = null;
+    });
+    try {
+      final ubicacion = await context.read<ServicioUbicacion>().obtener();
+      _latitud.text = ubicacion.latitud.toStringAsFixed(6);
+      _longitud.text = ubicacion.longitud.toStringAsFixed(6);
+    } on ErrorUbicacion catch (e) {
+      _avisoUbicacion = e.mensaje;
+    } finally {
+      if (mounted) setState(() => _buscandoUbicacion = false);
+    }
+  }
+
+  Future<void> _tomarFoto() async {
+    final foto = await context.read<ServicioFoto>().tomar();
+    if (foto != null && mounted) setState(() => _foto = foto);
+  }
+
+  Future<void> _enviar() async {
+    if (!_formulario.currentState!.validate()) return;
+    if (_esEntrega && _foto == null) {
+      setState(() => _error = 'Falta la foto de evidencia.');
+      return;
+    }
+    setState(() {
+      _enviando = true;
+      _error = null;
+    });
+    final ruta = context.read<RutaDelDia>();
+    final navegador = Navigator.of(context);
+    final avisos = ScaffoldMessenger.of(context);
+    try {
+      final resultado = await ruta.servicio.confirmar(
+        Confirmacion(
+          parada: widget.parada,
+          resultado: widget.resultado,
+          clave: _clave,
+          foto: _foto?.bytes,
+          nombreFoto: _foto?.nombre ?? 'evidencia.jpg',
+          motivo: _motivo == 'Otro' ? _motivoOtro.text : _motivo,
+          latitud: double.tryParse(_latitud.text),
+          longitud: double.tryParse(_longitud.text),
+        ),
+      );
+      ruta.marcar(widget.parada, widget.resultado);
+      avisos.showSnackBar(
+        SnackBar(
+          content: Text(
+            resultado.repetida
+                ? 'Esta confirmación ya estaba guardada.'
+                : _esEntrega
+                ? 'Entrega confirmada.'
+                : 'Entrega fallida registrada.',
+          ),
+        ),
+      );
+      navegador.popUntil((r) => r.isFirst);
+    } on ErrorApi catch (e) {
+      setState(
+        () => _error = e.codigo == 0
+            ? '${e.mensaje} Tus datos siguen aquí: toca Enviar otra vez.'
+            : e.mensaje,
+      );
+    } finally {
+      if (mounted) setState(() => _enviando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_esEntrega ? 'Confirmar entrega' : 'No se pudo entregar'),
+      ),
+      body: Form(
+        key: _formulario,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(widget.parada.destinatario, style: tema.textTheme.titleLarge),
+            Text(widget.parada.direccion),
+            const SizedBox(height: 24),
+            if (_esEntrega) ..._seccionFoto(tema),
+            if (!_esEntrega) ..._seccionMotivo(),
+            const SizedBox(height: 24),
+            ..._seccionUbicacion(tema),
+            if (_error != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                _error!,
+                key: const Key('error_confirmar'),
+                style: TextStyle(color: tema.colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('boton_enviar'),
+              onPressed: _enviando ? null : _enviar,
+              child: _enviando
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Enviar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _seccionFoto(ThemeData tema) => [
+    Text('Foto de evidencia', style: tema.textTheme.titleMedium),
+    const SizedBox(height: 8),
+    if (_foto != null)
+      ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.memory(
+          Uint8List.fromList(_foto!.bytes),
+          key: const Key('vista_foto'),
+          height: 220,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => const SizedBox(
+            height: 80,
+            child: Center(child: Text('Foto lista')),
+          ),
+        ),
+      ),
+    const SizedBox(height: 8),
+    OutlinedButton.icon(
+      key: const Key('boton_foto'),
+      onPressed: _enviando ? null : _tomarFoto,
+      icon: const Icon(Icons.photo_camera_outlined),
+      label: Text(_foto == null ? 'Tomar foto' : 'Tomar otra'),
+    ),
+  ];
+
+  List<Widget> _seccionMotivo() => [
+    DropdownButtonFormField<String>(
+      key: const Key('campo_motivo'),
+      initialValue: _motivo,
+      decoration: const InputDecoration(
+        labelText: 'Motivo',
+        border: OutlineInputBorder(),
+      ),
+      items: [
+        for (final m in [...motivosFallo, 'Otro'])
+          DropdownMenuItem(value: m, child: Text(m)),
+      ],
+      onChanged: (valor) => setState(() => _motivo = valor),
+      validator: (valor) => valor == null ? 'Elige el motivo' : null,
+    ),
+    if (_motivo == 'Otro') ...[
+      const SizedBox(height: 12),
+      TextFormField(
+        key: const Key('campo_motivo_otro'),
+        controller: _motivoOtro,
+        maxLength: 200,
+        decoration: const InputDecoration(
+          labelText: 'Escribe el motivo',
+          border: OutlineInputBorder(),
+        ),
+        validator: (valor) =>
+            (valor ?? '').trim().isEmpty ? 'Escribe el motivo' : null,
+      ),
+    ],
+  ];
+
+  List<Widget> _seccionUbicacion(ThemeData tema) => [
+    Row(
+      children: [
+        Expanded(child: Text('Ubicación', style: tema.textTheme.titleMedium)),
+        if (_buscandoUbicacion)
+          const SizedBox(
+            height: 16,
+            width: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        else
+          TextButton(
+            onPressed: _buscarUbicacion,
+            child: const Text('Volver a leer'),
+          ),
+      ],
+    ),
+    if (_avisoUbicacion != null)
+      Text(
+        _avisoUbicacion!,
+        key: const Key('aviso_ubicacion'),
+        style: TextStyle(color: tema.colorScheme.error),
+      ),
+    const SizedBox(height: 8),
+    Row(
+      children: [
+        Expanded(
+          child: _CampoCoordenada(
+            llave: 'campo_latitud',
+            controlador: _latitud,
+            etiqueta: 'Latitud',
+            limite: 90,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _CampoCoordenada(
+            llave: 'campo_longitud',
+            controlador: _longitud,
+            etiqueta: 'Longitud',
+            limite: 180,
+          ),
+        ),
+      ],
+    ),
+  ];
+}
+
+/// Campo de una coordenada. Es opcional, pero si se escribe debe ser válida.
+class _CampoCoordenada extends StatelessWidget {
+  const _CampoCoordenada({
+    required this.llave,
+    required this.controlador,
+    required this.etiqueta,
+    required this.limite,
+  });
+
+  final String llave;
+  final TextEditingController controlador;
+  final String etiqueta;
+  final double limite;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      key: Key(llave),
+      controller: controlador,
+      keyboardType: const TextInputType.numberWithOptions(
+        signed: true,
+        decimal: true,
+      ),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
+      decoration: InputDecoration(
+        labelText: etiqueta,
+        border: const OutlineInputBorder(),
+      ),
+      validator: (valor) => validarCoordenada(valor, limite),
+    );
+  }
+}
+
+String? validarCoordenada(String? valor, double limite) {
+  final texto = (valor ?? '').trim();
+  if (texto.isEmpty) return null;
+  final numero = double.tryParse(texto);
+  if (numero == null) return 'No es un número';
+  if (numero.abs() > limite) return 'Fuera de rango';
+  return null;
+}
