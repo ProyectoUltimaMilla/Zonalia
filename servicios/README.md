@@ -79,6 +79,11 @@ Para probarlo con el manifiesto de ejemplo, primero guarda el token del supervis
 curl.exe --cacert ..\infra\tls\certs\ca.crt -H "Authorization: Bearer $env:TOKEN" -F archivo=@tests/datos/manifiesto_sucio.csv https://localhost/manifiestos
 ```
 
+## Análisis y reportes (#29, #36)
+
+- `python -m zonalia.analisis.etl` copia de PostgreSQL a MongoDB los eventos, ubicaciones, incidencias y totales por día y zona (`docs/bd/mongodb.md`).
+- `python -m zonalia.analisis.reportes ../docs/analisis` dibuja las 4 gráficas (`docs/analisis/README.md`). La API las da en `GET /reportes/{indicador}`.
+
 ## Generador de datos sintéticos (#15)
 
 Crea 100 000 paquetes ficticios con semilla fija (la misma semilla da siempre los mismos datos): destinatarios inventados con Faker, un manifiesto por día en CSV y JSON, rutas, asignaciones, entregas y el historial de estados. Las colonias y zonas son las del catálogo de `db/catalogos/` (#9). Ningún dato es real.
