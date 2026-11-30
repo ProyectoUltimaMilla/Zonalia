@@ -1,0 +1,81 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\vazqu\OneDrive\Escritorio\Zonalia-pr32\servicios
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, Faker-40.63.0, platformdirs-4.14.8, cov-7.1.0
+collected 135 items
+
+tests\test_auth.py .........                                             [  6%]
+tests\test_bitacora_accesos.py ....                                      [  9%]
+tests\test_conexion.py ...                                               [ 11%]
+tests\test_dominio.py .............                                      [ 21%]
+tests\test_entregas.py ................                                  [ 33%]
+tests\test_generador.py .......                                          [ 38%]
+tests\test_health.py .                                                   [ 39%]
+tests\test_importadores.py ........                                      [ 45%]
+tests\test_inyeccion.py ...............................ss                [ 69%]
+tests\test_monitoreo.py .......                                          [ 74%]
+tests\test_paquetes.py ..........                                        [ 82%]
+tests\test_usuarios.py ................                                  [ 94%]
+tests\test_vigilante.py ........                                         [100%]
+
+============================== warnings summary ===============================
+..\..\Zonalia\servicios\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\vazqu\OneDrive\Escritorio\Zonalia\servicios\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_entregas.py::test_validaciones[cambios0-422]
+tests/test_entregas.py::test_validaciones[cambios3-422]
+  C:\Users\vazqu\OneDrive\Escritorio\Zonalia\servicios\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    return function(**arguments)
+
+tests/test_entregas.py::test_validaciones[cambios2-413]
+  C:\Users\vazqu\OneDrive\Escritorio\Zonalia-pr32\servicios\src\zonalia\api\entregas.py:103: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    contenido, extension = leer_foto(foto)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name                                    Stmts   Miss  Cover
+-----------------------------------------------------------
+src\zonalia\__init__.py                     0      0   100%
+src\zonalia\analisis\__init__.py            0      0   100%
+src\zonalia\api\__init__.py                 0      0   100%
+src\zonalia\api\auth.py                    29      1    97%
+src\zonalia\api\bitacora_accesos.py        38      4    89%
+src\zonalia\api\config.py                  15      1    93%
+src\zonalia\api\entregas.py                86      4    95%
+src\zonalia\api\fechas.py                   5      0   100%
+src\zonalia\api\firma.py                   28      2    93%
+src\zonalia\api\main.py                    17      0   100%
+src\zonalia\api\monitoreo.py               23      1    96%
+src\zonalia\api\paquetes.py                39      2    95%
+src\zonalia\api\seguridad.py               56      2    96%
+src\zonalia\api\usuarios.py                59      3    95%
+src\zonalia\datos\__init__.py               0      0   100%
+src\zonalia\datos\entregas.py              85     12    86%
+src\zonalia\datos\eventos.py               26     13    50%
+src\zonalia\datos\gestion_usuarios.py      66      6    91%
+src\zonalia\datos\importadores.py          95      1    99%
+src\zonalia\datos\monitoreo.py             29      4    86%
+src\zonalia\datos\paquetes.py              63      0   100%
+src\zonalia\datos\usuarios.py              25      0   100%
+src\zonalia\dominio\__init__.py             0      0   100%
+src\zonalia\dominio\clasificador.py        30      0   100%
+src\zonalia\dominio\errores.py              8      0   100%
+src\zonalia\dominio\modelos.py             91      0   100%
+src\zonalia\generador\__init__.py           0      0   100%
+src\zonalia\generador\__main__.py           2      2     0%
+src\zonalia\generador\generar.py          164      8    95%
+src\zonalia\monitoreo\__init__.py           0      0   100%
+src\zonalia\monitoreo\__main__.py          32     32     0%
+src\zonalia\monitoreo\medicion.py          43      0   100%
+src\zonalia\vigilante\__init__.py           0      0   100%
+src\zonalia\vigilante\__main__.py          33     33     0%
+src\zonalia\vigilante\decision.py          34      0   100%
+-----------------------------------------------------------
+TOTAL                                    1221    131    89%
+Required test coverage of 60% reached. Total coverage: 89.27%
+================= 133 passed, 2 skipped, 4 warnings in 20.33s =================
