@@ -1,7 +1,7 @@
 # ADR-003: Distribución de nodos
 
 - **Fecha:** 2026-11-26
-- **Estado:** Pendiente (se decide en persona el 30 nov)
+- **Estado:** Pendiente (se decide en persona el 1 dic)
 - **Responsable:** Arturo
 - **Aprobada por:** (revisores del PR del #18)
 
