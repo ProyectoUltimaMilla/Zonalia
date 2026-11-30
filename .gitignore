@@ -34,7 +34,8 @@ app/android/key.properties
 # Datos generados (se regeneran con el generador y semilla fija)
 servicios/salida/
 *.dump
-respaldos/
+# Respaldos (#39): solo la carpeta de la raíz; db/respaldos/ (los scripts) sí se sube
+/respaldos/
 
 # Editores y sistema
 .idea/
