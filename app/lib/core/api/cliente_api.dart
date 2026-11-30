@@ -79,6 +79,19 @@ class ClienteApi {
     ) as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> patch(
+    String ruta,
+    Map<String, dynamic> cuerpo,
+  ) async {
+    return await _enviar(
+      () => _http.patch(
+        Uri.parse('$base$ruta'),
+        headers: _encabezados,
+        body: jsonEncode(cuerpo),
+      ),
+    ) as Map<String, dynamic>;
+  }
+
   /// POST multipart/form-data: campos de texto y, si hay, un archivo.
   Future<Map<String, dynamic>> postFormulario(
     String ruta,

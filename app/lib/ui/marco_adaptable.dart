@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../estado/sesion.dart';
 import 'boton_cerrar_sesion.dart';
-
 import 'pantallas/pantalla_seccion.dart';
+import 'pantallas/pantalla_usuarios.dart';
 import 'seccion.dart';
 
 /// Ancho a partir del cual se usa el riel lateral (tabletas, escritorio y web).
@@ -25,8 +27,12 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
 
   @override
   Widget build(BuildContext context) {
-    final seccion = secciones[_indice];
-    final contenido = PantallaSeccion(seccion: seccion);
+    final rol = context.watch<Sesion>().rol;
+    final visibles = seccionesPara(rol);
+    final seccion = visibles[_indice.clamp(0, visibles.length - 1)];
+    final Widget contenido = seccion.titulo == 'Usuarios'
+        ? const PantallaUsuarios()
+        : PantallaSeccion(seccion: seccion);
     final ancho = MediaQuery.sizeOf(context).width;
 
     if (ancho < anchoRiel) {
@@ -37,10 +43,10 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
         ),
         body: contenido,
         bottomNavigationBar: NavigationBar(
-          selectedIndex: _indice,
+          selectedIndex: visibles.indexOf(seccion),
           onDestinationSelected: _cambiar,
           destinations: [
-            for (final s in secciones)
+            for (final s in visibles)
               NavigationDestination(icon: Icon(s.icono), label: s.titulo),
           ],
         ),
@@ -55,11 +61,12 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
       body: Row(
         children: [
           NavigationRail(
-            selectedIndex: _indice,
+            selectedIndex: visibles.indexOf(seccion),
             onDestinationSelected: _cambiar,
             labelType: NavigationRailLabelType.all,
+            scrollable: rol == 'admin',
             destinations: [
-              for (final s in secciones)
+              for (final s in visibles)
                 NavigationRailDestination(
                   icon: Icon(s.icono),
                   label: Text(s.titulo),
