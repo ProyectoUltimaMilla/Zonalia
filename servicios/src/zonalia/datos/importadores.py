@@ -51,10 +51,21 @@ class ResultadoImportacion:
         }
 
     def escribir_rechazados(self, ruta: Path) -> None:
-        """Guarda los rechazados con su motivo, para corregirlos y volver a importar."""
+        """Guarda los rechazados con su motivo, para corregirlos y volver a importar.
+
+        Las celdas que empiezan con = + - @ se guardan con un apóstrofo delante (#37): si no,
+        Excel las ejecuta como fórmula al abrir el archivo (inyección de fórmulas en CSV).
+        """
         ruta.parent.mkdir(parents=True, exist_ok=True)
         with open(ruta, "w", newline="", encoding="utf-8") as archivo:
-            self.rechazados.to_csv(archivo, index=False)
+            self.rechazados.map(neutralizar_formula).to_csv(archivo, index=False)
+
+
+def neutralizar_formula(valor: object) -> object:
+    """'=SUMA(A1)' -> "'=SUMA(A1)". Excel muestra el texto en lugar de ejecutarlo."""
+    if isinstance(valor, str) and valor[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + valor
+    return valor
 
 
 def cargar_catalogo(ruta: Path) -> list[Colonia]:
@@ -149,6 +160,16 @@ class ImportadorJSON(ImportadorManifiesto):
             raise ManifiestoInvalidoError(f"No se pudo leer {ruta.name}: {error}") from error
         if not isinstance(filas, list):
             raise ManifiestoInvalidoError("El JSON debe ser una lista de paquetes")
+        # Cada valor debe ser texto o número (#37). Un objeto como {"$gt": ""} o una lista
+        # pasaría como texto raro a la base y, en MongoDB, sería un operador de consulta.
+        for numero, fila in enumerate(filas, start=1):
+            if not isinstance(fila, dict):
+                raise ManifiestoInvalidoError(f"La fila {numero} no es un objeto")
+            for columna, valor in fila.items():
+                if not isinstance(valor, str | int | float | type(None)):
+                    raise ManifiestoInvalidoError(
+                        f"La fila {numero} tiene en {columna} algo que no es texto ni número"
+                    )
         return pd.DataFrame(filas, dtype=str)
 
 
