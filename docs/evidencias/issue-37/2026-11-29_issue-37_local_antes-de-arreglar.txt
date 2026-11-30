@@ -1,0 +1,115 @@
+...........F........FFFFF......ss                                        [100%]
+================================== FAILURES ===================================
+______________________ test_login_rechaza_textos_enormes ______________________
+
+cliente = <starlette.testclient.TestClient object at 0x000002CB4DF1E4B0>
+
+    def test_login_rechaza_textos_enormes(cliente):
+        """Una contrase±a de 1 MB harÝa trabajar a argon2 por cada intento (abuso de CPU)."""
+        app.dependency_overrides[obtener_repositorio_usuarios] = UsuariosEspia
+        enorme = "a" * 1_000_000
+        respuesta = cliente.post("/auth/login", json={"nombre_usuario": "admin", "contrasena": enorme})
+>       assert respuesta.status_code == 422
+E       assert 401 == 422
+E        +  where 401 = <Response [401 Unauthorized]>.status_code
+
+tests\test_inyeccion.py:130: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"hora": "2026-11-30T01:53:35+00:00", "evento": "login_fallido", "usuario_id": null, "usuario": null, "rol": null, "metodo": "POST", "ruta": "/auth/login", "ip": "testclient", "codigo": 401, "duracion_ms": 128.1, "usuario_intentado": "admin"}
+------------------------------ Captured log call ------------------------------
+WARNING  zonalia.accesos:bitacora_accesos.py:62 {"hora": "2026-11-30T01:53:35+00:00", "evento": "login_fallido", "usuario_id": null, "usuario": null, "rol": null, "metodo": "POST", "ruta": "/auth/login", "ip": "testclient", "codigo": 401, "duracion_ms": 128.1, "usuario_intentado": "admin"}
+___________ test_manifiesto_json_con_operadores_se_rechaza[ataque0] ___________
+
+clasificador = <zonalia.dominio.clasificador.Clasificador object at 0x000002CB4DDB90A0>
+tmp_path = WindowsPath('C:/Users/vazqu/AppData/Local/Temp/pytest-of-vazqu/pytest-2/test_manifiesto_json_con_opera0')
+ataque = {'$ne': None}
+
+    @pytest.mark.parametrize("ataque", ATAQUES_NOSQL)
+    def test_manifiesto_json_con_operadores_se_rechaza(clasificador, tmp_path, ataque):
+        ruta = tmp_path / "m.json"
+        ruta.write_text(json.dumps([FILA_BUENA | {"guia": ataque}]), encoding="utf-8")
+>       with pytest.raises(ManifiestoInvalidoError, match="guia"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ManifiestoInvalidoError
+
+tests\test_inyeccion.py:189: Failed
+___________ test_manifiesto_json_con_operadores_se_rechaza[ataque1] ___________
+
+clasificador = <zonalia.dominio.clasificador.Clasificador object at 0x000002CB4DDB90A0>
+tmp_path = WindowsPath('C:/Users/vazqu/AppData/Local/Temp/pytest-of-vazqu/pytest-2/test_manifiesto_json_con_opera1')
+ataque = {'$gt': ''}
+
+    @pytest.mark.parametrize("ataque", ATAQUES_NOSQL)
+    def test_manifiesto_json_con_operadores_se_rechaza(clasificador, tmp_path, ataque):
+        ruta = tmp_path / "m.json"
+        ruta.write_text(json.dumps([FILA_BUENA | {"guia": ataque}]), encoding="utf-8")
+>       with pytest.raises(ManifiestoInvalidoError, match="guia"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ManifiestoInvalidoError
+
+tests\test_inyeccion.py:189: Failed
+___________ test_manifiesto_json_con_operadores_se_rechaza[ataque2] ___________
+
+clasificador = <zonalia.dominio.clasificador.Clasificador object at 0x000002CB4DDB90A0>
+tmp_path = WindowsPath('C:/Users/vazqu/AppData/Local/Temp/pytest-of-vazqu/pytest-2/test_manifiesto_json_con_opera2')
+ataque = {'$where': 'sleep(5000)'}
+
+    @pytest.mark.parametrize("ataque", ATAQUES_NOSQL)
+    def test_manifiesto_json_con_operadores_se_rechaza(clasificador, tmp_path, ataque):
+        ruta = tmp_path / "m.json"
+        ruta.write_text(json.dumps([FILA_BUENA | {"guia": ataque}]), encoding="utf-8")
+>       with pytest.raises(ManifiestoInvalidoError, match="guia"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ManifiestoInvalidoError
+
+tests\test_inyeccion.py:189: Failed
+___________ test_manifiesto_json_con_operadores_se_rechaza[ataque3] ___________
+
+clasificador = <zonalia.dominio.clasificador.Clasificador object at 0x000002CB4DDB90A0>
+tmp_path = WindowsPath('C:/Users/vazqu/AppData/Local/Temp/pytest-of-vazqu/pytest-2/test_manifiesto_json_con_opera3')
+ataque = ['admin']
+
+    @pytest.mark.parametrize("ataque", ATAQUES_NOSQL)
+    def test_manifiesto_json_con_operadores_se_rechaza(clasificador, tmp_path, ataque):
+        ruta = tmp_path / "m.json"
+        ruta.write_text(json.dumps([FILA_BUENA | {"guia": ataque}]), encoding="utf-8")
+>       with pytest.raises(ManifiestoInvalidoError, match="guia"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ManifiestoInvalidoError
+
+tests\test_inyeccion.py:189: Failed
+_________________ test_rechazados_no_llevan_formulas_de_excel _________________
+
+clasificador = <zonalia.dominio.clasificador.Clasificador object at 0x000002CB4DDB90A0>
+tmp_path = WindowsPath('C:/Users/vazqu/AppData/Local/Temp/pytest-of-vazqu/pytest-2/test_rechazados_no_llevan_form0')
+
+    def test_rechazados_no_llevan_formulas_de_excel(clasificador, tmp_path):
+        """Inyecci¾n de f¾rmulas (CSV injection): el supervisor abre los rechazados en Excel."""
+        formula = '=HYPERLINK("http://malo.example","Clic")'
+        entrada = tmp_path / "m.csv"
+        with open(entrada, "w", newline="", encoding="utf-8") as archivo:
+            escritor = csv.DictWriter(archivo, fieldnames=list(FILA_BUENA))
+            escritor.writeheader()
+            escritor.writerow(FILA_BUENA | {"guia": "", "destinatario": formula, "referencias": "+1+1"})
+        resultado = ImportadorCSV(clasificador).importar(entrada)
+        salida = tmp_path / "rechazados.csv"
+        resultado.escribir_rechazados(salida)
+        texto = salida.read_text(encoding="utf-8")
+>       assert "'=HYPERLINK" in texto and "'+1+1" in texto
+E       assert ("'=HYPERLINK" in 'guia,fecha_recepcion,destinatario,telefono,calle_numero,referencias,colonia,codigo_postal,peso_kg,motivo\n,2026-11-29...PERLINK(""http://malo.example"",""Clic"")",4490000001,Calle Uno 101,+1+1,Aguascalientes Centro,20000,1.20,Falta guia\n')
+
+tests\test_inyeccion.py:205: AssertionError
+============================== warnings summary ===============================
+..\..\Zonalia\servicios\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\vazqu\OneDrive\Escritorio\Zonalia\servicios\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_inyeccion.py::test_login_rechaza_textos_enormes - assert 40...
+FAILED tests/test_inyeccion.py::test_manifiesto_json_con_operadores_se_rechaza[ataque0]
+FAILED tests/test_inyeccion.py::test_manifiesto_json_con_operadores_se_rechaza[ataque1]
+FAILED tests/test_inyeccion.py::test_manifiesto_json_con_operadores_se_rechaza[ataque2]
+FAILED tests/test_inyeccion.py::test_manifiesto_json_con_operadores_se_rechaza[ataque3]
+FAILED tests/test_inyeccion.py::test_rechazados_no_llevan_formulas_de_excel
+6 failed, 25 passed, 2 skipped, 1 warning in 11.17s

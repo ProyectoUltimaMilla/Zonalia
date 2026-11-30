@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from zonalia.api.seguridad import (
     UsuarioActual,
@@ -22,8 +22,9 @@ router = APIRouter(prefix="/auth", tags=["autenticación"])
 
 
 class DatosLogin(BaseModel):
-    nombre_usuario: str
-    contrasena: str
+    # Límites (#37): sin ellos, una contraseña de 1 MB obliga a argon2 a trabajar en cada intento.
+    nombre_usuario: str = Field(min_length=1, max_length=30)
+    contrasena: str = Field(min_length=1, max_length=128)
 
 
 class Token(BaseModel):
