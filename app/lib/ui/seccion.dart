@@ -21,11 +21,7 @@ class Seccion {
 /// (#40 asignación, #38 usuarios, #42 reportes, #43 monitoreo).
 const List<Seccion> secciones = [
   Seccion('Inicio', Icons.home_outlined, 'Resumen del día'),
-  Seccion(
-    'Paquetes',
-    Icons.inventory_2_outlined,
-    'Paquetes recibidos y por asignar',
-  ),
+  Seccion('Paquetes', Icons.inventory_2_outlined, 'Asignar paquetes por zona'),
   Seccion('Rutas', Icons.route_outlined, 'Rutas de los repartidores'),
   Seccion('Reportes', Icons.bar_chart_outlined, 'Entregas y fallas por zona'),
   Seccion(
