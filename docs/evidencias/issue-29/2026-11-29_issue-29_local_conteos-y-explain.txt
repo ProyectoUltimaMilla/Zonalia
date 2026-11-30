@@ -1,0 +1,11 @@
+﻿Conteos por colecci├│n:
+  eventos: 499240
+  ubicaciones: 87860
+  incidencias: 11950
+  analisis: 715
+Eventos del paquete 1 de la zona 5, con ├¡ndice:
+  plan: FETCH <- IXSCAN (eventos_por_paquete)
+  documentos devueltos: 5, revisados: 5, ms: 3
+La misma consulta obligada a no usar ├¡ndice ($natural):
+  plan: COLLSCAN
+  documentos devueltos: 5, revisados: 499240, ms: 550
