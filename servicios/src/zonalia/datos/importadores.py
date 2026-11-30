@@ -114,6 +114,11 @@ class ImportadorManifiesto(ABC):
         peso_malo = (datos["peso_kg"] != "") & ~(peso > 0) & (datos["motivo"] == "")
         datos.loc[peso_malo, "motivo"] = "Peso inválido"
 
+        # 2b. Fecha de recepción con formato AAAA-MM-DD (#30: se guarda en la base como date).
+        fecha = pd.to_datetime(datos["fecha_recepcion"], format="%Y-%m-%d", errors="coerce")
+        fecha_mala = fecha.isna() & (datos["motivo"] == "")
+        datos.loc[fecha_mala, "motivo"] = "Fecha inválida (debe ser AAAA-MM-DD)"
+
         # 3. Código postal y colonia contra el catálogo: de ahí salen la colonia y la zona.
         datos["colonia_id"] = pd.NA
         datos["zona_id"] = pd.NA

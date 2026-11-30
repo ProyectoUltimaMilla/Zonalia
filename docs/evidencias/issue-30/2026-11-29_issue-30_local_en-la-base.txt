@@ -1,0 +1,28 @@
+﻿??ltimo manifiesto: qui??n lo import?? y cu??ntos paquetes trae
+ manifiesto_id |    archivo_nombre    | importado_por | paquetes 
+---------------+----------------------+---------------+----------
+           145 | manifiesto_sucio.csv | supervisor1   |        4
+(1 row)
+
+En qu?? partici??n cay?? cada paquete
+      particion      |     guia     | zona_id 
+---------------------+--------------+---------
+ paquete_z1_centro   | JT9900000001 |       1
+ paquete_z5_poniente | JT9900000002 |       5
+ paquete_z5_poniente | JT9900000003 |       5
+ paquete_z1_centro   | JT9900000004 |       1
+(4 rows)
+
+Qui??n qued?? en el historial
+ estado_nuevo | cambiado_por | count 
+--------------+--------------+-------
+ recibido     | supervisor1  |     4
+(1 row)
+
+Tel??fono guardado (cifrado) y su m??scara
+      telefono_guardado      | telefono_mascara 
+-----------------------------+------------------
+ -----BEGIN PGP MESSAGE----- | ******0001
+ -----BEGIN PGP MESSAGE----- | ******0004
+(2 rows)
+
