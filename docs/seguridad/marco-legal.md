@@ -2,7 +2,7 @@
 
 ## 1. Qué datos personales trata Zonalia
 
-Zonalia trata datos del destinatario, del personal que opera el sistema y de las evidencias de entrega. El hash de contraseña es información de autenticación que requiere protección, aunque no es un dato personal sensible en sentido jurídico. La bitácora de accesos (#16) ya está implementada y probada; su integración con el resto de la API está pendiente de confirmar.
+La bitácora de accesos (#16) ya está integrada en la API de Zonalia y registra las peticiones realizadas al sistema, incluyendo la fecha, el usuario cuando está identificado, la dirección IP, la ruta solicitada, el código de respuesta y la duración de la petición. Esto permite mantener un registro de las actividades y facilita la investigación de posibles incidentes de seguridad.
 
 Los datos del destinatario se guardan en una tabla aparte porque pertenecen a una persona externa a la operación, que no usa el sistema y no puede controlar cómo se manejan.
 
@@ -25,7 +25,7 @@ La ley aplicable es la Ley Federal de Protección de Datos Personales en Posesi�
 
 El responsable es quien decide para qué se usan los datos (artículo 2, fracción XIV). En la operación real sería la empresa de reparto que opera el centro. Si un proveedor, como una nube, procesa los datos por su cuenta, es persona encargada (fracción XII). La vigilancia corresponde a la Secretaría Anticorrupción y Buen Gobierno (fracción XV).
 
-Principio de licitud. El tratamiento debe tener un fundamento legal y los datos deben obtenerse sin medios engañosos (artículo 6). Para el personal, el fundamento es la relación laboral (artículo 9, fracción IV). Para los destinatarios, es el contrato de envío que origina el paquete, en el que la empresa de reparto participa como parte de la cadena (artículo 9, fracción IV). Este punto debe confirmarse con la empresa.
+De acuerdo con la información proporcionada por la empresa, J&T actúa como responsable del tratamiento de los datos personales de los destinatarios, mientras que la empresa familiar actúa como encargada, conforme a la LFPDPPP. Los datos se utilizan exclusivamente para realizar la entrega de los paquetes, siguiendo las instrucciones de J&T, sin compartirlos con terceros ni utilizarlos para finalidades distintas.
 
 ## 3. Principios de finalidad, lealtad y consentimiento
 
@@ -47,7 +47,7 @@ Principio de calidad. Los datos deben ser exactos, completos y actualizados (art
 
 Principio de proporcionalidad. Sólo se tratan los datos necesarios para la finalidad (artículo 12). Por eso el destinatario se separa en su propia tabla, la asignación no lee nombre ni dirección, y las referencias del domicilio no son obligatorias.
 
-Conservación. Cuando los datos ya no hacen falta, se bloquean y después se suprimen (artículos 10 y 24). La ley no fija un plazo único. Una propuesta es suprimir los datos del destinatario una vez entregado el paquete y vencido el plazo de reclamaciones, y definir un plazo propio para la bitácora. La empresa debe aprobar esos plazos.
+Los datos personales del destinatario se conservarán hasta 30 días después de la entrega, con la finalidad de atender posibles reclamaciones, quejas o pérdidas de paquetes. Una vez concluido este periodo, el nombre, teléfono y dirección exacta deberán eliminarse o anonimizarse, conservando únicamente la colonia y la zona para fines estadísticos. La bitácora de accesos se conservará durante 12 meses como evidencia de seguridad, ya que no contiene datos personales de los destinatarios.
 
 ## 6. Derechos ARCO y principio de responsabilidad
 
@@ -59,7 +59,7 @@ Principio de responsabilidad. El responsable debe adoptar medidas para cumplir l
 
 Las coordenadas de entrega y el registro de ubicación previsto en MongoDB permiten saber dónde está una persona identificable (artículo 2, fracción V). Un rastreo continuo puede revelar hábitos o el domicilio del repartidor, lo que podría generar un riesgo grave (artículo 2, fracción VI).
 
-Por proporcionalidad (artículo 12), la ubicación debería capturarse sólo al confirmar cada entrega. El repartidor debe saber que se registra (artículo 6). La base laboral del artículo 9, fracción IV, cubre el registro de la entrega, pero no es claro que cubra un rastreo continuo; ese punto debe discutirse con la empresa.
+El rastreo de los repartidores se limitará a la jornada de entregas, desde el inicio de su ruta hasta el cierre de esta. No se realizará ningún seguimiento fuera del turno laboral, respetando el principio de proporcionalidad y la privacidad del trabajador. Esta actividad deberá comunicarse previamente al repartidor mediante el aviso de privacidad interno, considerando el marco aplicable de la Ley Federal del Trabajo y la protección de datos personales.
 
 ## 8. Seguridad de los datos y vulneraciones
 
