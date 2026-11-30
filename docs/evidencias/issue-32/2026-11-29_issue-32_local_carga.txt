@@ -1,0 +1,25 @@
+Paquetes: 100000 en 144 días
+Repartidores: 20 · Rutas: 2860 · Entregas: 99810
+  Zona 1 Centro: 9199 paquetes (9.2 %)
+  Zona 2 Norte: 24063 paquetes (24.1 %)
+  Zona 3 Oriente: 25689 paquetes (25.7 %)
+  Zona 4 Sur: 21881 paquetes (21.9 %)
+  Zona 5 Poniente: 19168 paquetes (19.2 %)
+Archivos en /work/servicios/salida
+Cargando a PostgreSQL…
+  zona: 5 filas
+  colonia: 531 filas
+  paqueteria: 1 filas
+  usuario: 24 filas
+  repartidor: 20 filas
+  manifiesto: 144 filas
+  paquete: 100000 filas
+  destinatario: 100000 filas
+  ruta: 2860 filas
+  asignacion: 99810 filas
+  entrega: 99810 filas
+  paquete_historial: 399430 filas
+Carga terminada.
+
+SELECT count(*) FROM paquete: 100000
+Directorio de fragmentos aplicado.

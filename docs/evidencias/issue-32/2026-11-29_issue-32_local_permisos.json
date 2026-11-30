@@ -1,0 +1,14 @@
+{
+  "health": [
+    200,
+    {
+      "estado": "ok"
+    }
+  ],
+  "transporte": "HTTPS a Nginx por red Compose, CA y SAN localhost verificados",
+  "rechazos": {
+    "supervisor1": 403,
+    "rep01": 403,
+    "sin_token": 401
+  }
+}

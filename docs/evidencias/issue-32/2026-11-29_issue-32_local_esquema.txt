@@ -1,0 +1,2 @@
+PostgreSQL ejecuto /docker-entrypoint-initdb.d/012_monitor.sql
+zonalia_monitor: pg_monitor=true, login=true, lectura_paquete=false
