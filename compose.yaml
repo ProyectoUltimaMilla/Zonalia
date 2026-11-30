@@ -27,6 +27,9 @@ services:
       POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD}
       POSTGRES_ANALISIS_USER: ${POSTGRES_ANALISIS_USER}
       POSTGRES_ANALISIS_PASSWORD: ${POSTGRES_ANALISIS_PASSWORD}
+      # Cuenta del monitoreo (#32): 012_monitor.sql la crea al arrancar por primera vez.
+      MONITOR_USER: ${MONITOR_USER}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD}
     volumes:
       - db-datos:/var/lib/postgresql/data
       - ./db/esquema:/docker-entrypoint-initdb.d:ro
@@ -162,6 +165,30 @@ services:
       POSTGRES_SSLROOTCERT: /tls/ca.crt
     volumes:
       - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
+    restart: unless-stopped
+
+  # Monitoreo de nodos en N4 (#32): cada minuto guarda en MongoDB cómo está cada nodo.
+  monitor:
+    build: ./servicios
+    profiles: ["n4"]
+    command: ["python", "-m", "zonalia.monitoreo"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      MONITOR_USER: ${MONITOR_USER}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD}
+      MONGO_USER: ${MONGO_USER}
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_HOST: mongo
+      MONITOREO_N1: ${MONITOREO_N1:-https://10.10.0.1}
+      MONITOREO_N2: ${MONITOREO_N2:-10.10.0.2}
+      MONITOREO_N3: ${MONITOREO_N3:-10.10.0.3}
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-verify-full}
+      POSTGRES_SSLROOTCERT: /tls/ca.crt
+    volumes:
+      - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
     restart: unless-stopped
 
   # IDS pasivo en N1 (#24): mira el tráfico que llega a Nginx y anota alertas, no bloquea.
