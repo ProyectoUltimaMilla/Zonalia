@@ -1,0 +1,2 @@
+ Container zonalia-mongo-1  Running
+2026-11-30 21:34:48 respaldo de MongoDB: /respaldos/2026-11-30_2134_mongo.archive.gz (9.0M)
