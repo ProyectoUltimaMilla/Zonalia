@@ -39,3 +39,7 @@ El certificado de la API lo firma la CA del equipo (`infra/tls/certs/ca.crt`), a
 | Confirmación | `lib/ui/pantallas/pantalla_confirmar.dart` | Foto (cámara en Android, archivo en web y Windows), ubicación con captura manual si no hay permiso, motivo si falló |
 
 Cada confirmación lleva una clave de idempotencia (`lib/core/clave.dart`) que se crea al abrir la pantalla: si se corta la red y el repartidor vuelve a tocar *Enviar*, la API la guarda una sola vez.
+
+## Usuarios y repartidores (#38)
+
+Solo el administrador ve la sección **Usuarios** (`lib/ui/pantallas/pantalla_usuarios.dart`): lista con búsqueda y filtro por rol, alta y edición en `formulario_usuario.dart`. El formulario revisa las mismas reglas que la API (#28) antes de enviar, pide confirmación para dar de alta y para dar de baja, y nunca borra a nadie: la baja es `activo = false`.

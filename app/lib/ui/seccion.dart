@@ -2,15 +2,23 @@ import 'package:flutter/material.dart';
 
 /// Una sección de la navegación principal.
 class Seccion {
-  const Seccion(this.titulo, this.icono, this.descripcion);
+  const Seccion(
+    this.titulo,
+    this.icono,
+    this.descripcion, {
+    this.soloAdmin = false,
+  });
 
   final String titulo;
   final IconData icono;
   final String descripcion;
+
+  /// Solo el administrador la ve en la navegación (#38).
+  final bool soloAdmin;
 }
 
 /// Secciones de la app. Cada una tendrá su pantalla en su issue
-/// (#40 asignación, #35 ruta del repartidor, #42 reportes, #43 monitoreo).
+/// (#40 asignación, #38 usuarios, #42 reportes, #43 monitoreo).
 const List<Seccion> secciones = [
   Seccion('Inicio', Icons.home_outlined, 'Resumen del día'),
   Seccion(
@@ -20,4 +28,16 @@ const List<Seccion> secciones = [
   ),
   Seccion('Rutas', Icons.route_outlined, 'Rutas de los repartidores'),
   Seccion('Reportes', Icons.bar_chart_outlined, 'Entregas y fallas por zona'),
+  Seccion(
+    'Usuarios',
+    Icons.group_outlined,
+    'Usuarios y repartidores',
+    soloAdmin: true,
+  ),
+];
+
+/// Las secciones que ve un rol: el supervisor no ve las de solo administrador.
+List<Seccion> seccionesPara(String? rol) => [
+  for (final s in secciones)
+    if (!s.soloAdmin || rol == 'admin') s,
 ];
