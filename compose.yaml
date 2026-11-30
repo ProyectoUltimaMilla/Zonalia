@@ -78,7 +78,8 @@ services:
     volumes:
       - mongo-datos:/data/db
     ports:
-      - "127.0.0.1:27017:27017"
+      # 127.0.0.1 en local; en N4, la IP de la VPN (10.10.0.4) para que la API de N1 llegue.
+      - "${IP_PUBLICACION_MONGO:-127.0.0.1}:27017:27017"
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
       interval: 10s
@@ -104,8 +105,13 @@ services:
       # TLS hacia PostgreSQL (#26): verifica el certificado de la base con la CA interna.
       POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-verify-full}
       POSTGRES_SSLROOTCERT: /tls/ca.crt
+      # Evidencia de entregas (#27): fotos en un volumen y llave de firma fuera del repo.
+      EVIDENCIAS_RUTA: /app/evidencias
+      RUTA_LLAVE_PRIVADA_FIRMA: /secretos/firma.pem
     volumes:
       - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
+      - evidencias:/app/evidencias
+      - ./infra/firma/firma.pem:/secretos/firma.pem:ro
     depends_on:
       db:
         condition: service_healthy
@@ -186,5 +192,6 @@ volumes:
   db-datos:
   db-replica-datos:
   mongo-datos:
+  evidencias:
   suricata-reglas:
   suricata-logs:

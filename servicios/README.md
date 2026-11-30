@@ -41,6 +41,23 @@ La API queda en http://127.0.0.1:8000/health y la documentación en http://127.0
 
 El inicio de sesión (`POST /auth/login`) y `GET /auth/yo` aparecen en `/docs`. Para probarlos con la base, levanta `db` con el compose y da de alta un usuario con el hash que genera `python -m zonalia.api.seguridad` (pide la contraseña sin mostrarla).
 
+## Ruta y entregas del repartidor (#27)
+
+| Endpoint | Quién | Qué hace |
+| --- | --- | --- |
+| `GET /mi-ruta` | repartidor | Sus paradas de hoy, con teléfono y dirección descifrados |
+| `POST /mi-ruta/iniciar` | repartidor | Pasa sus paquetes `asignado` a `en_ruta` |
+| `POST /entregas` | repartidor | Confirma una entrega (formulario con foto, ubicación y clave de idempotencia) |
+| `GET /entregas/{id}/verificacion` | admin, supervisor | Dice si la foto sigue íntegra y si la firma es válida |
+
+Los paquetes del generador tienen fechas pasadas, así que nadie tiene ruta hoy. Para probar, asígnale 12 paquetes de hoy a `rep01`:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/pruebas/demo_ruta_hoy.sql
+```
+
+Cómo se protege la evidencia: `docs/seguridad/firma-entregas.md`.
+
 ## Generador de datos sintéticos (#15)
 
 Crea 100 000 paquetes ficticios con semilla fija (la misma semilla da siempre los mismos datos): destinatarios inventados con Faker, un manifiesto por día en CSV y JSON, rutas, asignaciones, entregas y el historial de estados. Las colonias y zonas son las del catálogo de `db/catalogos/` (#9). Ningún dato es real.

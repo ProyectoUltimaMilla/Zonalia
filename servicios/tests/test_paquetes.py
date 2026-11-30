@@ -83,7 +83,9 @@ def test_asignacion_correcta_hace_commit_y_cierra():
     hecha = RepositorioAsignaciones(lambda: conexion).asignar(3, 100, 9, 1, HOY)
     assert hecha == AsignacionHecha(3, 100, 9, HOY, 7)
     assert conexion.hizo_commit and not conexion.hizo_rollback and conexion.cerrada
-    consulta, parametros = conexion.consultas[0]
+    # Primero le dice a la base quién asigna (historial del #11), luego llama al procedimiento.
+    assert conexion.consultas[0] == ("SELECT set_config('zonalia.usuario_id', %s, true)", ("1",))
+    consulta, parametros = conexion.consultas[1]
     assert consulta == "CALL asignar_paquete(%s, %s, %s, %s, %s)"  # parametrizada
     assert parametros == (3, 100, 9, 1, HOY)
 
