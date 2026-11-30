@@ -191,6 +191,29 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # ETL a la base analítica (#29). No se queda corriendo: se lanza cuando hace falta con
+  #   docker compose --profile n4 run --rm etl
+  etl:
+    build: ./servicios
+    profiles: ["n4"]
+    command: ["python", "-m", "zonalia.analisis.etl"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOSTS: ${POSTGRES_HOSTS}
+      POSTGRES_ANALISIS_USER: ${POSTGRES_ANALISIS_USER}
+      POSTGRES_ANALISIS_PASSWORD: ${POSTGRES_ANALISIS_PASSWORD}
+      MONGO_USER: ${MONGO_USER}
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_HOST: mongo
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-verify-full}
+      POSTGRES_SSLROOTCERT: /tls/ca.crt
+    volumes:
+      - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+
   # IDS pasivo en N1 (#24): mira el tráfico que llega a Nginx y anota alertas, no bloquea.
   suricata:
     image: jasonish/suricata:7.0
