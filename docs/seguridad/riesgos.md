@@ -81,7 +81,7 @@ En integridad, el riesgo es la alteración de paquetes, rutas y entregas. Se pro
 
 En disponibilidad, el riesgo es la interrupción de asignaciones y consultas. La medida es promover la réplica, documentada en el issue #25. Todavía no hay mediciones de tiempo de recuperación, así que no conviene citar ninguna cifra hasta medirla.
 
-Como la matriz asigna el mismo impacto a los tres riesgos, la priorización depende sobre todo de la probabilidad. Por eso R02 y R04 deberían atenderse primero. Antes de cerrar el análisis, el equipo debe confirmar que estas conclusiones coinciden con su criterio.
+Los riesgos R02 y R04 tienen mayor prioridad porque ambos presentan una probabilidad de 3 y un impacto de 3, obteniendo una puntuación de 9. A diferencia de R03, que tiene una puntuación de 6, estos representan una mayor exposición para el sistema y deben atenderse primero. Para reducir estos riesgos, Zonalia implementa el hash de contraseñas mediante Argon2, autenticación con JWT, control de acceso por roles, validación de entradas y consultas SQL parametrizadas, además de pruebas de seguridad para verificar la efectividad de estas medidas.
 
 ## 6. Riesgos aceptados
 
