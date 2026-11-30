@@ -1,0 +1,37 @@
+time="2026-11-29T19:16:23-06:00" level=warning msg="The \"PRIMARIO_HOST\" variable is not set. Defaulting to a blank string."
+ Container zonalia-monitor-run-f7f184cdf34b Creating
+ Container zonalia-monitor-run-f7f184cdf34b Created
+2026-11-30 01:16:35,078 N1=CAIDO N2=CAIDO N3=CAIDO N4=arriba
+
+GET /monitoreo: HTTP 200
+[
+  {
+    "nodo": "N1",
+    "estado": "caido",
+    "medido_en": "2026-11-30T01:16:25.055000Z",
+    "servicio": "api",
+    "motivo": "URLError"
+  },
+  {
+    "nodo": "N2",
+    "estado": "caido",
+    "medido_en": "2026-11-30T01:16:28.067000Z",
+    "servicio": "postgresql",
+    "motivo": "OperationalError"
+  },
+  {
+    "nodo": "N3",
+    "estado": "caido",
+    "medido_en": "2026-11-30T01:16:32.070000Z",
+    "servicio": "postgresql",
+    "motivo": "ConnectionTimeout"
+  },
+  {
+    "nodo": "N4",
+    "estado": "arriba",
+    "medido_en": "2026-11-30T01:16:35.071000Z",
+    "servicio": "mongodb",
+    "conexiones": 3,
+    "tamano_mb": 0.0
+  }
+]

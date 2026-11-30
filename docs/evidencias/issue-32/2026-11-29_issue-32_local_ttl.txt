@@ -1,0 +1,1 @@
+TTL: 604800 segundos; total mediciones: 12
