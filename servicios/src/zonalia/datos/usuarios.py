@@ -19,6 +19,8 @@ class UsuarioGuardado:
 class RepositorioUsuarios(Protocol):
     def buscar_por_nombre(self, nombre_usuario: str) -> UsuarioGuardado | None: ...
 
+    def esta_activo(self, usuario_id: int) -> bool: ...
+
 
 class RepositorioUsuariosPostgres:
     """Lee la tabla usuario con una consulta parametrizada (nunca se arma SQL con texto)."""
@@ -34,6 +36,14 @@ class RepositorioUsuariosPostgres:
                 (nombre_usuario,),
             ).fetchone()
         return UsuarioGuardado(*fila) if fila else None
+
+    def esta_activo(self, usuario_id: int) -> bool:
+        """True solo si el usuario existe y sigue activo (#96). Busca por llave primaria."""
+        with psycopg.connect(self._conninfo) as conexion:
+            fila = conexion.execute(
+                "SELECT activo FROM usuario WHERE usuario_id = %s", (usuario_id,)
+            ).fetchone()
+        return bool(fila and fila[0])
 
 
 def opciones_llave() -> str | None:
