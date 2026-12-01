@@ -3,8 +3,9 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
+from zonalia.api.documentacion import errores
 from zonalia.api.seguridad import (
     UsuarioActual,
     crear_token,
@@ -22,6 +23,10 @@ router = APIRouter(prefix="/auth", tags=["autenticación"])
 
 
 class DatosLogin(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"nombre_usuario": "supervisor1", "contrasena": "****"}]}
+    )
+
     # Límites (#37): sin ellos, una contraseña de 1 MB obliga a argon2 a trabajar en cada intento.
     nombre_usuario: str = Field(min_length=1, max_length=30)
     contrasena: str = Field(min_length=1, max_length=128)
@@ -37,7 +42,7 @@ def obtener_repositorio_usuarios() -> RepositorioUsuarios:
     return RepositorioUsuariosPostgres(conninfo_desde_entorno())
 
 
-@router.post("/login")
+@router.post("/login", responses=errores(401, 422))
 def login(
     datos: DatosLogin,
     request: Request,
@@ -63,7 +68,7 @@ def login(
     return Token(access_token=token, rol=usuario.rol)
 
 
-@router.get("/yo")
+@router.get("/yo", responses=errores(401))
 def yo(usuario: Annotated[UsuarioActual, Depends(usuario_actual)]) -> dict[str, str | int]:
     """Datos del usuario del token. La app lo usa para saber qué pantallas mostrar."""
     return {

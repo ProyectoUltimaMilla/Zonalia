@@ -5,8 +5,9 @@ from typing import Annotated, Literal
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
+from zonalia.api.documentacion import errores
 from zonalia.api.fechas import hoy
 from zonalia.api.seguridad import UsuarioActual, requiere_rol, usuario_actual
 from zonalia.datos.paquetes import (
@@ -41,13 +42,17 @@ def obtener_repositorio_asignaciones() -> RepositorioAsignaciones:
 
 
 class NuevaAsignacion(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"zona_id": 1, "paquete_id": 1203, "repartidor_id": 7}]}
+    )
+
     zona_id: int
     paquete_id: int
     repartidor_id: int
     fecha: date | None = None
 
 
-@router.get("/zonas")
+@router.get("/zonas", responses=errores(401))
 def listar_zonas(
     _: Annotated[UsuarioActual, Depends(usuario_actual)],
     repositorio: Annotated[RepositorioPaquetes, Depends(obtener_repositorio_paquetes)],
@@ -56,7 +61,7 @@ def listar_zonas(
     return repositorio.zonas()
 
 
-@router.get("/paquetes")
+@router.get("/paquetes", responses=errores(401, 403, 422))
 def listar_paquetes(
     _: Annotated[UsuarioActual, Depends(requiere_rol("admin", "supervisor"))],
     repositorio: Annotated[RepositorioPaquetes, Depends(obtener_repositorio_paquetes)],
@@ -68,7 +73,9 @@ def listar_paquetes(
     return repositorio.paquetes(zona_id, estado, limite)
 
 
-@router.post("/asignaciones", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/asignaciones", status_code=status.HTTP_201_CREATED, responses=errores(401, 403, 404, 409)
+)
 def crear_asignacion(
     datos: NuevaAsignacion,
     usuario: Annotated[UsuarioActual, Depends(requiere_rol("admin", "supervisor"))],

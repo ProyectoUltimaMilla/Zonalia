@@ -11,6 +11,7 @@ from typing import Annotated, Any
 import psycopg
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 
+from zonalia.api.documentacion import errores
 from zonalia.api.seguridad import UsuarioActual, requiere_rol
 from zonalia.datos.importadores import ManifiestoInvalidoError, importador_para
 from zonalia.datos.manifiestos import (
@@ -32,13 +33,18 @@ def obtener_repositorio_manifiestos() -> RepositorioManifiestos:
     return RepositorioManifiestos(lambda: psycopg.connect(conninfo))
 
 
-@router.post("/manifiestos", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/manifiestos",
+    status_code=status.HTTP_201_CREATED,
+    responses=errores(401, 403, 409, 413, 415, 422),
+)
 def importar_manifiesto(
     usuario: Annotated[UsuarioActual, Depends(requiere_rol("supervisor", "admin"))],
     repositorio: Annotated[RepositorioManifiestos, Depends(obtener_repositorio_manifiestos)],
     archivo: Annotated[UploadFile, File()],
     paqueteria_id: Annotated[int, Form(ge=1)] = 1,
 ) -> dict[str, Any]:
+    """Importa un manifiesto .csv o .json (hasta 2 MB) y regresa guardados y rechazados."""
     nombre = Path(archivo.filename or "").name  # sin carpetas: nunca se usa como ruta
     extension = Path(nombre).suffix.lower()
     if extension not in EXTENSIONES:
