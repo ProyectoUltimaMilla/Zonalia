@@ -8,7 +8,7 @@ os.environ.setdefault("CORS_ORIGENES", "https://zonalia.local")
 
 import pytest  # noqa: E402  (las variables de arriba van antes de importar la API)
 
-from zonalia.api import seguridad  # noqa: E402
+from zonalia.api import limite_intentos, seguridad  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -18,3 +18,9 @@ def cuentas_activas(monkeypatch: pytest.MonkeyPatch) -> None:
     Las pruebas de test_cuenta_desactivada.py lo cambian para simular una baja.
     """
     monkeypatch.setattr(seguridad, "cuenta_activa", lambda _usuario_id: True)
+
+
+@pytest.fixture(autouse=True)
+def limite_nuevo(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cada prueba empieza sin intentos fallidos contados (#95)."""
+    monkeypatch.setattr(limite_intentos, "_limite", limite_intentos.LimiteIntentos())
