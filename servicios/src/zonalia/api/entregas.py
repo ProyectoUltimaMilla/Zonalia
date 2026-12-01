@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, Upl
 from pydantic import BaseModel
 
 from zonalia.api import firma
+from zonalia.api.documentacion import errores
 from zonalia.api.fechas import hoy
 from zonalia.api.seguridad import UsuarioActual, requiere_rol
 from zonalia.datos.entregas import (
@@ -55,13 +56,13 @@ class RespuestaEntrega(BaseModel):
     evento_registrado: bool
 
 
-@router.get("/mi-ruta")
+@router.get("/mi-ruta", responses=errores(401, 403))
 def mi_ruta(usuario: Repartidor, repositorio: Repositorio) -> list[ParadaRuta]:
     """Las entregas de hoy del repartidor que inició sesión, en el orden de la ruta."""
     return repositorio.mi_ruta(usuario.usuario_id, hoy())
 
 
-@router.post("/mi-ruta/iniciar")
+@router.post("/mi-ruta/iniciar", responses=errores(401, 403))
 def iniciar_ruta(usuario: Repartidor, repositorio: Repositorio) -> dict[str, int]:
     """El repartidor sale del centro: sus paquetes pasan de asignado a en_ruta."""
     return {"paquetes_en_ruta": repositorio.iniciar_ruta(usuario.usuario_id, hoy())}
@@ -77,7 +78,11 @@ def leer_foto(foto: UploadFile) -> tuple[bytes, str]:
     raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "La foto debe ser JPG o PNG")
 
 
-@router.post("/entregas", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/entregas",
+    status_code=status.HTTP_201_CREATED,
+    responses=errores(401, 403, 409, 413, 415, 422),
+)
 def confirmar_entrega(
     usuario: Repartidor,
     repositorio: Repositorio,
@@ -158,7 +163,7 @@ def confirmar_entrega(
     )
 
 
-@router.get("/entregas/{entrega_id}/verificacion")
+@router.get("/entregas/{entrega_id}/verificacion", responses=errores(401, 403, 404))
 def verificar_entrega(
     entrega_id: int,
     _: Annotated[UsuarioActual, Depends(requiere_rol("admin", "supervisor"))],
