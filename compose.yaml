@@ -165,9 +165,13 @@ services:
       # Evidencia de entregas (#27): fotos en un volumen y llave de firma fuera del repo.
       EVIDENCIAS_RUTA: /app/evidencias
       RUTA_LLAVE_PRIVADA_FIRMA: /secretos/firma.pem
+      # Bitácora de accesos (#16): vacío = salida de Docker; con ruta = archivo en el
+      # volumen "bitacora", que la limpieza (#104) recorta a 12 meses.
+      BITACORA_ACCESOS_RUTA: ${BITACORA_ACCESOS_RUTA:-}
     volumes:
       - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
       - evidencias:/app/evidencias
+      - bitacora:/app/bitacora
       - ./infra/firma/firma.pem:/secretos/firma.pem:ro
     depends_on:
       db:
@@ -219,6 +223,32 @@ services:
       POSTGRES_SSLROOTCERT: /tls/ca.crt
     volumes:
       - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
+    restart: unless-stopped
+
+  # Limpieza de datos personales en N1 (#104): una vez al día anonimiza a los destinatarios
+  # de hace más de 30 días y recorta la bitácora de accesos a 12 meses.
+  limpieza:
+    build: ./servicios
+    profiles: ["n1", "local"]
+    command: ["python", "-m", "zonalia.limpieza"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_API_USER: ${POSTGRES_API_USER}
+      POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD}
+      POSTGRES_HOSTS: ${POSTGRES_HOSTS}
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-verify-full}
+      POSTGRES_SSLROOTCERT: /tls/ca.crt
+      LIMPIEZA_HORAS: ${LIMPIEZA_HORAS:-24}
+      LIMPIEZA_DIAS_DESTINATARIO: ${LIMPIEZA_DIAS_DESTINATARIO:-30}
+      LIMPIEZA_DIAS_BITACORA: ${LIMPIEZA_DIAS_BITACORA:-365}
+      BITACORA_ACCESOS_RUTA: ${BITACORA_ACCESOS_RUTA:-}
+    volumes:
+      - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
+      - bitacora:/app/bitacora
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
     restart: unless-stopped
 
   # Monitoreo de nodos en N4 (#32): cada minuto guarda en MongoDB cómo está cada nodo.
@@ -297,5 +327,6 @@ volumes:
   db-replica-datos:
   mongo-datos:
   evidencias:
+  bitacora:
   suricata-reglas:
   suricata-logs:
