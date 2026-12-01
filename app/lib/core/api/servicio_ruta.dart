@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import '../local/almacen_local.dart';
 import '../modelos/parada.dart';
 import 'cliente_api.dart';
 
@@ -53,10 +56,15 @@ class ServicioRuta {
     return datos['paquetes_en_ruta'] as int;
   }
 
-  Future<ResultadoEntrega> confirmar(Confirmacion c) async {
+  Future<ResultadoEntrega> confirmar(Confirmacion c) =>
+      enviar(pendienteDe(c, DateTime.now()));
+
+  /// Manda una confirmación (nueva o de la cola del #41). La clave de idempotencia
+  /// viaja siempre: si la API ya la tenía, responde "repetida" y no la guarda otra vez.
+  Future<ResultadoEntrega> enviar(Pendiente c) async {
     final campos = <String, String>{
-      'zona_id': '${c.parada.zonaId}',
-      'paquete_id': '${c.parada.paqueteId}',
+      'zona_id': '${c.zonaId}',
+      'paquete_id': '${c.paqueteId}',
       'resultado': c.resultado,
       'clave_idempotencia': c.clave,
       if (c.motivo != null && c.motivo!.trim().isNotEmpty)
@@ -76,3 +84,17 @@ class ServicioRuta {
     );
   }
 }
+
+/// Convierte lo que capturó la pantalla en lo que se guarda en la cola (#41).
+Pendiente pendienteDe(Confirmacion c, DateTime ahora) => Pendiente(
+  clave: c.clave,
+  zonaId: c.parada.zonaId,
+  paqueteId: c.parada.paqueteId,
+  resultado: c.resultado,
+  creadaEn: ahora,
+  motivo: c.motivo,
+  latitud: c.latitud,
+  longitud: c.longitud,
+  foto: c.foto == null ? null : Uint8List.fromList(c.foto!),
+  nombreFoto: c.nombreFoto,
+);

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict
 from pymongo.errors import PyMongoError
 
+from zonalia.api.documentacion import errores
 from zonalia.api.seguridad import UsuarioActual, requiere_rol
 from zonalia.datos.eventos import uri_mongo
 from zonalia.datos.monitoreo import RepositorioMonitoreo, resumir
@@ -26,11 +27,12 @@ class EstadoNodo(BaseModel):
     medido_en: datetime | None
 
 
-@router.get("/monitoreo")
+@router.get("/monitoreo", responses=errores(401, 403, 503))
 def ver_monitoreo(
     _: Annotated[UsuarioActual, Depends(requiere_rol("admin"))],
     repositorio: Annotated[RepositorioMonitoreo, Depends(obtener_repositorio_monitoreo)],
 ) -> list[EstadoNodo]:
+    """Los 4 nodos con su estado (arriba, caido o sin_datos) y sus métricas. Solo admin."""
     try:
         ultimas: dict[str, dict[str, Any]] = repositorio.ultimas()
     except PyMongoError as error:

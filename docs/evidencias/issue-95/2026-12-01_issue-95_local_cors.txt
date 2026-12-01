@@ -1,0 +1,32 @@
+Issue #95 - Validacion de OPTIONS y CORS
+Fecha: 2026-12-01T00:14:18.538488-06:00
+Destino: https://localhost:8443/auth/login
+Origen: http://localhost:5173
+Validacion TLS: activa
+--------------------------------------------------
+OPTIONS 1: HTTP 200
+  Origen permitido: http://localhost:5173
+  Metodos permitidos: GET, POST, PUT, PATCH, DELETE
+OPTIONS 2: HTTP 200
+  Origen permitido: http://localhost:5173
+  Metodos permitidos: GET, POST, PUT, PATCH, DELETE
+OPTIONS 3: HTTP 200
+  Origen permitido: http://localhost:5173
+  Metodos permitidos: GET, POST, PUT, PATCH, DELETE
+OPTIONS 4: HTTP 200
+  Origen permitido: http://localhost:5173
+  Metodos permitidos: GET, POST, PUT, PATCH, DELETE
+OPTIONS 5: HTTP 200
+  Origen permitido: http://localhost:5173
+  Metodos permitidos: GET, POST, PUT, PATCH, DELETE
+OPTIONS 6: HTTP 200
+  Origen permitido: http://localhost:5173
+  Metodos permitidos: GET, POST, PUT, PATCH, DELETE
+OPTIONS 7: HTTP 200
+  Origen permitido: http://localhost:5173
+  Metodos permitidos: GET, POST, PUT, PATCH, DELETE
+OPTIONS 8: HTTP 200
+  Origen permitido: http://localhost:5173
+  Metodos permitidos: GET, POST, PUT, PATCH, DELETE
+--------------------------------------------------
+RESULTADO: APROBADO

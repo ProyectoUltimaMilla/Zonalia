@@ -23,9 +23,9 @@ Los catálogos de colonias, códigos postales y zonas no son datos personales.
 
 La ley aplicable es la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, publicada el 20 de marzo de 2025 y en vigor desde el 21 de marzo de 2025. La reforma del 14 de noviembre de 2025 sólo modificó el artículo 4.
 
-El responsable es quien decide para qué se usan los datos (artículo 2, fracción XIV). En la operación real sería la empresa de reparto que opera el centro. Si un proveedor, como una nube, procesa los datos por su cuenta, es persona encargada (fracción XII). La vigilancia corresponde a la Secretaría Anticorrupción y Buen Gobierno (fracción XV).
+El responsable es quien decide para qué se usan los datos (artículo 2, fracción XIV). La vigilancia corresponde a la Secretaría Anticorrupción y Buen Gobierno (fracción XV).
 
-De acuerdo con la información proporcionada por la empresa, J&T actúa como responsable del tratamiento de los datos personales de los destinatarios, mientras que la empresa familiar actúa como encargada, conforme a la LFPDPPP. Los datos se utilizan exclusivamente para realizar la entrega de los paquetes, siguiendo las instrucciones de J&T, sin compartirlos con terceros ni utilizarlos para finalidades distintas.
+Por efectos del Proyecto Integrador, el equipo establecio en sus bases los siguientes supuestos, J&T actúa como responsable del tratamiento de los datos personales de los destinatarios, mientras que la empresa familiar actúa como encargada, conforme a la LFPDPPP. Los datos se utilizan exclusivamente para realizar la entrega de los paquetes, siguiendo las instrucciones de J&T, sin compartirlos con terceros ni utilizarlos para finalidades distintas.
 
 ## 3. Principios de finalidad, lealtad y consentimiento
 
@@ -47,7 +47,11 @@ Principio de calidad. Los datos deben ser exactos, completos y actualizados (art
 
 Principio de proporcionalidad. Sólo se tratan los datos necesarios para la finalidad (artículo 12). Por eso el destinatario se separa en su propia tabla, la asignación no lee nombre ni dirección, y las referencias del domicilio no son obligatorias.
 
-Los datos personales del destinatario se conservarán hasta 30 días después de la entrega, con la finalidad de atender posibles reclamaciones, quejas o pérdidas de paquetes. Una vez concluido este periodo, el nombre, teléfono y dirección exacta deberán eliminarse o anonimizarse, conservando únicamente la colonia y la zona para fines estadísticos. La bitácora de accesos se conservará durante 12 meses como evidencia de seguridad, ya que no contiene datos personales de los destinatarios.
+Los datos personales del destinatario se conservarán durante 30 días después de la entrega, con la finalidad de hacer la entrega en tiempo y forma y tener la oprtunidad de seguir supervisando y mejorando el sistema ante vulnerabilidades quese puedan presentar. Una vez concluido este periodo,Nombre, teléfono y dirección exacta del destinatario, los datos a conservar son; Colonia y zona para generar estadísticas, indicadores de entrega y análisis del desempeño logístico..
+
+La bitácora de accesos se conservará durante 12 meses como evidencia de seguridad. Aunque no contiene datos personales de los destinatarios, sí registra Nombre de usuario, dirección IP, rol, fecha y actividad realizada dentro del sistema exclusivamente para el rol de administrador del sistema.
+
+La eliminación automática de los datos que hayan cumplido su periodo de conservación se contempla en el issue #104, a cargo de Tadeo.
 
 ## 6. Derechos ARCO y principio de responsabilidad
 

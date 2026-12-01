@@ -1,0 +1,14 @@
+Issue #95 - Limite de intentos por usuario
+Fecha: 2026-12-01T00:03:34.711640-06:00
+Destino: https://localhost:8443/auth/login
+Motor TLS: OpenSSL 3.0.16 11 Feb 2025
+Validacion del certificado: activa
+--------------------------------------------------
+Intento 1: HTTP 401 | Retry-After: No presente
+Intento 2: HTTP 401 | Retry-After: No presente
+Intento 3: HTTP 401 | Retry-After: No presente
+Intento 4: HTTP 401 | Retry-After: No presente
+Intento 5: HTTP 401 | Retry-After: No presente
+Intento 6: HTTP 429 | Retry-After: 865
+--------------------------------------------------
+RESULTADO: APROBADO

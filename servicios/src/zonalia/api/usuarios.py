@@ -6,8 +6,9 @@ from typing import Annotated, Literal
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from zonalia.api.documentacion import errores
 from zonalia.api.fechas import hoy
 from zonalia.api.seguridad import UsuarioActual, hashear_contrasena, requiere_rol
 from zonalia.datos.gestion_usuarios import RepartidorConCarga, RepositorioGestionUsuarios, Usuario
@@ -24,6 +25,21 @@ def obtener_repositorio_gestion() -> RepositorioGestionUsuarios:
 
 
 class NuevoUsuario(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "nombre_usuario": "rep21",
+                    "nombre_completo": "Laura Esparza",
+                    "contrasena": "una-contrasena-larga",
+                    "rol": "repartidor",
+                    "zona_id": 3,
+                    "capacidad_diaria": 60,
+                }
+            ]
+        }
+    )
+
     nombre_usuario: str = Field(pattern=r"^[a-z0-9_.]{3,30}$")
     nombre_completo: str = Field(min_length=3, max_length=120)
     contrasena: str = Field(min_length=10, max_length=128)
@@ -41,6 +57,8 @@ class NuevoUsuario(BaseModel):
 
 
 class CambiosUsuario(BaseModel):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"activo": False}]})
+
     nombre_completo: str | None = Field(default=None, min_length=3, max_length=120)
     activo: bool | None = None
     contrasena: str | None = Field(default=None, min_length=10, max_length=128)
@@ -52,13 +70,15 @@ SoloAdmin = Annotated[UsuarioActual, Depends(requiere_rol("admin"))]
 Repositorio = Annotated[RepositorioGestionUsuarios, Depends(obtener_repositorio_gestion)]
 
 
-@router.get("/usuarios")
+@router.get("/usuarios", responses=errores(401, 403))
 def listar_usuarios(_: SoloAdmin, repositorio: Repositorio) -> list[Usuario]:
     """Todos los usuarios, activos e inactivos, con su zona si son repartidores."""
     return repositorio.listar()
 
 
-@router.post("/usuarios", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/usuarios", status_code=status.HTTP_201_CREATED, responses=errores(401, 403, 404, 409, 422)
+)
 def crear_usuario(datos: NuevoUsuario, _: SoloAdmin, repositorio: Repositorio) -> Usuario:
     """Da de alta un usuario. La contraseña se guarda solo como hash argon2."""
     try:
@@ -74,7 +94,7 @@ def crear_usuario(datos: NuevoUsuario, _: SoloAdmin, repositorio: Repositorio) -
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
 
 
-@router.patch("/usuarios/{usuario_id}")
+@router.patch("/usuarios/{usuario_id}", responses=errores(401, 403, 404, 409, 422))
 def cambiar_usuario(
     usuario_id: int, datos: CambiosUsuario, admin: SoloAdmin, repositorio: Repositorio
 ) -> Usuario:
@@ -90,7 +110,7 @@ def cambiar_usuario(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
 
 
-@router.get("/repartidores")
+@router.get("/repartidores", responses=errores(401, 403))
 def listar_repartidores(
     _: Annotated[UsuarioActual, Depends(requiere_rol("admin", "supervisor"))],
     repositorio: Repositorio,

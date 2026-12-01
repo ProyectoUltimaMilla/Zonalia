@@ -48,6 +48,19 @@ class PaqueteResumen:
 
 
 @dataclass(frozen=True)
+class ResumenZona:
+    """Cómo va el día en una zona (#43): lo asignado y en qué estado está."""
+
+    zona_id: int
+    nombre: str
+    por_asignar: int
+    asignados: int
+    en_ruta: int
+    entregados: int
+    fallidos: int
+
+
+@dataclass(frozen=True)
 class AsignacionHecha:
     zona_id: int
     paquete_id: int
@@ -86,6 +99,27 @@ class RepositorioPaquetes:
                 ("recibido",),
             ).fetchall()
         return [ZonaResumen(*fila) for fila in filas]
+
+    def resumen_del_dia(self, fecha: date) -> list[ResumenZona]:
+        """Por zona: los paquetes por asignar y, de las rutas de esa fecha, sus estados."""
+        with self._conectar() as conexion:
+            filas = conexion.execute(
+                "SELECT z.zona_id, z.nombre, "
+                "(SELECT count(*) FROM paquete r "
+                " WHERE r.zona_id = z.zona_id AND r.estado = 'recibido'), "
+                "count(a.asignacion_id), "
+                "count(*) FILTER (WHERE p.estado = 'en_ruta'), "
+                "count(*) FILTER (WHERE p.estado = 'entregado'), "
+                "count(*) FILTER (WHERE p.estado = 'fallido') "
+                "FROM zona z "
+                "LEFT JOIN ruta ru ON ru.zona_id = z.zona_id AND ru.fecha = %s "
+                "LEFT JOIN asignacion a ON a.ruta_id = ru.ruta_id "
+                "LEFT JOIN paquete p ON p.zona_id = a.zona_id AND p.paquete_id = a.paquete_id "
+                "WHERE z.activa "
+                "GROUP BY z.zona_id, z.nombre ORDER BY z.zona_id",
+                (fecha,),
+            ).fetchall()
+        return [ResumenZona(*fila) for fila in filas]
 
     def paquetes(
         self, zona_id: int | None = None, estado: str | None = None, limite: int = 50
