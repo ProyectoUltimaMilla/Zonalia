@@ -1,0 +1,2175 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Zonalia API",
+    "description": "\nAPI de **Zonalia**: asignación y seguimiento de paquetes de última milla en\nAguascalientes, fragmentada por zona (Centro, Norte, Oriente, Sur y Poniente).\n\n**Cómo autenticarse**\n\n1. `POST /auth/login` con usuario y contraseña regresa un `access_token` (JWT, 8 horas).\n2. En **Authorize** (arriba a la derecha) pega el token. Cada petición lo manda como\n   `Authorization: Bearer TOKEN`.\n\n**Roles:** `admin` (todo), `supervisor` (paquetes, asignaciones, manifiestos y reportes) y\n`repartidor` (su ruta y sus entregas). Si el rol no alcanza, la API responde `403`.\n\n**Errores:** todos regresan JSON con un campo `detail` que explica qué pasó.\n",
+    "version": "0.9.0"
+  },
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Login",
+        "description": "Devuelve un JWT si el usuario existe, está activo y la contraseña coincide.\n\nCon los valores predeterminados, admite hasta 5 fallos por usuario o 20 por IP en\n15 minutos. Los intentos en curso también ocupan capacidad. Si se agota, responde\n429 con Retry-After antes de revisar la contraseña (#95).",
+        "operationId": "login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatosLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiados intentos; espera antes de volver a intentar",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos antes de reintentar. Si solo bloquean intentos en curso, indica 1.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1.0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Demasiados intentos fallidos. Intenta de nuevo en 15 minutos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/yo": {
+      "get": {
+        "tags": [
+          "autenticación"
+        ],
+        "summary": "Yo",
+        "description": "Datos del usuario del token. La app lo usa para saber qué pantallas mostrar.",
+        "operationId": "yo_auth_yo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "type": "object",
+                  "title": "Response Yo Auth Yo Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/zonas": {
+      "get": {
+        "tags": [
+          "paquetes"
+        ],
+        "summary": "Listar Zonas",
+        "description": "Zonas activas con cuántos paquetes tiene cada una por asignar.",
+        "operationId": "listar_zonas_zonas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ZonaResumen"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Zonas Zonas Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/resumen-del-dia": {
+      "get": {
+        "tags": [
+          "paquetes"
+        ],
+        "summary": "Resumen Del Dia",
+        "description": "Entregas por zona del día (hoy si no se manda fecha), para el panel de la app (#43).",
+        "operationId": "resumen_del_dia_resumen_del_dia_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fecha"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResumenZona"
+                  },
+                  "title": "Response Resumen Del Dia Resumen Del Dia Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/paquetes": {
+      "get": {
+        "tags": [
+          "paquetes"
+        ],
+        "summary": "Listar Paquetes",
+        "description": "Paquetes más recientes, filtrados por zona y estado.",
+        "operationId": "listar_paquetes_paquetes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "zona_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Zona Id"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "recibido",
+                    "asignado",
+                    "en_ruta",
+                    "entregado",
+                    "fallido",
+                    "devuelto"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaqueteResumen"
+                  },
+                  "title": "Response Listar Paquetes Paquetes Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/asignaciones": {
+      "post": {
+        "tags": [
+          "paquetes"
+        ],
+        "summary": "Crear Asignacion",
+        "description": "Asigna un paquete a la ruta del día de un repartidor de su misma zona.",
+        "operationId": "crear_asignacion_asignaciones_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevaAsignacion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsignacionHecha"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe lo que se busca",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "La zona 9 no existe"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El repartidor 7 ya tiene 60 paquetes, su capacidad del día"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/usuarios": {
+      "get": {
+        "tags": [
+          "usuarios"
+        ],
+        "summary": "Listar Usuarios",
+        "description": "Todos los usuarios, activos e inactivos, con su zona si son repartidores.",
+        "operationId": "listar_usuarios_usuarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Usuario"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Usuarios Usuarios Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "usuarios"
+        ],
+        "summary": "Crear Usuario",
+        "description": "Da de alta un usuario. La contraseña se guarda solo como hash argon2.",
+        "operationId": "crear_usuario_usuarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevoUsuario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe lo que se busca",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "La zona 9 no existe"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El repartidor 7 ya tiene 60 paquetes, su capacidad del día"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/usuarios/{usuario_id}": {
+      "patch": {
+        "tags": [
+          "usuarios"
+        ],
+        "summary": "Cambiar Usuario",
+        "description": "Cambia datos o desactiva (activo=false). No hay DELETE: nunca se borra a nadie.",
+        "operationId": "cambiar_usuario_usuarios__usuario_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "usuario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Usuario Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiosUsuario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe lo que se busca",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "La zona 9 no existe"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El repartidor 7 ya tiene 60 paquetes, su capacidad del día"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/repartidores": {
+      "get": {
+        "tags": [
+          "usuarios"
+        ],
+        "summary": "Listar Repartidores",
+        "description": "Repartidores activos con cuántos paquetes llevan en el día (para asignar, #40).",
+        "operationId": "listar_repartidores_repartidores_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "zona_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Zona Id"
+            }
+          },
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fecha"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RepartidorConCarga"
+                  },
+                  "title": "Response Listar Repartidores Repartidores Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mi-ruta": {
+      "get": {
+        "tags": [
+          "entregas"
+        ],
+        "summary": "Mi Ruta",
+        "description": "Las entregas de hoy del repartidor que inició sesión, en el orden de la ruta.",
+        "operationId": "mi_ruta_mi_ruta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParadaRuta"
+                  },
+                  "type": "array",
+                  "title": "Response Mi Ruta Mi Ruta Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/mi-ruta/iniciar": {
+      "post": {
+        "tags": [
+          "entregas"
+        ],
+        "summary": "Iniciar Ruta",
+        "description": "El repartidor sale del centro: sus paquetes pasan de asignado a en_ruta.",
+        "operationId": "iniciar_ruta_mi_ruta_iniciar_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Iniciar Ruta Mi Ruta Iniciar Post"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/entregas": {
+      "post": {
+        "tags": [
+          "entregas"
+        ],
+        "summary": "Confirmar Entrega",
+        "description": "Confirma una entrega. Si es entregado, la foto es obligatoria y se firma su huella.",
+        "operationId": "confirmar_entrega_entregas_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_confirmar_entrega_entregas_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaEntrega"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El repartidor 7 ya tiene 60 paquetes, su capacidad del día"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "El archivo pesa más de lo permitido",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "La foto pesa más de 5 MB"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipo de archivo no aceptado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Sube un archivo .csv o .json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/entregas/{entrega_id}/verificacion": {
+      "get": {
+        "tags": [
+          "entregas"
+        ],
+        "summary": "Verificar Entrega",
+        "description": "Recalcula la huella de la foto guardada y comprueba la firma Ed25519.",
+        "operationId": "verificar_entrega_entregas__entrega_id__verificacion_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entrega_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Entrega Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "title": "Response Verificar Entrega Entregas  Entrega Id  Verificacion Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe lo que se busca",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "La zona 9 no existe"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoreo": {
+      "get": {
+        "tags": [
+          "monitoreo"
+        ],
+        "summary": "Ver Monitoreo",
+        "description": "Los 4 nodos con su estado (arriba, caido o sin_datos) y sus métricas. Solo admin.",
+        "operationId": "ver_monitoreo_monitoreo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EstadoNodo"
+                  },
+                  "type": "array",
+                  "title": "Response Ver Monitoreo Monitoreo Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Un servicio del que depende no responde",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "MongoDB (N4) no responde"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/manifiestos": {
+      "post": {
+        "tags": [
+          "manifiestos"
+        ],
+        "summary": "Importar Manifiesto",
+        "description": "Importa un manifiesto .csv o .json (hasta 2 MB) y regresa guardados y rechazados.",
+        "operationId": "importar_manifiesto_manifiestos_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_importar_manifiesto_manifiestos_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Importar Manifiesto Manifiestos Post"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El repartidor 7 ya tiene 60 paquetes, su capacidad del día"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "El archivo pesa más de lo permitido",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "La foto pesa más de 5 MB"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipo de archivo no aceptado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Sube un archivo .csv o .json"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/reportes/{indicador}": {
+      "get": {
+        "tags": [
+          "reportes"
+        ],
+        "summary": "Ver Reporte",
+        "description": "Una de las 4 gráficas del análisis de entregas, como imagen PNG.",
+        "operationId": "ver_reporte_reportes__indicador__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "indicador",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "paquetes-por-dia",
+                "primer-intento",
+                "minutos-por-entrega",
+                "fallas-por-colonia"
+              ],
+              "type": "string",
+              "title": "Indicador"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La gráfica en PNG",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Un servicio del que depende no responde",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "MongoDB (N4) no responde"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "salud"
+        ],
+        "summary": "Health",
+        "description": "Indica que la API está viva. Lo usan Docker y el monitoreo de nodos.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AsignacionHecha": {
+        "properties": {
+          "zona_id": {
+            "type": "integer",
+            "title": "Zona Id"
+          },
+          "paquete_id": {
+            "type": "integer",
+            "title": "Paquete Id"
+          },
+          "repartidor_id": {
+            "type": "integer",
+            "title": "Repartidor Id"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date",
+            "title": "Fecha"
+          },
+          "carga_del_dia": {
+            "type": "integer",
+            "title": "Carga Del Dia"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zona_id",
+          "paquete_id",
+          "repartidor_id",
+          "fecha",
+          "carga_del_dia"
+        ],
+        "title": "AsignacionHecha"
+      },
+      "Body_confirmar_entrega_entregas_post": {
+        "properties": {
+          "zona_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Zona Id"
+          },
+          "paquete_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Paquete Id"
+          },
+          "resultado": {
+            "type": "string",
+            "enum": [
+              "entregado",
+              "fallido"
+            ],
+            "title": "Resultado"
+          },
+          "clave_idempotencia": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Clave Idempotencia"
+          },
+          "motivo_fallo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Fallo"
+          },
+          "latitud": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitud"
+          },
+          "longitud": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitud"
+          },
+          "foto": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zona_id",
+          "paquete_id",
+          "resultado",
+          "clave_idempotencia"
+        ],
+        "title": "Body_confirmar_entrega_entregas_post"
+      },
+      "Body_importar_manifiesto_manifiestos_post": {
+        "properties": {
+          "archivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Archivo"
+          },
+          "paqueteria_id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Paqueteria Id",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "archivo"
+        ],
+        "title": "Body_importar_manifiesto_manifiestos_post"
+      },
+      "CambiosUsuario": {
+        "properties": {
+          "nombre_completo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Completo"
+          },
+          "activo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activo"
+          },
+          "contrasena": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contrasena"
+          },
+          "zona_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Id"
+          },
+          "capacidad_diaria": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacidad Diaria"
+          }
+        },
+        "type": "object",
+        "title": "CambiosUsuario",
+        "examples": [
+          {
+            "activo": false
+          }
+        ]
+      },
+      "DatosLogin": {
+        "properties": {
+          "nombre_usuario": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Nombre Usuario"
+          },
+          "contrasena": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Contrasena"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre_usuario",
+          "contrasena"
+        ],
+        "title": "DatosLogin",
+        "examples": [
+          {
+            "contrasena": "****",
+            "nombre_usuario": "supervisor1"
+          }
+        ]
+      },
+      "EstadoNodo": {
+        "properties": {
+          "nodo": {
+            "type": "string",
+            "title": "Nodo"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "medido_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medido En"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "nodo",
+          "estado",
+          "medido_en"
+        ],
+        "title": "EstadoNodo"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "NuevaAsignacion": {
+        "properties": {
+          "zona_id": {
+            "type": "integer",
+            "title": "Zona Id"
+          },
+          "paquete_id": {
+            "type": "integer",
+            "title": "Paquete Id"
+          },
+          "repartidor_id": {
+            "type": "integer",
+            "title": "Repartidor Id"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zona_id",
+          "paquete_id",
+          "repartidor_id"
+        ],
+        "title": "NuevaAsignacion",
+        "examples": [
+          {
+            "paquete_id": 1203,
+            "repartidor_id": 7,
+            "zona_id": 1
+          }
+        ]
+      },
+      "NuevoUsuario": {
+        "properties": {
+          "nombre_usuario": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.]{3,30}$",
+            "title": "Nombre Usuario"
+          },
+          "nombre_completo": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Nombre Completo"
+          },
+          "contrasena": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "Contrasena"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "supervisor",
+              "repartidor"
+            ],
+            "title": "Rol"
+          },
+          "zona_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Id"
+          },
+          "capacidad_diaria": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacidad Diaria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre_usuario",
+          "nombre_completo",
+          "contrasena",
+          "rol"
+        ],
+        "title": "NuevoUsuario",
+        "examples": [
+          {
+            "capacidad_diaria": 60,
+            "contrasena": "una-contrasena-larga",
+            "nombre_completo": "Laura Esparza",
+            "nombre_usuario": "rep21",
+            "rol": "repartidor",
+            "zona_id": 3
+          }
+        ]
+      },
+      "PaqueteResumen": {
+        "properties": {
+          "paquete_id": {
+            "type": "integer",
+            "title": "Paquete Id"
+          },
+          "zona_id": {
+            "type": "integer",
+            "title": "Zona Id"
+          },
+          "guia": {
+            "type": "string",
+            "title": "Guia"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "colonia": {
+            "type": "string",
+            "title": "Colonia"
+          },
+          "codigo_postal": {
+            "type": "string",
+            "title": "Codigo Postal"
+          },
+          "recibido_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recibido En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paquete_id",
+          "zona_id",
+          "guia",
+          "estado",
+          "colonia",
+          "codigo_postal",
+          "recibido_en"
+        ],
+        "title": "PaqueteResumen"
+      },
+      "ParadaRuta": {
+        "properties": {
+          "orden": {
+            "type": "integer",
+            "title": "Orden"
+          },
+          "zona_id": {
+            "type": "integer",
+            "title": "Zona Id"
+          },
+          "paquete_id": {
+            "type": "integer",
+            "title": "Paquete Id"
+          },
+          "guia": {
+            "type": "string",
+            "title": "Guia"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "colonia": {
+            "type": "string",
+            "title": "Colonia"
+          },
+          "codigo_postal": {
+            "type": "string",
+            "title": "Codigo Postal"
+          },
+          "destinatario": {
+            "type": "string",
+            "title": "Destinatario"
+          },
+          "telefono": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefono"
+          },
+          "direccion": {
+            "type": "string",
+            "title": "Direccion"
+          },
+          "referencias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orden",
+          "zona_id",
+          "paquete_id",
+          "guia",
+          "estado",
+          "colonia",
+          "codigo_postal",
+          "destinatario",
+          "telefono",
+          "direccion",
+          "referencias"
+        ],
+        "title": "ParadaRuta"
+      },
+      "RepartidorConCarga": {
+        "properties": {
+          "usuario_id": {
+            "type": "integer",
+            "title": "Usuario Id"
+          },
+          "nombre_completo": {
+            "type": "string",
+            "title": "Nombre Completo"
+          },
+          "zona_id": {
+            "type": "integer",
+            "title": "Zona Id"
+          },
+          "capacidad_diaria": {
+            "type": "integer",
+            "title": "Capacidad Diaria"
+          },
+          "carga_del_dia": {
+            "type": "integer",
+            "title": "Carga Del Dia"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usuario_id",
+          "nombre_completo",
+          "zona_id",
+          "capacidad_diaria",
+          "carga_del_dia"
+        ],
+        "title": "RepartidorConCarga"
+      },
+      "RespuestaEntrega": {
+        "properties": {
+          "entrega_id": {
+            "type": "integer",
+            "title": "Entrega Id"
+          },
+          "paquete_id": {
+            "type": "integer",
+            "title": "Paquete Id"
+          },
+          "resultado": {
+            "type": "string",
+            "title": "Resultado"
+          },
+          "repetida": {
+            "type": "boolean",
+            "title": "Repetida"
+          },
+          "foto_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foto Sha256"
+          },
+          "evento_registrado": {
+            "type": "boolean",
+            "title": "Evento Registrado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entrega_id",
+          "paquete_id",
+          "resultado",
+          "repetida",
+          "foto_sha256",
+          "evento_registrado"
+        ],
+        "title": "RespuestaEntrega"
+      },
+      "ResumenZona": {
+        "properties": {
+          "zona_id": {
+            "type": "integer",
+            "title": "Zona Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "por_asignar": {
+            "type": "integer",
+            "title": "Por Asignar"
+          },
+          "asignados": {
+            "type": "integer",
+            "title": "Asignados"
+          },
+          "en_ruta": {
+            "type": "integer",
+            "title": "En Ruta"
+          },
+          "entregados": {
+            "type": "integer",
+            "title": "Entregados"
+          },
+          "fallidos": {
+            "type": "integer",
+            "title": "Fallidos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zona_id",
+          "nombre",
+          "por_asignar",
+          "asignados",
+          "en_ruta",
+          "entregados",
+          "fallidos"
+        ],
+        "title": "ResumenZona",
+        "description": "Cómo va el día en una zona (#43): lo asignado y en qué estado está."
+      },
+      "Token": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "rol": {
+            "type": "string",
+            "title": "Rol"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "rol"
+        ],
+        "title": "Token"
+      },
+      "Usuario": {
+        "properties": {
+          "usuario_id": {
+            "type": "integer",
+            "title": "Usuario Id"
+          },
+          "nombre_usuario": {
+            "type": "string",
+            "title": "Nombre Usuario"
+          },
+          "nombre_completo": {
+            "type": "string",
+            "title": "Nombre Completo"
+          },
+          "rol": {
+            "type": "string",
+            "title": "Rol"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo"
+          },
+          "zona_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zona Id"
+          },
+          "capacidad_diaria": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacidad Diaria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usuario_id",
+          "nombre_usuario",
+          "nombre_completo",
+          "rol",
+          "activo"
+        ],
+        "title": "Usuario"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ZonaResumen": {
+        "properties": {
+          "zona_id": {
+            "type": "integer",
+            "title": "Zona Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "paquetes_por_asignar": {
+            "type": "integer",
+            "title": "Paquetes Por Asignar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zona_id",
+          "nombre",
+          "paquetes_por_asignar"
+        ],
+        "title": "ZonaResumen"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "autenticación",
+      "description": "Inicio de sesión con JWT (#13)."
+    },
+    {
+      "name": "paquetes",
+      "description": "Zonas, paquetes y asignación a repartidores (#21)."
+    },
+    {
+      "name": "usuarios",
+      "description": "Alta, cambios y baja de usuarios (#28)."
+    },
+    {
+      "name": "entregas",
+      "description": "Ruta del repartidor y confirmación con foto, ubicación y firma (#27)."
+    },
+    {
+      "name": "manifiestos",
+      "description": "Importación de manifiestos CSV y JSON (#30)."
+    },
+    {
+      "name": "reportes",
+      "description": "Gráficas del análisis de entregas (#36)."
+    },
+    {
+      "name": "monitoreo",
+      "description": "Estado de los 4 nodos (#32)."
+    },
+    {
+      "name": "salud",
+      "description": "Prueba de vida para Docker y el monitoreo."
+    }
+  ]
+}

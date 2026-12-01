@@ -14,6 +14,7 @@ from pymongo.errors import PyMongoError
 
 from zonalia.analisis.conexion import conninfo_analisis
 from zonalia.analisis.reportes import generar
+from zonalia.api.documentacion import errores
 from zonalia.api.seguridad import UsuarioActual, requiere_rol
 from zonalia.datos.eventos import uri_mongo
 
@@ -36,12 +37,20 @@ def obtener_calculo():
     return calcular
 
 
-@router.get("/reportes/{indicador}", response_class=Response)
+@router.get(
+    "/reportes/{indicador}",
+    response_class=Response,
+    responses={
+        200: {"content": {"image/png": {}}, "description": "La gráfica en PNG"},
+        **errores(401, 403, 422, 503),
+    },
+)
 def ver_reporte(
     indicador: Indicador,
     _: Annotated[UsuarioActual, Depends(requiere_rol("admin", "supervisor"))],
     calculo: Annotated[object, Depends(obtener_calculo)],
 ) -> Response:
+    """Una de las 4 gráficas del análisis de entregas, como imagen PNG."""
     guardado = _memoria.get(indicador)
     if guardado and time.monotonic() - guardado[0] < SEGUNDOS_EN_MEMORIA:
         png = guardado[1]

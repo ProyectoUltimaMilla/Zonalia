@@ -6,12 +6,14 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
+import psycopg
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from zonalia.api.config import obtener_config
+from zonalia.datos.usuarios import RepositorioUsuariosPostgres, conninfo_desde_entorno
 
 ROLES = ("admin", "supervisor", "repartidor")
 _hasher = PasswordHasher()
@@ -67,6 +69,15 @@ def _no_autenticado(detalle: str) -> HTTPException:
     )
 
 
+def cuenta_activa(usuario_id: int) -> bool:
+    """Revisa en la base si la cuenta del token sigue activa (#96).
+
+    El token dura 8 horas. Sin esta revisión, un usuario dado de baja seguiría entrando
+    hasta que su token caducara. Es una consulta por llave primaria en cada petición.
+    """
+    return RepositorioUsuariosPostgres(conninfo_desde_entorno()).esta_activo(usuario_id)
+
+
 def usuario_actual(
     request: Request,
     credenciales: Annotated[HTTPAuthorizationCredentials | None, Depends(_esquema_bearer)],
@@ -86,6 +97,15 @@ def usuario_actual(
     except jwt.InvalidTokenError as error:
         raise _no_autenticado("Token inválido") from error
     usuario = UsuarioActual(int(datos["sub"]), datos.get("nombre", ""), datos["rol"])
+    try:
+        activa = cuenta_activa(usuario.usuario_id)
+    except psycopg.Error as error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="La base de datos no responde; intenta en un momento",
+        ) from error
+    if not activa:
+        raise _no_autenticado("Tu cuenta está desactivada")
     request.state.usuario = usuario
     return usuario
 

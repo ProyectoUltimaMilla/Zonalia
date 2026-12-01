@@ -6,8 +6,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from zonalia.api import auth, entregas, manifiestos, monitoreo, paquetes, reportes, usuarios
 from zonalia.api.bitacora_accesos import BitacoraAccesos, configurar_bitacora
 from zonalia.api.config import obtener_config
+from zonalia.api.documentacion import DESCRIPCION, GRUPOS
 
-app = FastAPI(title="Zonalia API", version="0.1.0")
+app = FastAPI(
+    title="Zonalia API",
+    version="0.9.0",
+    description=DESCRIPCION,
+    openapi_tags=GRUPOS,
+)
 
 # Solo la web publicada puede llamar a la API desde un navegador.
 app.add_middleware(
@@ -30,7 +36,7 @@ app.include_router(manifiestos.router)
 app.include_router(reportes.router)
 
 
-@app.get("/health")
+@app.get("/health", tags=["salud"])
 def health() -> dict[str, str]:
     """Indica que la API está viva. Lo usan Docker y el monitoreo de nodos."""
     return {"estado": "ok"}

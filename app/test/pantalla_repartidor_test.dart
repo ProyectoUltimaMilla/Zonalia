@@ -75,7 +75,7 @@ void main() {
     expect(find.text('Entregado'), findsOneWidget);
   });
 
-  testWidgets('Si se cae la red, reintentar usa la misma clave', (
+  testWidgets('Sin red la confirmación queda en cola y llega una sola vez', (
     tester,
   ) async {
     final api = ApiFalsa([paradaJson(1, 'en_ruta')]);
@@ -86,14 +86,24 @@ void main() {
     await tester.tap(find.byKey(const Key('boton_foto')));
     await tester.pumpAndSettle();
 
-    api.sinRed = true;
+    api.sinRed = true; // modo avión
     await tester.tap(find.byKey(const Key('boton_enviar')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('toca Enviar otra vez'), findsOneWidget);
+    expect(
+      find.textContaining('quedó guardada en el teléfono'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('aviso_cola')), findsOneWidget);
+    expect(find.text('Entregado'), findsOneWidget);
 
-    api.sinRed = false;
-    await tester.tap(find.byKey(const Key('boton_enviar')));
+    api.sinRed = false; // vuelve la señal
+    await tester.tap(find.byKey(const Key('boton_enviar_cola')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('aviso_cola')), findsNothing);
+    // Otra vuelta de la cola ya no manda nada.
+    await tester.tap(find.byTooltip('Actualizar'));
+    await tester.pumpAndSettle();
+
     final envios = api.peticiones.where((p) => p.url.path == '/entregas');
     final claves = envios
         .map(
@@ -103,8 +113,10 @@ void main() {
                   .group(1),
         )
         .toSet();
+    // Un intento sin red (no llegó) y uno que llegó, con la misma clave.
     expect(envios.length, 2);
     expect(claves.length, 1);
+    expect(api.claves.length, 1);
   });
 
   testWidgets('Sin permiso de ubicación avisa y deja escribirla a mano', (
