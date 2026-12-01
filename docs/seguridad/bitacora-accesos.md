@@ -36,6 +36,7 @@ La prueba `test_nunca_guarda_contrasenas_ni_tokens` verifica que las contraseña
 
 - Si `BITACORA_ACCESOS_RUTA` tiene una ruta en el `.env`, se escribe en ese archivo.
 - Si está vacía, sale por la consola y se ve con `docker compose logs api`.
+- En los nodos va en `/app/bitacora/accesos.jsonl` (volumen `bitacora`). Se guarda 12 meses: la limpieza diaria (#104, `limpieza.md`) quita las líneas más viejas.
 
 ## Para qué sirve
 
