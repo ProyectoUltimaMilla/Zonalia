@@ -22,7 +22,7 @@ Las pruebas de `servicios/tests/test_openapi.py` fallan si alguien agrega una ru
 
 | Método | Ruta | Grupo | Qué hace | Errores |
 | --- | --- | --- | --- | --- |
-| POST | `/auth/login` | autenticación | Devuelve un JWT si el usuario existe, está activo y la contraseña coincide | 401, 422 |
+| POST | `/auth/login` | autenticación | Devuelve un JWT si el usuario existe, está activo y la contraseña coincide | 401, 422, 429 |
 | GET | `/auth/yo` | autenticación | Datos del usuario del token | 401 |
 | GET | `/zonas` | paquetes | Zonas con cuántos paquetes tiene cada una por asignar | 401 |
 | GET | `/paquetes` | paquetes | Paquetes filtrados por zona y estado | 401, 403, 422 |
@@ -39,6 +39,11 @@ Las pruebas de `servicios/tests/test_openapi.py` fallan si alguien agrega una ru
 | POST | `/manifiestos` | manifiestos | Importa un manifiesto CSV o JSON | 401, 403, 409, 413, 415, 422 |
 | GET | `/reportes/{indicador}` | reportes | Una de las 4 gráficas, en PNG | 401, 403, 422, 503 |
 | GET | `/health` | salud | Prueba de vida | — |
+
+El `429` de FastAPI en `POST /auth/login` incluye `Retry-After` en segundos. Cuando
+el bloqueo se debe únicamente a intentos en curso, indica un segundo para volver a
+consultar. Nginx aplica su propio límite a los `POST` por IP y su respuesta `429` se
+emite sin `Retry-After`. Las peticiones `OPTIONS` de CORS no consumen ese cupo.
 
 ## Cómo se actualiza el archivo
 

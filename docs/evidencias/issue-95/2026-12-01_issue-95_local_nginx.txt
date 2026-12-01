@@ -1,0 +1,27 @@
+Issue #95 - Validacion del limite de Nginx
+Fecha: 2026-12-01T00:11:03.241484-06:00
+Destino: https://localhost:8443/auth/login
+Validacion TLS: activa
+--------------------------------------------------
+Peticion 1: HTTP 422 | Retry-After: No presente
+Peticion 2: HTTP 422 | Retry-After: No presente
+Peticion 3: HTTP 422 | Retry-After: No presente
+Peticion 4: HTTP 422 | Retry-After: No presente
+Peticion 5: HTTP 422 | Retry-After: No presente
+Peticion 6: HTTP 422 | Retry-After: No presente
+Peticion 7: HTTP 429 | Retry-After: No presente
+--------------------------------------------------
+RESULTADO: 429 DEL PROXY PROBABLE
+
+===== CONFIRMACION MEDIANTE LOGS DE NGINX =====
+
+nginx-1  | 172.18.0.1 - - [01/Dec/2026:06:04:10 +0000] "POST /auth/login HTTP/1.1" 429 73 "-" 
+"Python-urllib/3.12" "-"
+nginx-1  | 2026/12/01 06:11:03 [error] 51#51: *30 limiting requests, excess: 5.978 by zone 
+"login", client: 172.18.0.1, server: _, request: "POST /auth/login HTTP/1.1", host: 
+"localhost:8443"
+nginx-1  | 172.18.0.1 - - [01/Dec/2026:06:11:03 +0000] "POST /auth/login HTTP/1.1" 429 162 "-" 
+"Python-urllib/3.12" "-"
+
+
+
