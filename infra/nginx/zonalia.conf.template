@@ -4,6 +4,15 @@
 # No decir la versión de Nginx en las respuestas ni en las páginas de error.
 server_tokens off;
 
+# Límite de POST al login (#95): 10 por minuto por IP, con 5 de colchón.
+# Una clave vacía deja pasar el preflight de CORS y los demás métodos sin contarlos.
+map $request_method $clave_limite_login {
+    default    "";
+    ~^POST$    $binary_remote_addr;
+}
+limit_req_zone $clave_limite_login zone=login:10m rate=10r/m;
+limit_req_status 429;
+
 # HTTP (80): solo redirige a HTTPS. Nada viaja sin cifrar.
 server {
     listen 80;
@@ -30,6 +39,15 @@ server {
 
     # Fotos de evidencia (#27): hasta 6 MB por petición.
     client_max_body_size 6m;
+
+    location = /auth/login {
+        limit_req zone=login burst=5 nodelay;
+        proxy_pass http://api:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
 
     location / {
         proxy_pass http://api:8000;

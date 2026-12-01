@@ -8,6 +8,7 @@ import '../../core/clave.dart';
 import '../../core/dispositivo/foto.dart';
 import '../../core/dispositivo/ubicacion.dart';
 import '../../core/modelos/parada.dart';
+import '../../estado/cola_confirmaciones.dart';
 import '../../estado/ruta_del_dia.dart';
 
 /// Motivos de una entrega fallida que el repartidor elige con un toque.
@@ -99,10 +100,12 @@ class _PantallaConfirmarState extends State<PantallaConfirmar> {
       _error = null;
     });
     final ruta = context.read<RutaDelDia>();
+    final cola = context.read<ColaConfirmaciones>();
     final navegador = Navigator.of(context);
     final avisos = ScaffoldMessenger.of(context);
     try {
-      final resultado = await ruta.servicio.confirmar(
+      // La cola (#41) la guarda en el teléfono antes de mandarla: sin señal no se pierde.
+      final envio = await cola.confirmar(
         Confirmacion(
           parada: widget.parada,
           resultado: widget.resultado,
@@ -117,22 +120,21 @@ class _PantallaConfirmarState extends State<PantallaConfirmar> {
       ruta.marcar(widget.parada, widget.resultado);
       avisos.showSnackBar(
         SnackBar(
-          content: Text(
-            resultado.repetida
-                ? 'Esta confirmación ya estaba guardada.'
-                : _esEntrega
-                ? 'Entrega confirmada.'
-                : 'Entrega fallida registrada.',
-          ),
+          content: Text(switch (envio) {
+            Envio.repetida => 'Esta confirmación ya estaba guardada.',
+            Envio.enCola =>
+              'Sin conexión: quedó guardada en el teléfono y se manda sola '
+                  'cuando vuelva la señal.',
+            Envio.enviada =>
+              _esEntrega
+                  ? 'Entrega confirmada.'
+                  : 'Entrega fallida registrada.',
+          }),
         ),
       );
       navegador.popUntil((r) => r.isFirst);
     } on ErrorApi catch (e) {
-      setState(
-        () => _error = e.codigo == 0
-            ? '${e.mensaje} Tus datos siguen aquí: toca Enviar otra vez.'
-            : e.mensaje,
-      );
+      setState(() => _error = e.mensaje);
     } finally {
       if (mounted) setState(() => _enviando = false);
     }

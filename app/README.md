@@ -43,3 +43,22 @@ Cada confirmación lleva una clave de idempotencia (`lib/core/clave.dart`) que s
 ## Usuarios y repartidores (#38)
 
 Solo el administrador ve la sección **Usuarios** (`lib/ui/pantallas/pantalla_usuarios.dart`): lista con búsqueda y filtro por rol, alta y edición en `formulario_usuario.dart`. El formulario revisa las mismas reglas que la API (#28) antes de enviar, pide confirmación para dar de alta y para dar de baja, y nunca borra a nadie: la baja es `activo = false`.
+
+## Persistencia local y cola de confirmaciones (#41)
+
+Como decidió el ADR-006: `sqflite` en Android y Windows (en Windows con `sqflite_common_ffi`) y `shared_preferences` en web, detrás de la misma interfaz `AlmacenLocal` (`lib/core/local/`). `almacen.dart` elige la versión al compilar: en web no existe `dart:io`.
+
+| Qué se guarda | Tabla (sqflite) | Cuándo se borra |
+| --- | --- | --- |
+| Sesión (token y rol) | `sesion` | Al cerrar sesión |
+| Ruta del día (lo que manda `GET /mi-ruta`) | `ruta` | Al cerrar sesión, o se reemplaza con la de la API |
+| Confirmaciones por enviar, con su foto | `pendiente` (la clave de idempotencia es la llave) | Cuando la API la recibe |
+
+Cómo funciona la cola (`lib/estado/cola_confirmaciones.dart`):
+
+1. Al tocar **Enviar**, la confirmación se guarda **primero** en el teléfono y después se manda. Si la app se cierra o se corta la señal a la mitad, no se pierde.
+2. Sin conexión (o si el servidor falla con 5xx) se queda en la cola y la parada ya se ve como terminada, para que el repartidor no la confirme otra vez.
+3. Cada 30 segundos, al abrir la app, al actualizar y con **Enviar ahora**, la cola se manda en orden con la **misma clave**: si la API ya la tenía, responde "repetida" y no la guarda dos veces (#27).
+4. Si la API la rechaza (4xx, por ejemplo el paquete ya no está en ruta), se saca de la cola y se avisa, para no trabarla.
+
+Datos personales: la ruta guardada trae nombre, dirección y teléfono del destinatario. Solo vive en el teléfono del repartidor durante su jornada y se borra al cerrar sesión (marco legal, #17). La cola no se borra al cerrar sesión porque son entregas ya hechas.

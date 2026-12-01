@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/modelos/parada.dart';
+import '../../estado/cola_confirmaciones.dart';
 import '../../estado/ruta_del_dia.dart';
 import 'pantalla_confirmar.dart';
 
@@ -67,11 +68,16 @@ class PantallaParada extends StatelessWidget {
   }
 
   void _confirmar(BuildContext context, Parada actual, String resultado) {
+    // La ruta y la cola (#41) pasan a la pantalla nueva, que es otra ruta del Navigator.
     final ruta = context.read<RutaDelDia>();
+    final cola = context.read<ColaConfirmaciones>();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: ruta,
+        builder: (_) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: ruta),
+            ChangeNotifierProvider.value(value: cola),
+          ],
           child: PantallaConfirmar(parada: actual, resultado: resultado),
         ),
       ),

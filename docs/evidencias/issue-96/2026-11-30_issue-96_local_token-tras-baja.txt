@@ -1,0 +1,6 @@
+﻿{"usuario_id":5,"nombre_usuario":"rep01","rol":"repartidor"}
+Antes de la baja: HTTP 200
+Baja de rep01: HTTP 200
+{"detail":"Tu cuenta está desactivada"}
+Mismo token despues de la baja: HTTP 401
+rep01 activo otra vez: HTTP 200

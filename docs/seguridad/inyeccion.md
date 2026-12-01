@@ -48,10 +48,12 @@ FastAPI valida cada campo con su tipo: si se espera un texto y llega `{"$ne": nu
 
 ## Hallazgos de seguridad fuera de la inyección
 
-Al revisar el login aparecieron dos cosas que no son inyección pero hay que atender. Ambas se confirmaron mediante inspección estática y quedan pendientes de corrección. Cada una queda con su issue `bug`:
+Al revisar el login aparecieron dos cosas que no son inyección pero había que atender. Ambas se confirmaron mediante inspección estática, cada una con su issue `bug`, y se corrigieron el 30 nov:
 
-- **Sin límite de intentos de login (#95).** Nadie frena a quien prueba contraseñas sin parar. Mientras tanto, la regla de Suricata del #31 avisa cuando hay muchos intentos fallidos seguidos.
-- **Un usuario dado de baja conserva su token hasta 8 horas (#96).** El token se revisa por su firma y su caducidad, pero no se vuelve a consultar si el usuario sigue activo.
+- **Sin límite de intentos de login (#95).** **Corregido el 30 nov.** Antes de consultar la base o usar Argon2, la API reserva capacidad por usuario e IP. Cuenta los fallos de los últimos 15 minutos y los intentos en curso, con topes de 5 por usuario y 20 por IP. Si se agota la capacidad, responde `429` con `Retry-After`. Un login correcto limpia los fallos del usuario y conserva los de la IP y las reservas pendientes. Nginx limita solo `POST /auth/login` a 10 peticiones por minuto por IP, con 5 de colchón. La regla de Suricata del #31 sigue avisando de los intentos seguidos. Pruebas en `servicios/tests/test_limite_intentos.py`.
+  - La API mantiene el estado en memoria de un solo proceso y lo pierde al reiniciar. Las claves sin fallos vigentes ni reservas se eliminan durante el login. Con la configuración predeterminada, una autenticación activa una revisión de claves global hasta una vez por minuto. Si cesa el tráfico de login, la limpieza se reanuda con el siguiente intento.
+  - No hay un tope global de claves. El uso de memoria depende de cuántos usuarios e IP distintos aparezcan durante la ventana y de los intentos que sigan en curso. Si ese volumen exige una cota, hay que rechazar nuevas claves al llenarla para conservar las activas. Varios workers o réplicas requieren almacenamiento compartido con expiración y reservas atómicas. Para conservar el historial tras reinicios, ese estado debe ser persistente.
+- **Un usuario dado de baja conservaba su token hasta 8 horas (#96).** El token se revisaba por su firma y su caducidad, pero no se volvía a consultar si el usuario seguía activo. **Corregido el 30 nov:** en cada petición la API consulta `usuario.activo` por llave primaria (`cuenta_activa` en `seguridad.py`); una cuenta dada de baja recibe `401 Tu cuenta está desactivada` desde la siguiente petición, y si la base no responde la API contesta `503` en lugar de dejar pasar. Pruebas en `servicios/tests/test_cuenta_desactivada.py`.
 
 ## Resultados reales
 

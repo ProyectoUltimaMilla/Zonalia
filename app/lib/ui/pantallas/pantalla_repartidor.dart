@@ -3,7 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/cliente_api.dart';
 import '../../core/api/servicio_ruta.dart';
+import '../../core/local/almacen_local.dart';
+import '../../core/local/almacen_memoria.dart';
 import '../../core/modelos/parada.dart';
+import '../../estado/cola_confirmaciones.dart';
 import '../../estado/ruta_del_dia.dart';
 import '../boton_cerrar_sesion.dart';
 import 'pantalla_parada.dart';
@@ -12,14 +15,39 @@ import 'pantalla_parada.dart';
 class PantallaRepartidor extends StatelessWidget {
   const PantallaRepartidor({super.key});
 
+  /// El almacén del dispositivo (#41). Si no hay uno (algunas pruebas), uno en memoria.
+  static AlmacenLocal _almacen(BuildContext contexto) {
+    try {
+      return contexto.read<AlmacenLocal>();
+    } on ProviderNotFoundException {
+      return AlmacenMemoria();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (contexto) =>
-          RutaDelDia(ServicioRuta(contexto.read<ClienteApi>()))..cargar(),
+    final servicio = ServicioRuta(context.read<ClienteApi>());
+    final almacen = _almacen(context);
+    return MultiProvider(
+      providers: [
+        // Primero la cola: al abrir, manda lo que quedó pendiente y luego se lee la ruta.
+        ChangeNotifierProvider(
+          create: (_) => ColaConfirmaciones(servicio, almacen)..iniciar(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => RutaDelDia(servicio, almacen)..cargar(),
+        ),
+      ],
       child: const _MisEntregas(),
     );
   }
+}
+
+/// Manda la cola y vuelve a leer la ruta (botón Actualizar y jalar hacia abajo).
+Future<void> _actualizar(BuildContext context) async {
+  final ruta = context.read<RutaDelDia>();
+  await context.read<ColaConfirmaciones>().reintentar();
+  await ruta.cargar();
 }
 
 class _MisEntregas extends StatelessWidget {
@@ -35,7 +63,7 @@ class _MisEntregas extends StatelessWidget {
           IconButton(
             tooltip: 'Actualizar',
             icon: const Icon(Icons.refresh),
-            onPressed: ruta.cargando ? null : ruta.cargar,
+            onPressed: ruta.cargando ? null : () => _actualizar(context),
           ),
           const BotonCerrarSesion(),
         ],
@@ -72,11 +100,36 @@ class _MisEntregas extends StatelessWidget {
         texto: 'Hoy no tienes paquetes asignados.',
       );
     }
+    final cola = context.watch<ColaConfirmaciones>();
     return RefreshIndicator(
-      onRefresh: ruta.cargar,
+      onRefresh: () => _actualizar(context),
       child: ListView(
         padding: const EdgeInsets.only(bottom: 88),
         children: [
+          if (cola.pendientes > 0)
+            MaterialBanner(
+              key: const Key('aviso_cola'),
+              leading: const Icon(Icons.cloud_upload_outlined),
+              content: Text(
+                cola.pendientes == 1
+                    ? '1 confirmación guardada en el teléfono, por enviar.'
+                    : '${cola.pendientes} confirmaciones guardadas en el '
+                          'teléfono, por enviar.',
+              ),
+              actions: [
+                TextButton(
+                  key: const Key('boton_enviar_cola'),
+                  onPressed: cola.enviando ? null : () => _actualizar(context),
+                  child: const Text('Enviar ahora'),
+                ),
+              ],
+            ),
+          if (cola.ultimoRechazo != null)
+            MaterialBanner(
+              leading: const Icon(Icons.error_outline),
+              content: Text(cola.ultimoRechazo!),
+              actions: const [SizedBox.shrink()],
+            ),
           if (ruta.error != null)
             MaterialBanner(
               content: Text(ruta.error!),
@@ -123,11 +176,16 @@ class _TarjetaParada extends StatelessWidget {
       isThreeLine: true,
       trailing: Chip(label: Text(textoEstado(parada.estado))),
       onTap: () {
+        // La ruta y la cola (#41) pasan a la pantalla nueva, que es otra ruta del Navigator.
         final ruta = context.read<RutaDelDia>();
+        final cola = context.read<ColaConfirmaciones>();
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => ChangeNotifierProvider.value(
-              value: ruta,
+            builder: (_) => MultiProvider(
+              providers: [
+                ChangeNotifierProvider.value(value: ruta),
+                ChangeNotifierProvider.value(value: cola),
+              ],
               child: PantallaParada(parada: parada),
             ),
           ),

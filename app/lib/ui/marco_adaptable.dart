@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../estado/sesion.dart';
 import 'boton_cerrar_sesion.dart';
+import 'pantallas/pantalla_panel.dart';
 import 'pantallas/pantalla_seccion.dart';
 import 'pantallas/pantalla_usuarios.dart';
 import 'seccion.dart';
@@ -30,9 +31,11 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
     final rol = context.watch<Sesion>().rol;
     final visibles = seccionesPara(rol);
     final seccion = visibles[_indice.clamp(0, visibles.length - 1)];
-    final Widget contenido = seccion.titulo == 'Usuarios'
-        ? const PantallaUsuarios()
-        : PantallaSeccion(seccion: seccion);
+    final Widget contenido = switch (seccion.titulo) {
+      'Inicio' => const PantallaPanel(),
+      'Usuarios' => const PantallaUsuarios(),
+      _ => PantallaSeccion(seccion: seccion),
+    };
     final ancho = MediaQuery.sizeOf(context).width;
 
     if (ancho < anchoRiel) {
