@@ -25,6 +25,7 @@ Las pruebas de `servicios/tests/test_openapi.py` fallan si alguien agrega una ru
 | POST | `/auth/login` | autenticación | Devuelve un JWT si el usuario existe, está activo y la contraseña coincide | 401, 422, 429 |
 | GET | `/auth/yo` | autenticación | Datos del usuario del token | 401 |
 | GET | `/zonas` | paquetes | Zonas con cuántos paquetes tiene cada una por asignar | 401 |
+| GET | `/resumen-del-dia` | paquetes | Entregas por zona del día, para el panel | 401, 403, 422 |
 | GET | `/paquetes` | paquetes | Paquetes filtrados por zona y estado | 401, 403, 422 |
 | POST | `/asignaciones` | paquetes | Asigna un paquete a un repartidor de su zona | 401, 403, 404, 409, 422 |
 | GET | `/usuarios` | usuarios | Todos los usuarios | 401, 403 |
