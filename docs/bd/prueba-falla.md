@@ -20,9 +20,9 @@
 | Se corta N1-N2 | N1 no ve a N2; N3 sí recibe | Nada: N2 está vivo | Sin base hasta que vuelva la conexión |
 | N2 regresa tras la promoción | N2 acepta escrituras y N3 es primario | Pone N2 en solo lectura | Sigue en N3 |
 
-## Prueba con dos bases (30 nov)
+## Prueba con dos bases (1 dic)
 
-Se hace el lunes 30 nov entre laptops por la VPN. Los resultados y el video quedan en `docs/evidencias/issue-25/`.
+Se hace el martes 1 dic entre laptops por la VPN. Los resultados y el video quedan en `docs/evidencias/issue-25/`.
 
 ## Reincorporar N2 como réplica de N3
 

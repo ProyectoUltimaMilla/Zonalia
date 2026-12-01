@@ -1,0 +1,24 @@
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+No ALTQ support in kernel
+ALTQ related functions disabled
+IP de en0: 192.168.1.157
+Reglas de Zonalia en N2 (la Mac sigue con internet):
+No ALTQ support in kernel
+ALTQ related functions disabled
+block drop in log all
+pass out all flags S/SA keep state
+pass in quick inet proto udp from any port = 67 to any port = 68 keep state
+pass in quick inet6 proto udp from any port = 547 to any port = 546 keep state
+pass in quick on lo0 all flags S/SA keep state
+pass in quick inet6 proto ipv6-icmp all keep state
+pass in quick proto udp from any to any port = 51820 keep state
+pass in quick inet proto tcp from 10.10.0.0/24 to any port = 22 flags S/SA keep state
+pass in quick inet proto tcp from 10.10.0.0/24 to any port = 5432 flags S/SA keep state
+pass in quick inet proto icmp from 10.10.0.0/24 to any icmp-type echoreq keep state

@@ -1,7 +1,7 @@
 # ADR-001: Fragmentación y shard key
 
 - **Fecha:** 2026-11-23
-- **Estado:** Propuesta (Arturo, 26 nov); se ratifica con la aprobación de los 4 en el PR del #12 y en persona el 30 nov
+- **Estado:** Propuesta (Arturo, 26 nov); se ratifica con la aprobación de los 4 en el PR del #12 y en persona el 1 dic
 - **Responsable:** Arturo
 - **Aprobada por:** Pendiente: los 4 integrantes
 

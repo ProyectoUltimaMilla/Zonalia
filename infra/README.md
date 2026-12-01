@@ -11,3 +11,5 @@ Configuración de Nginx (HTTPS), VPN WireGuard, firewall, hardening e IDS (linea
 | `tls/` | Script de la CA interna y certificados (estos nunca se suben) | #26 |
 | `vpn/` | Plan de direcciones y plantilla de WireGuard | #18 |
 | `ids/` | Reglas y uso de Suricata | #24 |
+| `firewall/` | Reglas por nodo para Windows y macOS | #34 |
+| `ssh/` | SSH solo con llave | #34 |
