@@ -51,7 +51,7 @@ FastAPI valida cada campo con su tipo: si se espera un texto y llega `{"$ne": nu
 Al revisar el login aparecieron dos cosas que no son inyección pero hay que atender. Ambas se confirmaron mediante inspección estática y quedan pendientes de corrección. Cada una queda con su issue `bug`:
 
 - **Sin límite de intentos de login (#95).** Nadie frena a quien prueba contraseñas sin parar. Mientras tanto, la regla de Suricata del #31 avisa cuando hay muchos intentos fallidos seguidos.
-- **Un usuario dado de baja conserva su token hasta 8 horas (#96).** El token se revisa por su firma y su caducidad, pero no se vuelve a consultar si el usuario sigue activo.
+- **Un usuario dado de baja conservaba su token hasta 8 horas (#96).** El token se revisaba por su firma y su caducidad, pero no se volvía a consultar si el usuario seguía activo. **Corregido el 30 nov:** en cada petición la API consulta `usuario.activo` por llave primaria (`cuenta_activa` en `seguridad.py`); una cuenta dada de baja recibe `401 Tu cuenta está desactivada` desde la siguiente petición, y si la base no responde la API contesta `503` en lugar de dejar pasar. Pruebas en `servicios/tests/test_cuenta_desactivada.py`.
 
 ## Resultados reales
 
