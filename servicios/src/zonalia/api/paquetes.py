@@ -15,6 +15,7 @@ from zonalia.datos.paquetes import (
     PaqueteResumen,
     RepositorioAsignaciones,
     RepositorioPaquetes,
+    ResumenZona,
     ZonaResumen,
 )
 from zonalia.datos.usuarios import conninfo_desde_entorno
@@ -59,6 +60,16 @@ def listar_zonas(
 ) -> list[ZonaResumen]:
     """Zonas activas con cuántos paquetes tiene cada una por asignar."""
     return repositorio.zonas()
+
+
+@router.get("/resumen-del-dia", responses=errores(401, 403, 422))
+def resumen_del_dia(
+    _: Annotated[UsuarioActual, Depends(requiere_rol("admin", "supervisor"))],
+    repositorio: Annotated[RepositorioPaquetes, Depends(obtener_repositorio_paquetes)],
+    fecha: date | None = None,
+) -> list[ResumenZona]:
+    """Entregas por zona del día (hoy si no se manda fecha), para el panel de la app (#43)."""
+    return repositorio.resumen_del_dia(fecha or hoy())
 
 
 @router.get("/paquetes", responses=errores(401, 403, 422))
