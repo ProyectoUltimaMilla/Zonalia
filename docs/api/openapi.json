@@ -166,6 +166,86 @@
         ]
       }
     },
+    "/resumen-del-dia": {
+      "get": {
+        "tags": [
+          "paquetes"
+        ],
+        "summary": "Resumen Del Dia",
+        "description": "Entregas por zona del día (hoy si no se manda fecha), para el panel de la app (#43).",
+        "operationId": "resumen_del_dia_resumen_del_dia_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fecha"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResumenZona"
+                  },
+                  "title": "Response Resumen Del Dia Resumen Del Dia Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/paquetes": {
       "get": {
         "tags": [
@@ -1864,6 +1944,50 @@
           "evento_registrado"
         ],
         "title": "RespuestaEntrega"
+      },
+      "ResumenZona": {
+        "properties": {
+          "zona_id": {
+            "type": "integer",
+            "title": "Zona Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "por_asignar": {
+            "type": "integer",
+            "title": "Por Asignar"
+          },
+          "asignados": {
+            "type": "integer",
+            "title": "Asignados"
+          },
+          "en_ruta": {
+            "type": "integer",
+            "title": "En Ruta"
+          },
+          "entregados": {
+            "type": "integer",
+            "title": "Entregados"
+          },
+          "fallidos": {
+            "type": "integer",
+            "title": "Fallidos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zona_id",
+          "nombre",
+          "por_asignar",
+          "asignados",
+          "en_ruta",
+          "entregados",
+          "fallidos"
+        ],
+        "title": "ResumenZona",
+        "description": "Cómo va el día en una zona (#43): lo asignado y en qué estado está."
       },
       "Token": {
         "properties": {

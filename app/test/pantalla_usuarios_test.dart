@@ -11,6 +11,8 @@ import 'package:zonalia/core/api/cliente_api.dart';
 import 'package:zonalia/estado/sesion.dart';
 import 'package:zonalia/ui/pantallas/formulario_usuario.dart';
 
+import 'apoyo_app.dart';
+
 http.Response _json(Object datos, int codigo) => http.Response.bytes(
   utf8.encode(jsonEncode(datos)),
   codigo,
@@ -47,6 +49,8 @@ class ApiUsuarios {
   Completer<http.Response>? respuestaPatch;
 
   Future<http.Response> responder(http.Request p) async {
+    final panel = respuestaPanel(p); // la pantalla de Inicio (#43)
+    if (panel != null) return panel;
     if (p.url.path == '/zonas') {
       return _json(zonas, 200);
     }
@@ -127,10 +131,7 @@ Future<void> confirmarDialogo(WidgetTester tester) async {
 void main() {
   testWidgets('El supervisor no ve la sección de usuarios', (tester) async {
     await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => Sesion()..iniciar('t', 'supervisor'),
-        child: const ZonaliaApp(),
-      ),
+      appDePrueba(Sesion()..iniciar('t', 'supervisor'), soloPanel),
     );
     expect(find.text('Usuarios'), findsNothing);
   });
