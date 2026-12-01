@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-import 'package:zonalia/app.dart';
 import 'package:zonalia/estado/sesion.dart';
+
+import 'apoyo_app.dart';
 
 Future<void> abrirConAncho(WidgetTester tester, double ancho) async {
   tester.view.physicalSize = Size(ancho, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    ChangeNotifierProvider(
-      create: (_) => Sesion()..iniciar('token-de-prueba', 'admin'),
-      child: const ZonaliaApp(),
-    ),
+    appDePrueba(Sesion()..iniciar('token-de-prueba', 'admin'), soloPanel),
   );
 }
 
