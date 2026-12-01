@@ -40,6 +40,21 @@ class Parada {
   final String? telefono;
   final String? referencias;
 
+  /// Lo contrario de desdeJson: así se guarda la ruta en el dispositivo (#41).
+  Map<String, dynamic> aJson() => {
+    'orden': orden,
+    'zona_id': zonaId,
+    'paquete_id': paqueteId,
+    'guia': guia,
+    'estado': estado,
+    'colonia': colonia,
+    'codigo_postal': codigoPostal,
+    'destinatario': destinatario,
+    'direccion': direccion,
+    'telefono': telefono,
+    'referencias': referencias,
+  };
+
   /// Solo un paquete en ruta se puede confirmar (trigger del #11).
   bool get sePuedeConfirmar => estado == 'en_ruta';
 
