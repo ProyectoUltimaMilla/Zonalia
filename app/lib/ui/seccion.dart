@@ -18,10 +18,19 @@ class Seccion {
 }
 
 /// Secciones de la app. Cada una tendrá su pantalla en su issue
-/// (#40 asignación, #38 usuarios, #42 reportes, #43 monitoreo).
+/// (#40 asignación, #38 usuarios, #42 manifiesto y reportes, #43 panel).
 const List<Seccion> secciones = [
-  Seccion('Inicio', Icons.home_outlined, 'Entregas del día y estado de los nodos'),
+  Seccion(
+    'Inicio',
+    Icons.home_outlined,
+    'Entregas del día y estado de los nodos',
+  ),
   Seccion('Paquetes', Icons.inventory_2_outlined, 'Asignar paquetes por zona'),
+  Seccion(
+    'Manifiesto',
+    Icons.upload_file_outlined,
+    'Importar el manifiesto del día',
+  ),
   Seccion('Rutas', Icons.route_outlined, 'Rutas de los repartidores'),
   Seccion('Reportes', Icons.bar_chart_outlined, 'Entregas y fallas por zona'),
   Seccion(

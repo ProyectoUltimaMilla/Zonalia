@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../estado/sesion.dart';
 import 'boton_cerrar_sesion.dart';
 import 'pantallas/pantalla_asignacion.dart';
+import 'pantallas/pantalla_importar.dart';
 import 'pantallas/pantalla_panel.dart';
+import 'pantallas/pantalla_reportes.dart';
 import 'pantallas/pantalla_seccion.dart';
 import 'pantallas/pantalla_usuarios.dart';
 import 'seccion.dart';
@@ -35,6 +37,8 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
     final Widget contenido = switch (seccion.titulo) {
       'Inicio' => const PantallaPanel(),
       'Paquetes' => const PantallaAsignacion(),
+      'Manifiesto' => const PantallaImportar(),
+      'Reportes' => const PantallaReportes(),
       'Usuarios' => const PantallaUsuarios(),
       _ => PantallaSeccion(seccion: seccion),
     };
