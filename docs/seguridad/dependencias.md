@@ -1,0 +1,70 @@
+# Revisión de dependencias
+
+Comprobación de que cada paquete que usa Zonalia existe, viene del repositorio oficial (PyPI o pub.dev) y no tiene vulnerabilidades conocidas (lineamientos IV-f3, issue #48).
+
+## Por qué se revisa
+
+Un asistente de IA puede sugerir un paquete que no existe o con un nombre parecido al real; alguien puede registrar ese nombre con código malicioso (*slopsquatting* o *typosquatting*). Por eso cada paquete se buscó en su repositorio oficial y se comparó su nombre letra por letra con el de su página.
+
+## Cómo se revisó
+
+| Parte | Herramienta | Dónde corre |
+| --- | --- | --- |
+| Python (`servicios/pyproject.toml`) | `pip-audit` contra la base de vulnerabilidades de PyPI (OSV) | En cada PR, paso *Dependencias vulnerables (pip-audit)* del job `servicios` del CI, y a mano con `pip-audit --skip-editable` |
+| Flutter (`app/pubspec.yaml`) | Avisos de seguridad de pub.dev (`https://pub.dev/api/packages/NOMBRE/advisories`, que toma los de GitHub Advisory Database) y la versión que fija `app/pubspec.lock` | A mano |
+
+## Python (servicios)
+
+Resultado de `pip-audit --skip-editable` del 30 nov: **No known vulnerabilities found** (el único omitido es `zonalia`, nuestro propio paquete, que no está en PyPI).
+
+| Paquete | Versión revisada | Fuente | Para qué | Resultado |
+| --- | --- | --- | --- | --- |
+| fastapi | 0.165.0 | PyPI | API REST | Sin vulnerabilidades conocidas |
+| uvicorn | 0.55.0 | PyPI | Servidor de la API | Sin vulnerabilidades conocidas |
+| argon2-cffi | 25.1.0 | PyPI | Hash de contraseñas | Sin vulnerabilidades conocidas |
+| pyjwt | 2.15.1 | PyPI | Tokens de sesión | Sin vulnerabilidades conocidas |
+| psycopg (binary) | 3.3.9 | PyPI | Conexión a PostgreSQL | Sin vulnerabilidades conocidas |
+| pandas | 3.1.2 | PyPI | Limpieza de manifiestos y análisis | Sin vulnerabilidades conocidas |
+| tzdata | 2026.6 | PyPI | Zona horaria de Aguascalientes | Sin vulnerabilidades conocidas |
+| cryptography | 50.0.2 | PyPI | Firma Ed25519 de las entregas | Sin vulnerabilidades conocidas |
+| python-multipart | 0.0.34 | PyPI | Subir fotos y manifiestos | Sin vulnerabilidades conocidas |
+| pymongo | 4.20.2 | PyPI | Conexión a MongoDB | Sin vulnerabilidades conocidas |
+| matplotlib | 3.11.2 | PyPI | Gráficas de los reportes | Sin vulnerabilidades conocidas |
+| pytest, pytest-cov, httpx | 9.2.0, 7.1.0, 0.29.0 | PyPI | Pruebas (solo desarrollo) | Sin vulnerabilidades conocidas |
+| ruff, bandit, pip-audit | 0.17.6, 1.9.4, 2.10.1 | PyPI | Estilo y seguridad del código (solo desarrollo) | Sin vulnerabilidades conocidas |
+| faker, python-dotenv | 40.63.0, 1.2.4 | PyPI | Datos sintéticos y `.env` (solo desarrollo) | Sin vulnerabilidades conocidas |
+
+`pyproject.toml` no fija versiones: cada instalación toma la más nueva. Ventaja: llegan solas las correcciones de seguridad. Riesgo: una versión nueva podría romper algo o traer un problema; lo detectan las pruebas y `pip-audit` del CI en cada PR.
+
+## Flutter (app)
+
+Versiones de `app/pubspec.lock` del 30 nov. Todas vienen de pub.dev (`source: hosted`) y de un publicador verificado.
+
+| Paquete | Versión | Publicador verificado en pub.dev | Para qué | Avisos de seguridad |
+| --- | --- | --- | --- | --- |
+| provider | 6.1.5+1 | dash-overflow.net | Estado de la app | Ninguno |
+| http | 1.6.0 | dart.dev | Llamadas a la API | Uno (GHSA-4rgh-jx4f-qfcq, inyección de encabezados) que solo afecta versiones anteriores a 0.13.3: **no aplica** |
+| image_picker | 1.2.4 | flutter.dev | Foto de la entrega | Ninguno |
+| geolocator | 14.1.2 | baseflow.com | Ubicación de la entrega | Ninguno |
+| sqflite, sqflite_common_ffi | 2.4.6, 2.4.7 | tekartik.com | Guardar la ruta y la cola sin señal (Android y Windows) | Ninguno |
+| shared_preferences | 2.5.6 | flutter.dev | Guardar la ruta y la cola en la web | Ninguno |
+| path | 1.9.1 | dart.dev | Ruta del archivo de la base local | Ninguno |
+| file_picker | 13.4.1 | victorcarreras.dev | Elegir el manifiesto (#42) | Ninguno |
+| cupertino_icons | 1.0.9 | flutter.dev | Íconos | Ninguno |
+| flutter_lints | 6.0.0 | flutter.dev | Reglas de `flutter analyze` (solo desarrollo) | Ninguno |
+
+## Imágenes de Docker
+
+No son parte de este issue (paquetes de Python y Flutter), pero se anotan: `postgres:16`, `mongo:7`, `nginx:1.27-alpine` y `python:3.12-slim` son imágenes oficiales de Docker Hub, y `jasonish/suricata:7.0` es la que recomienda el proyecto Suricata. `compose.yaml` las fija por versión mayor.
+
+## Cómo repetir la revisión
+
+```bash
+cd servicios
+pip-audit --skip-editable
+
+cd ../app
+flutter pub outdated
+```
+
+Para cada paquete de Flutter, abrir `https://pub.dev/packages/NOMBRE` y revisar el publicador y la pestaña *Versions*; los avisos están en `https://pub.dev/api/packages/NOMBRE/advisories`.
