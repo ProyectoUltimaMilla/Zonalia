@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import 'package:zonalia/core/api/cliente_api.dart';
 import 'package:zonalia/core/dispositivo/foto.dart';
 import 'package:zonalia/core/dispositivo/ubicacion.dart';
+import 'package:zonalia/core/local/almacen_local.dart';
+import 'package:zonalia/core/local/almacen_memoria.dart';
 import 'package:zonalia/estado/sesion.dart';
 import 'package:zonalia/ui/pantallas/pantalla_repartidor.dart';
 
@@ -108,11 +110,14 @@ Future<void> abrirRepartidor(
   ApiFalsa api, {
   ServicioFoto? foto,
   ServicioUbicacion? ubicacion,
+  AlmacenLocal? almacen,
 }) async {
   final sesion = Sesion()..iniciar('token-rep', 'repartidor');
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        // El mismo almacén en dos aperturas simula cerrar y abrir la app (#41).
+        Provider<AlmacenLocal>.value(value: almacen ?? AlmacenMemoria()),
         ChangeNotifierProvider.value(value: sesion),
         Provider(
           create: (_) => ClienteApi(
