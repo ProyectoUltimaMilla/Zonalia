@@ -1,0 +1,6 @@
+coleccion|zonalia|zonalia_restaurada|resultado
+analisis|715|715|igual
+eventos|499240|499240|igual
+incidencias|11950|11950|igual
+ubicaciones|87860|87860|igual
+OK: todos los conteos son iguales

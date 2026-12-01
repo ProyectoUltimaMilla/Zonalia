@@ -1,0 +1,23 @@
+NOTICE:  database "zonalia_restaurada" does not exist, skipping
+Restaurado /respaldos/2026-11-30_2130_zonalia.dump en zonalia_restaurada en 3 s
+tabla|zonalia|zonalia_restaurada|resultado
+asignacion|99810|99810|igual
+colonia|531|531|igual
+destinatario|100000|100000|igual
+directorio_fragmentos|0|0|igual
+entrega|99810|99810|igual
+manifiesto|144|144|igual
+paquete|100000|100000|igual
+paquete_historial|399430|399430|igual
+paqueteria|1|1|igual
+paquete_sin_zona|0|0|igual
+paquete_z1_centro|9199|9199|igual
+paquete_z2_norte|24063|24063|igual
+paquete_z3_oriente|25689|25689|igual
+paquete_z4_sur|21881|21881|igual
+paquete_z5_poniente|19168|19168|igual
+repartidor|20|20|igual
+ruta|2860|2860|igual
+usuario|24|24|igual
+zona|5|5|igual
+OK: todos los conteos son iguales

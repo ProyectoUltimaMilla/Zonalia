@@ -35,6 +35,9 @@ services:
       - ./db/esquema:/docker-entrypoint-initdb.d:ro
       - ./db/replicacion:/etc/zonalia:ro
       - ./infra/tls/certs:/tls:ro
+      # Respaldos (#39): los scripts y la carpeta donde quedan los respaldos (nunca se sube).
+      - ./db/respaldos:/etc/zonalia-respaldos:ro
+      - ./respaldos:/respaldos
     ports:
       # 127.0.0.1 en local; en N2, la IP de la VPN (10.10.0.2) para que N3 llegue.
       - "${IP_PUBLICACION_DB:-127.0.0.1}:5432:5432"
@@ -80,6 +83,8 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
     volumes:
       - mongo-datos:/data/db
+      - ./db/respaldos:/etc/zonalia-respaldos:ro
+      - ./respaldos:/respaldos
     ports:
       # 127.0.0.1 en local; en N4, la IP de la VPN (10.10.0.4) para que la API de N1 llegue.
       - "${IP_PUBLICACION_MONGO:-127.0.0.1}:27017:27017"
@@ -88,6 +93,49 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  # Respaldo diario de la base (#39): pg_dump cada día y pg_basebackup los domingos, con la
+  # misma versión de PostgreSQL que la base. Quedan en ./respaldos (fuera del repo).
+  respaldo:
+    image: postgres:16
+    profiles: ["n2", "local"]
+    entrypoint: ["sh", "/etc/zonalia-respaldos/respaldo.sh"]
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_ADMIN_USER}
+      PGPASSWORD: ${POSTGRES_ADMIN_PASSWORD}
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /tls/ca.crt
+      RESPALDO_HORAS: ${RESPALDO_HORAS:-24}
+      RESPALDO_DIAS: ${RESPALDO_DIAS:-7}
+    volumes:
+      - ./db/respaldos:/etc/zonalia-respaldos:ro
+      - ./respaldos:/respaldos
+      - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Respaldo diario de MongoDB (#39) en N4, con mongodump.
+  respaldo-mongo:
+    image: mongo:7
+    profiles: ["n4", "local"]
+    entrypoint: ["sh", "/etc/zonalia-respaldos/respaldo_mongo.sh"]
+    environment:
+      MONGO_USER: ${MONGO_USER}
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_HOST: mongo
+      RESPALDO_HORAS: ${RESPALDO_HORAS:-24}
+      RESPALDO_DIAS: ${RESPALDO_DIAS:-7}
+    volumes:
+      - ./db/respaldos:/etc/zonalia-respaldos:ro
+      - ./respaldos:/respaldos
+    depends_on:
+      mongo:
+        condition: service_healthy
     restart: unless-stopped
 
   api:
