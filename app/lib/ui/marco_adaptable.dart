@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../estado/sesion.dart';
 import 'boton_cerrar_sesion.dart';
+import 'pantallas/pantalla_asignacion.dart';
 import 'pantallas/pantalla_panel.dart';
 import 'pantallas/pantalla_seccion.dart';
 import 'pantallas/pantalla_usuarios.dart';
@@ -33,6 +34,7 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
     final seccion = visibles[_indice.clamp(0, visibles.length - 1)];
     final Widget contenido = switch (seccion.titulo) {
       'Inicio' => const PantallaPanel(),
+      'Paquetes' => const PantallaAsignacion(),
       'Usuarios' => const PantallaUsuarios(),
       _ => PantallaSeccion(seccion: seccion),
     };
