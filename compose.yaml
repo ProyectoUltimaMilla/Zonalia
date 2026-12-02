@@ -197,6 +197,8 @@ services:
       - ./infra/nginx/zonalia.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./infra/tls/certs/nginx.crt:/etc/nginx/tls/nginx.crt:ro
       - ./infra/tls/certs/nginx.key:/etc/nginx/tls/nginx.key:ro
+            # Versión web de la app (#44), compilada en N1 con flutter build web --base-href /app/
+      - ./app/build/web:/usr/share/nginx/html/app:ro
     ports:
       # HTTP solo redirige; todo el tráfico real va por HTTPS (#26).
       - "${PUERTO_HTTP:-80}:80"

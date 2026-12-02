@@ -1,4 +1,4 @@
-# Nginx en N1 (issues #6 y #26). La imagen de Nginx cambia ${PUERTO_HTTPS} por su valor al arrancar.
+# Nginx en N1 (issues #6, #26 y #44). La imagen de Nginx cambia ${PUERTO_HTTPS} por su valor al arrancar.
 # Los certificados los crea infra/tls/crear_certificados.sh y nunca se suben.
 
 # No decir la versión de Nginx en las respuestas ni en las páginas de error.
@@ -47,6 +47,19 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Versión web de la app (#44): la compila N1 con
+    #   flutter build web --release --base-href /app/ --dart-define=API_URL=https://10.10.0.1
+    # y compose monta app/build/web aquí. Es el mismo origen que la API, así que no necesita CORS.
+    # Si una ruta no es un archivo, se responde index.html (la app decide qué pantalla mostrar);
+    # si la web no está compilada, 404.
+    location /app/ {
+        root /usr/share/nginx/html;
+        try_files $uri $uri/index.html /app/index.html =404;
+    }
+    location = /app {
+        return 301 /app/;
     }
 
     location / {
