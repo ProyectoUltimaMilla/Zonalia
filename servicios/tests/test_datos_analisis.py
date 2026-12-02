@@ -187,3 +187,15 @@ def test_registrar_evento_guarda_con_hora_y_si_mongo_falla_no_tumba(caplog):
     registro._coleccion = SimpleNamespace(insert_one=caido)
     assert registro.registrar({"tipo": "entrega"}) is False
     assert "No se pudo guardar el evento" in caplog.text
+
+
+@pytest.mark.parametrize("indicador", list(reportes.INDICADORES))
+def test_generar_indicador_sin_eventos_ni_incidencias(indicador):
+    """Los reportes deben generar un PNG aun sin entregas ni incidencias."""
+    base = base_falsa(con_entregas=False)
+    base.incidencias = ColeccionFalsa([])
+
+    png = reportes.generar(indicador, base, ConexionFalsa)
+
+    assert png.startswith(b"\x89PNG\r\n\x1a\n")
+    assert len(png) > 5000

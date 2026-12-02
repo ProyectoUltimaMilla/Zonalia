@@ -63,38 +63,66 @@ def grafica_primer_intento(tasa: pd.Series) -> bytes:
 
 def grafica_minutos_por_entrega(minutos: pd.Series) -> bytes:
     figura, eje = plt.subplots(figsize=(9, max(4.2, 0.28 * len(minutos) + 1)))
-    eje.barh(minutos.index, minutos.values, color="#2a6fdb")
-    promedio = minutos.mean()
-    eje.axvline(promedio, color="gray", linestyle="--", linewidth=1)
-    eje.text(
-        promedio, len(minutos) - 0.4, f" promedio {promedio:.1f} min", color="gray", fontsize=8
-    )
+
+    if minutos.empty:
+        eje.text(
+            0.5,
+            0.5,
+            "Sin datos disponibles",
+            ha="center",
+            va="center",
+            transform=eje.transAxes,
+            color="gray",
+        )
+    else:
+        eje.barh(minutos.index, minutos.values, color="#2a6fdb")
+        promedio = minutos.mean()
+        eje.axvline(promedio, color="gray", linestyle="--", linewidth=1)
+        eje.text(
+            promedio, len(minutos) - 0.4, f" promedio {promedio:.1f} min", color="gray", fontsize=8
+        )
+
     eje.set_title("Tiempo promedio por entrega por repartidor", loc="left", fontweight="bold")
     eje.set_xlabel("Minutos entre una entrega y la siguiente")
     return _png(figura)
 
 
 def grafica_fallas_por_colonia(tabla: pd.DataFrame) -> bytes:
-    datos = tabla.iloc[::-1]  # la de más fallas arriba
+    datos = tabla.iloc[::-1]
     figura, eje = plt.subplots(figsize=(9, max(4.2, 0.32 * len(datos) + 1)))
-    eje.barh(
-        datos["colonia"], datos["fallas"], color=[COLORES.get(z, "#777") for z in datos["zona"]]
-    )
-    for posicion, (fallas, motivo) in enumerate(
-        zip(datos["fallas"], datos["motivo_principal"], strict=True)
-    ):
-        eje.text(fallas, posicion, f" {fallas} · {motivo}", va="center", fontsize=8)
+
+    if datos.empty:
+        eje.text(
+            0.5,
+            0.5,
+            "Sin datos disponibles",
+            ha="center",
+            va="center",
+            transform=eje.transAxes,
+            color="gray",
+        )
+    else:
+        eje.barh(
+            datos["colonia"], datos["fallas"], color=[COLORES.get(z, "#777") for z in datos["zona"]]
+        )
+        for posicion, (fallas, motivo) in enumerate(
+            zip(datos["fallas"], datos["motivo_principal"], strict=True)
+        ):
+            eje.text(fallas, posicion, f" {fallas} · {motivo}", va="center", fontsize=8)
+
+        eje.set_xlim(0, datos["fallas"].max() * 1.7)
+        zonas = [z for z in COLORES if z in set(datos["zona"])]
+        if zonas:
+            eje.legend(
+                handles=[Patch(color=COLORES[z], label=z) for z in zonas],
+                ncol=len(zonas),
+                frameon=False,
+                loc="upper left",
+                bbox_to_anchor=(0, -0.1),
+            )
+
     eje.set_title(
         f"Las {len(datos)} colonias con más entregas fallidas", loc="left", fontweight="bold"
     )
     eje.set_xlabel("Entregas fallidas (el texto es el motivo más común)")
-    eje.set_xlim(0, datos["fallas"].max() * 1.7)
-    zonas = [z for z in COLORES if z in set(datos["zona"])]
-    eje.legend(
-        handles=[Patch(color=COLORES[z], label=z) for z in zonas],
-        ncol=len(zonas),
-        frameon=False,
-        loc="upper left",
-        bbox_to_anchor=(0, -0.1),
-    )
     return _png(figura)
