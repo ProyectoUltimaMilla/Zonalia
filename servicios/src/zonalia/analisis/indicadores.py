@@ -46,6 +46,12 @@ def minutos_por_entrega(entregas: pd.DataFrame, maximo: float = 120) -> pd.Serie
     (comida, regreso al centro) no son tiempo de entrega y se dejan fuera, para que no
     inflen el promedio.
     """
+    if entregas.empty:
+        return pd.Series(
+            dtype="float64",
+            name="minutos",
+            index=pd.Index([], name="repartidor"),
+        )
     datos = entregas.sort_values(["repartidor", "registrado_en"]).copy()
     hora_local = datos["registrado_en"].dt.tz_convert(ZONA_HORARIA)
     datos["dia"] = hora_local.dt.date
