@@ -3,6 +3,8 @@ name: CI
 on:
   push:
   pull_request:
+  # Permite correr las compilaciones a mano: Actions → CI → Run workflow (#46).
+  workflow_dispatch:
 
 jobs:
   servicios:
@@ -48,3 +50,52 @@ jobs:
         run: flutter analyze
       - name: Pruebas de widgets
         run: flutter test
+
+  # Compilaciones de la app (#46): APK de Android, web y Windows, guardadas como artefactos
+  # descargables en la página de la corrida. Tardan, por eso solo corren en main, en las
+  # etiquetas v* (la 1.0.0 del #52) o a mano; en los PR no. La app apunta a N1 por la VPN.
+  compilaciones:
+    name: compilaciones (${{ matrix.destino }})
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: app
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - destino: android
+            so: ubuntu-latest
+            comando: flutter build apk --release --dart-define=API_URL=https://10.10.0.1
+            salida: app/build/app/outputs/flutter-apk/app-release.apk
+          - destino: web
+            so: ubuntu-latest
+            comando: flutter build web --release --base-href /app/ --dart-define=API_URL=https://10.10.0.1
+            salida: app/build/web
+          - destino: windows
+            so: windows-latest
+            comando: flutter build windows --release --dart-define=API_URL=https://10.10.0.1
+            salida: app/build/windows/x64/runner/Release
+    runs-on: ${{ matrix.so }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.destino == 'android'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.1
+      - name: Dependencias
+        run: flutter pub get
+      - name: Compilar ${{ matrix.destino }}
+        run: ${{ matrix.comando }}
+      - name: Guardar como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: zonalia-${{ matrix.destino }}
+          path: ${{ matrix.salida }}
+          retention-days: 30
