@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -12,10 +13,14 @@ const String urlApi = String.fromEnvironment(
 /// Error que la app le muestra al usuario con un mensaje claro.
 /// codigo es el estado HTTP; 0 significa que no hubo conexión.
 class ErrorApi implements Exception {
-  const ErrorApi(this.codigo, this.mensaje);
+  const ErrorApi(this.codigo, this.mensaje, {this.detalle});
 
   final int codigo;
   final String mensaje;
+
+  /// El "detail" completo cuando la API manda un objeto en vez de un texto,
+  /// por ejemplo la lista de rechazados de un manifiesto (#42).
+  final Object? detalle;
 
   @override
   String toString() => 'ErrorApi($codigo): $mensaje';
@@ -118,7 +123,18 @@ class ClienteApi {
     }) as Map<String, dynamic>;
   }
 
-  Future<Object?> _enviar(Future<http.Response> Function() peticion) async {
+  /// GET de un archivo (por ejemplo la imagen PNG de un reporte, #42).
+  Future<Uint8List> getBytes(String ruta) async {
+    final respuesta = await _respuesta(
+      () => _http.get(Uri.parse('$base$ruta'), headers: _encabezados),
+    );
+    return respuesta.bodyBytes;
+  }
+
+  /// Hace la petición y regresa la respuesta si fue 2xx; si no, lanza ErrorApi.
+  Future<http.Response> _respuesta(
+    Future<http.Response> Function() peticion,
+  ) async {
     final http.Response respuesta;
     try {
       respuesta = await peticion();
@@ -130,16 +146,34 @@ class ClienteApi {
     }
     final codigo = respuesta.statusCode;
     if (codigo >= 200 && codigo < 300) {
-      try {
-        return jsonDecode(utf8.decode(respuesta.bodyBytes));
-      } on FormatException {
-        throw ErrorApi(
-          codigo,
-          'El servidor mandó una respuesta que no se entiende.',
-        );
-      }
+      return respuesta;
     }
-    throw ErrorApi(codigo, _mensajePara(respuesta));
+    throw ErrorApi(
+      codigo,
+      _mensajePara(respuesta),
+      detalle: _detalleDe(respuesta),
+    );
+  }
+
+  Future<Object?> _enviar(Future<http.Response> Function() peticion) async {
+    final respuesta = await _respuesta(peticion);
+    try {
+      return jsonDecode(utf8.decode(respuesta.bodyBytes));
+    } on FormatException {
+      throw ErrorApi(
+        respuesta.statusCode,
+        'El servidor mandó una respuesta que no se entiende.',
+      );
+    }
+  }
+
+  Object? _detalleDe(http.Response respuesta) {
+    try {
+      final datos = jsonDecode(utf8.decode(respuesta.bodyBytes));
+      return datos is Map<String, dynamic> ? datos['detail'] : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   String _mensajePara(http.Response respuesta) {
@@ -157,12 +191,11 @@ class ClienteApi {
     if (codigo >= 500) {
       return 'El servidor tuvo un problema. Intenta en un momento.';
     }
-    try {
-      final datos =
-          jsonDecode(utf8.decode(respuesta.bodyBytes)) as Map<String, dynamic>;
-      return datos['detail']?.toString() ?? 'La petición no se pudo completar.';
-    } on FormatException {
-      return 'La petición no se pudo completar.';
-    }
+    final detalle = _detalleDe(respuesta);
+    return switch (detalle) {
+      String texto => texto,
+      {'mensaje': final Object mensaje} => mensaje.toString(),
+      _ => 'La petición no se pudo completar.',
+    };
   }
 }

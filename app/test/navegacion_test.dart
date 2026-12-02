@@ -26,6 +26,7 @@ void main() {
       await abrir(tester, 'admin', ancho);
       for (final seccion in [
         'Paquetes',
+        'Manifiesto',
         'Rutas',
         'Reportes',
         'Usuarios',

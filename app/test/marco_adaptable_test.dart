@@ -28,8 +28,8 @@ void main() {
 
   testWidgets('Tocar una sección cambia el contenido', (tester) async {
     await abrirConAncho(tester, 400);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Reportes'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Rutas'));
     await tester.pumpAndSettle();
-    expect(find.text('Entregas y fallas por zona'), findsOneWidget);
+    expect(find.text('Rutas de los repartidores'), findsOneWidget);
   });
 }

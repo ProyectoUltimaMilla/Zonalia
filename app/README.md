@@ -62,3 +62,12 @@ Cómo funciona la cola (`lib/estado/cola_confirmaciones.dart`):
 4. Si la API la rechaza (4xx, por ejemplo el paquete ya no está en ruta), se saca de la cola y se avisa, para no trabarla.
 
 Datos personales: la ruta guardada trae nombre, dirección y teléfono del destinatario. Solo vive en el teléfono del repartidor durante su jornada y se borra al cerrar sesión (marco legal, #17). La cola no se borra al cerrar sesión porque son entregas ya hechas.
+
+## Manifiesto y reportes (#42)
+
+| Sección | Archivo | Qué hace |
+| --- | --- | --- |
+| Manifiesto | `lib/ui/pantallas/pantalla_importar.dart` | Botón *Elegir archivo* (solo `.csv` o `.json`, con el paquete `file_picker`, que funciona en Windows, web y Android), lo sube a `POST /manifiestos` y muestra cuántos paquetes se guardaron y la lista de rechazados con su motivo. Si no se guardó nada, muestra el mensaje de la API y los rechazados igual, para corregirlos. |
+| Reportes | `lib/ui/pantallas/pantalla_reportes.dart` | Las 4 gráficas del análisis (#36) desde `GET /reportes/{indicador}`. Cada una carga por su cuenta con su indicador de carga y su botón *Reintentar*; en escritorio y web van dos por fila. |
+
+Las ven el administrador y el supervisor (la API rechaza a los demás roles con 403). Pruebas: `test/pantalla_importar_test.dart` y `test/pantalla_reportes_test.dart`.
