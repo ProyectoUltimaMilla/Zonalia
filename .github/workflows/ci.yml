@@ -64,7 +64,7 @@ jobs:
         include:
           - destino: android
             so: ubuntu-latest
-            comando: flutter build apk --release --dart-define=API_URL=https://10.10.0.1
+            comando: flutter build apk --release --dart-define=API_URL=https://10.10.0.1 --dart-define=ZONALIA_CA=${{ vars.ZONALIA_CA }}
             salida: app/build/app/outputs/flutter-apk/app-release.apk
           - destino: web
             so: ubuntu-latest
@@ -72,7 +72,7 @@ jobs:
             salida: app/build/web
           - destino: windows
             so: windows-latest
-            comando: flutter build windows --release --dart-define=API_URL=https://10.10.0.1
+            comando: flutter build windows --release --dart-define=API_URL=https://10.10.0.1 --dart-define=ZONALIA_CA=${{ vars.ZONALIA_CA }}
             salida: app/build/windows/x64/runner/Release
     runs-on: ${{ matrix.so }}
     defaults:
