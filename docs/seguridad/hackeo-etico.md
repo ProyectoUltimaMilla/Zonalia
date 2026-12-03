@@ -33,12 +33,17 @@
 
 | ID | Hallazgo | Dónde | Severidad según ZAP | Issue | Estado |
 | --- | --- | --- | --- | --- | --- |
-| H01 | Ausencia de CSP | /app/ | Media | [#121](https://github.com/ProyectoUltimaMilla/Zonalia/issues/121) | Pendiente |
-| H02 | Aplicación web moderna | Web | Informativa | — | Por revisar |
-| H03 | Comentarios sospechosos | Web | Informativa | — | Por revisar |
-| H04 | Directivas de control de caché | Web y API | Informativa | — | Por revisar |
+| H01 | Ausencia de CSP | /app/ | Media | [#121](https://github.com/ProyectoUltimaMilla/Zonalia/issues/121) | Se corrige en el PR del #121 |
+| H02 | Aplicación web moderna | /app/ | Informativa | — | Sin cambio: no es una vulnerabilidad |
+| H03 | Comentarios sospechosos | /app/ (`index.html`) | Informativa | — | Se corrige en el PR del #121 |
+| H04 | Directivas de control de caché | Web y API | Informativa | — | Aceptado, con la razón abajo |
 
 ### Análisis de los hallazgos
+
+- **H01, ausencia de CSP.** Sin la cabecera `Content-Security-Policy`, el navegador ejecuta cualquier script que llegue dentro de la página. Si alguien lograra meter HTML o JavaScript en algo que la web muestra (por ejemplo, el nombre de un destinatario en un manifiesto), se ejecutaría con la sesión del usuario (XSS). ZAP la marca como media y no alta porque no encontró una inyección que la aproveche: Flutter dibuja el texto en un lienzo y no lo interpreta como HTML. Se corrige en Nginx, solo para `/app/` (#121).
+- **H02, aplicación web moderna.** ZAP avisa que la página casi no tiene enlaces y que todo lo dibuja un script (`flutter_bootstrap.js`). Así funciona Flutter web; no es una falla. Solo significa que el rastreo normal de ZAP no recorre las pantallas, por eso la API se escaneó aparte con su especificación (`/openapi.json`).
+- **H03, comentarios sospechosos.** Las palabras que ZAP marca (`user`, `from`) vienen de los comentarios en inglés que trae la plantilla de Flutter en `app/web/index.html`. No revelan contraseñas ni rutas internas, pero dicen qué tecnología usa la web, así que se quitan.
+- **H04, control de caché.** Los archivos de la web no mandan `Cache-Control`. Son el código compilado de la app y no tienen datos personales; los datos llegan por la API, siempre con el token. Las gráficas de reportes ya mandan `Cache-Control: private, max-age=600` (solo el navegador del usuario las guarda, 10 minutos). Se acepta con esa razón.
 
 ## 4. Controles de seguridad observados
 
@@ -53,6 +58,8 @@
 
 ### Interpretación de los resultados
 
+No se reporta ninguna alerta alta, además se comprobó que en caso de no contar con el token no se muestran resultados
+
 ## 5. Pruebas y correcciones pendientes
 
 ### Nmap
@@ -63,7 +70,12 @@ El escaneo de los cuatro nodos dentro y fuera de la VPN se realizará durante la
 
 El escaneo de la API se realizó sin autenticación. No se verificó completamente el comportamiento interno de los endpoints protegidos. La comprobación de revocación TLS con curl se realizó en modo best-effort.
 
-### Correcciones pendientes
+### Correcciones
+
+| Hallazgo | Qué se cambia | Dónde | Estado |
+| --- | --- | --- | --- |
+| H01 | Cabecera `Content-Security-Policy` que solo permite contenido del mismo servidor | `infra/nginx/zonalia.conf.template` | PR del #121 |
+| H03 | Se quitan los comentarios de la plantilla de Flutter | `app/web/index.html` | PR del #121 |
 
 ## 6. Evidencias
 
