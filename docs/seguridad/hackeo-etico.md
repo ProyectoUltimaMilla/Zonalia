@@ -33,9 +33,9 @@
 
 | ID | Hallazgo | Dónde | Severidad según ZAP | Issue | Estado |
 | --- | --- | --- | --- | --- | --- |
-| H01 | Ausencia de CSP | /app/ | Media | [#121](https://github.com/ProyectoUltimaMilla/Zonalia/issues/121) | Se corrige en el PR del #121 |
+| H01 | Ausencia de CSP | /app/ | Media | [#121](https://github.com/ProyectoUltimaMilla/Zonalia/issues/121) | Corregido (#121) |
 | H02 | Aplicación web moderna | /app/ | Informativa | — | Sin cambio: no es una vulnerabilidad |
-| H03 | Comentarios sospechosos | /app/ (`index.html`) | Informativa | — | Se corrige en el PR del #121 |
+| H03 | Comentarios sospechosos | /app/ (`index.html`) | Informativa | — | Corregido (#121) |
 | H04 | Directivas de control de caché | Web y API | Informativa | — | Aceptado, con la razón abajo |
 
 ### Análisis de los hallazgos
@@ -74,8 +74,8 @@ El escaneo de la API se realizó sin autenticación. No se verificó completamen
 
 | Hallazgo | Qué se cambia | Dónde | Estado |
 | --- | --- | --- | --- |
-| H01 | Cabecera `Content-Security-Policy` que solo permite contenido del mismo servidor | `infra/nginx/zonalia.conf.template` | PR del #121 |
-| H03 | Se quitan los comentarios de la plantilla de Flutter | `app/web/index.html` | PR del #121 |
+| H01 | Cabecera `Content-Security-Policy` que solo permite contenido del mismo servidor | `infra/nginx/zonalia.conf.template` | Corregido; verificado con ZAP |
+| H03 | Se quitan los comentarios de la plantilla de Flutter | `app/web/index.html` | Corregido; verificado con ZAP |
 
 ## 6. Evidencias
 
@@ -84,3 +84,25 @@ El escaneo de la API se realizó sin autenticación. No se verificó completamen
 - [Escaneo activo](../evidencias/issue-47/2026-12-02_issue-47_general_zap-escaneo-activo.png)
 - [Encabezados HTTP](../evidencias/issue-47/2026-12-02_issue-47_cabeceras-http.txt)
 - [Versión de Nmap](../evidencias/issue-47/2026-12-02_issue-47_nmap-version.txt)
+
+## 7. Verificación después de corregir (#121)
+
+Se repitió el escaneo pasivo de ZAP (`zap-baseline.py`, imagen `zaproxy/zap-stable`) contra `https://localhost/app/` en la Mac de Arturo, con la política puesta y la web compilada con `--no-web-resources-cdn`. Resultado: 0 fallas, 62 reglas pasan y 6 avisos.
+
+| Alerta de ZAP | Antes | Después |
+| --- | --- | --- |
+| Content Security Policy (CSP) Header Not Set [10038] | Media | Ya no aparece |
+| Information Disclosure - Suspicious Comments [10027] | Informativa | Ya no aparece |
+| CSP: style-src unsafe-inline [10055] | No aplicaba | Nueva, media. Riesgo aceptado: Flutter crea estilos en la página al arrancar y sin `'unsafe-inline'` la app no se dibuja. Los scripts siguen limitados a este servidor, que es lo que evita un XSS |
+| Re-examine Cache-control Directives [10015] | Informativa | Sigue. La web ahora manda `Cache-Control: no-cache` (el navegador pregunta si hay versión nueva); ZAP pide `no-store`, que obligaría a bajar la app completa en cada visita. Aceptado: los archivos no tienen datos personales |
+| Storable and Cacheable Content [10049] | No salió en el primer escaneo | Informativa. Son los archivos compilados de la app (scripts, fuentes, iconos), sin datos personales; los datos llegan por la API con token. Aceptado |
+| Permissions Policy Header Not Set [10063] | No salió en el primer escaneo | Baja. La cabecera limitaría cámara, micrófono y ubicación; la app del repartidor usa cámara y ubicación, así que se deja como mejora para después de la entrega |
+| Cross-Origin-Embedder-Policy Header Missing or Invalid [90004] | No salió en el primer escaneo | Baja. Solo hace falta para funciones del navegador que la app no usa (memoria compartida entre hilos). Aceptado |
+| Modern Web Application [10109] | Informativa | Sigue; no es una falla |
+
+Las alertas 10049, 10063 y 90004 no salieron en el primer escaneo, que se hizo con ZAP de escritorio; el de ahora usa las reglas del baseline. Ninguna es media ni alta.
+
+La revisión en el navegador (iniciar sesión y abrir reportes sin bloqueos de CSP en la consola) se hizo al revisar el PR del #121.
+
+- [Cabeceras después del cambio](../evidencias/issue-121/2026-12-02_issue-121_local_cabeceras.txt)
+- [Resultado de ZAP después del cambio](../evidencias/issue-121/2026-12-02_issue-121_local_zap-baseline.txt)
