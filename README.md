@@ -144,7 +144,7 @@ flutter build apk --release --dart-define=API_URL=https://10.10.0.1
 flutter build windows --release --dart-define=API_URL=https://10.10.0.1
 ```
 
-`API_URL` es la dirección de N1 en la VPN. El teléfono necesita la VPN y `ca.crt` instalada como certificado de CA ([app/README.md](app/README.md)). Las versiones ya compiladas están en la [versión 1.0.0](https://github.com/ProyectoUltimaMilla/Zonalia/releases).
+`API_URL` es la dirección de N1 en la VPN. El teléfono necesita la VPN; la app confía en la CA de Zonalia porque se compila con `ZONALIA_CA` ([infra/tls/README.md](infra/tls/README.md)). Las versiones ya compiladas están en la [versión 1.0.0](https://github.com/ProyectoUltimaMilla/Zonalia/releases).
 
 ### Despliegue en los nodos
 

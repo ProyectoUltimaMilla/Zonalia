@@ -50,5 +50,23 @@ La última línea debe mostrar `('zonalia_api', True, 'TLSv1.3')`. La evidencia 
 
 ## Limitaciones conocidas
 
-- El navegador o el teléfono deben tener instalada `ca.crt` como certificado de confianza para abrir la web sin advertencia. En Android, la app la incluye en el #44.
+- El navegador o el teléfono deben tener instalada `ca.crt` como certificado de confianza para abrir la web sin advertencia.
+- La app de Flutter en Android **no** usa las CA que el usuario instala en Ajustes: dart:io solo confía en las del sistema y no lee `network_security_config.xml`. Por eso la app trae la CA dentro, al compilar (sección siguiente).
 - Suricata (#24) ya no puede leer el contenido del tráfico que llega al 443, porque va cifrado. Eso es lo esperado: lo analiza el #31.
+
+## La CA dentro de la app (Android y Windows)
+
+La app lee el certificado de la CA de la variable `ZONALIA_CA` al compilar (base64 de `ca.crt`) y confía en él además de en las CA del sistema (`app/lib/core/api/cliente_http_io.dart`). Se sigue validando el certificado completo: firma de la CA y nombre del servidor. `ca.crt` es público; `ca.key` nunca sale de `infra/tls/certs/` y nunca se sube.
+
+```powershell
+# Windows (PowerShell), desde app/
+$ca = [Convert]::ToBase64String([IO.File]::ReadAllBytes("..\infra\tls\certs\ca.crt"))
+flutter build apk --release --dart-define=API_URL=https://10.10.0.1 --dart-define=ZONALIA_CA=$ca
+```
+
+```bash
+# macOS, desde app/
+flutter build apk --release --dart-define=API_URL=https://10.10.0.1 --dart-define=ZONALIA_CA=$(base64 -i ../infra/tls/certs/ca.crt | tr -d '\n')
+```
+
+En GitHub Actions el valor sale de la variable del repositorio `ZONALIA_CA` (Settings > Secrets and variables > Actions > Variables). Si la CA de los nodos cambia, se actualiza la variable y se vuelve a compilar.

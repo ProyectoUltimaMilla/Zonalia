@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import 'cliente_http.dart';
+
 /// Dirección de la API (Nginx con HTTPS, #26). Se cambia al compilar, por ejemplo
 /// en el teléfono: flutter run --dart-define=API_URL=https://10.10.0.1
 const String urlApi = String.fromEnvironment(
@@ -40,7 +42,7 @@ class ArchivoSubida {
 /// token de la Sesion con [obtenerToken], así todas las pantallas lo usan.
 class ClienteApi {
   ClienteApi({http.Client? cliente, this.base = urlApi, this.obtenerToken})
-    : _http = cliente ?? http.Client();
+    : _http = cliente ?? crearClienteHttp();
 
   final http.Client _http;
   final String base;
