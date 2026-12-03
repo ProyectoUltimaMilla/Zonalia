@@ -16,10 +16,10 @@ flutter test
 flutter run -d chrome
 ```
 
-La app habla con la API por HTTPS (Nginx, #26). Por omisión usa `https://localhost`; en el teléfono o en otra laptop se le pasa la IP de N1 en la VPN:
+La app habla con la API por HTTPS (Nginx, #26). Por omisión usa `https://localhost`; en el teléfono o en otra laptop se le pasa la IP fija de N1 en Tailscale:
 
 ```powershell
-flutter run -d <tu-telefono> --dart-define=API_URL=https://10.10.0.1
+flutter run -d <tu-telefono> --dart-define=API_URL=https://100.64.0.1
 ```
 
 ## Confiar en la CA interna

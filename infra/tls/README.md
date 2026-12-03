@@ -4,9 +4,9 @@ Todo lo que viaja entre nodos o hacia la app va cifrado con TLS: la app y la web
 
 ## Por qué una CA interna
 
-Zonalia corre en laptops dentro de una VPN, sin dominio público, así que una CA pública (como Let's Encrypt) no puede emitir certificados para `10.10.0.1`. Con una CA propia:
+Zonalia corre en laptops dentro de una VPN de Tailscale, sin dominio público, así que una CA pública (como Let's Encrypt) no puede emitir certificados para `100.64.0.1`. Con una CA propia:
 
-- Cada nodo tiene su certificado con sus nombres e IP de la VPN.
+- Cada nodo tiene su certificado con sus nombres y su IP fija de Tailscale (`infra/vpn/README.md`).
 - Los clientes (API, navegador, app) confían solo en `ca.crt` y así detectan a un impostor (ataque de intermediario).
 - La llave de la CA (`ca.key`) la guarda solo Arturo; nunca se copia a los nodos ni al repo.
 
@@ -18,8 +18,8 @@ Los crea `crear_certificados.sh` en `infra/tls/certs/`, que **nunca se sube** (`
 | --- | --- | --- |
 | `ca.crt` | N1 (API) y cada dispositivo que abre la web | Verificar los certificados de Nginx y de PostgreSQL |
 | `ca.key` | Solo la laptop de Arturo | Firmar certificados nuevos |
-| `nginx.crt` y `nginx.key` | N1 | HTTPS de Nginx (`zonalia.local`, `10.10.0.1`, `localhost`) |
-| `postgres.crt` y `postgres.key` | N2 y N3 | TLS de PostgreSQL (`db`, `db-replica`, `10.10.0.2`, `10.10.0.3`, `localhost`) |
+| `nginx.crt` y `nginx.key` | N1 | HTTPS de Nginx (`zonalia.local`, `100.64.0.1`, `localhost` y `nginx`, el nombre con el que el monitoreo de N4 le pregunta dentro de Docker) |
+| `postgres.crt` y `postgres.key` | N2 y N3 | TLS de PostgreSQL (`db`, `db-replica`, `100.64.0.2`, `100.64.0.3`, `localhost`) |
 
 ## Cómo se crean
 
@@ -29,7 +29,7 @@ Desde la raíz del repo, en PowerShell o en la terminal de macOS (usa el `openss
 docker run --rm -v "${PWD}/infra/tls:/tls" -w /tls postgres:16 sh crear_certificados.sh
 ```
 
-Para trabajar en tu laptop cada quien crea los suyos. Para el despliegue (#44), Arturo crea la CA una vez y pasa a cada nodo solo los archivos de la tabla, por la VPN o en USB, nunca por chat ni por el repo.
+Para trabajar en tu laptop cada quien crea los suyos. Para el despliegue (#44), Arturo crea la CA una vez y pasa a cada nodo solo los archivos de la tabla, por la VPN o en USB, nunca por chat ni por el repo. Si cambian las IP de Tailscale, se cambian en `crear_certificados.sh` y se vuelve a correr: la CA se reutiliza, así que la app ya compilada sigue confiando.
 
 ## Qué se configuró
 
@@ -61,12 +61,12 @@ La app lee el certificado de la CA de la variable `ZONALIA_CA` al compilar (base
 ```powershell
 # Windows (PowerShell), desde app/
 $ca = [Convert]::ToBase64String([IO.File]::ReadAllBytes("..\infra\tls\certs\ca.crt"))
-flutter build apk --release --dart-define=API_URL=https://10.10.0.1 --dart-define=ZONALIA_CA=$ca
+flutter build apk --release --dart-define=API_URL=https://100.64.0.1 --dart-define=ZONALIA_CA=$ca
 ```
 
 ```bash
 # macOS, desde app/
-flutter build apk --release --dart-define=API_URL=https://10.10.0.1 --dart-define=ZONALIA_CA=$(base64 -i ../infra/tls/certs/ca.crt | tr -d '\n')
+flutter build apk --release --dart-define=API_URL=https://100.64.0.1 --dart-define=ZONALIA_CA=$(base64 -i ../infra/tls/certs/ca.crt | tr -d '\n')
 ```
 
 En GitHub Actions el valor sale de la variable del repositorio `ZONALIA_CA` (Settings > Secrets and variables > Actions > Variables). Si la CA de los nodos cambia, se actualiza la variable y se vuelve a compilar.

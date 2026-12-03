@@ -10,7 +10,7 @@ Qué se endureció en cada laptop que es nodo de Zonalia y cómo se midió.
 | SSH solo con llave | `PasswordAuthentication no`, sin root, 3 intentos | `infra/ssh/` |
 | Servicios en contenedores sin root | La API corre con el usuario `zonalia` (Dockerfile) | `servicios/Dockerfile` |
 | Base con mínimo privilegio | Cuentas separadas de administración, API y análisis | `db/esquema/009_roles.sql` (#33) |
-| Cifrado en tránsito | HTTPS en Nginx, TLS en PostgreSQL, WireGuard entre nodos | #26, #18 |
+| Cifrado en tránsito | HTTPS en Nginx, TLS en PostgreSQL, Tailscale (WireGuard) entre nodos | #26, #18 |
 | Cifrado en reposo | Teléfono y dirección cifrados con pgcrypto; disco con FileVault o BitLocker | #33 |
 | Detección | Suricata en N1 | #24 |
 

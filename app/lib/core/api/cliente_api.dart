@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'cliente_http.dart';
 
 /// Dirección de la API (Nginx con HTTPS, #26). Se cambia al compilar, por ejemplo
-/// en el teléfono: flutter run --dart-define=API_URL=https://10.10.0.1
+/// en el teléfono: flutter run --dart-define=API_URL=https://100.64.0.1
 const String urlApi = String.fromEnvironment(
   'API_URL',
   defaultValue: 'https://localhost',

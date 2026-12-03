@@ -4,7 +4,7 @@ La API de Zonalia se documenta sola con **OpenAPI**: FastAPI arma la documentaci
 
 | Dónde | Qué es |
 | --- | --- |
-| `https://10.10.0.1/docs` (o `https://localhost/docs` en tu laptop) | Swagger: cada ruta con su descripción, sus parámetros, un ejemplo y los errores que responde. Se puede probar con el botón **Try it out** |
+| `https://100.64.0.1/docs` (o `https://localhost/docs` en tu laptop) | Swagger: cada ruta con su descripción, sus parámetros, un ejemplo y los errores que responde. Se puede probar con el botón **Try it out** |
 | `docs/api/openapi.json` | El mismo documento exportado a un archivo, para revisarlo sin levantar la API |
 
 ## De dónde sale cada parte

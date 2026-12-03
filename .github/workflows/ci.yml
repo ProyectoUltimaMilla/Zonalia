@@ -53,7 +53,7 @@ jobs:
 
   # Compilaciones de la app (#46): APK de Android, web y Windows, guardadas como artefactos
   # descargables en la página de la corrida. Tardan, por eso solo corren en main, en las
-  # etiquetas v* (la 1.0.0 del #52) o a mano; en los PR no. La app apunta a N1 por la VPN.
+  # etiquetas v* (la 1.0.0 del #52) o a mano; en los PR no. La app apunta a la IP fija de N1 en Tailscale (ADR-003).
   compilaciones:
     name: compilaciones (${{ matrix.destino }})
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
@@ -64,15 +64,15 @@ jobs:
         include:
           - destino: android
             so: ubuntu-latest
-            comando: flutter build apk --release --dart-define=API_URL=https://10.10.0.1 --dart-define=ZONALIA_CA=${{ vars.ZONALIA_CA }}
+            comando: flutter build apk --release --dart-define=API_URL=https://100.64.0.1 --dart-define=ZONALIA_CA=${{ vars.ZONALIA_CA }}
             salida: app/build/app/outputs/flutter-apk/app-release.apk
           - destino: web
             so: ubuntu-latest
-            comando: flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_URL=https://10.10.0.1
+            comando: flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_URL=https://100.64.0.1
             salida: app/build/web
           - destino: windows
             so: windows-latest
-            comando: flutter build windows --release --dart-define=API_URL=https://10.10.0.1 --dart-define=ZONALIA_CA=${{ vars.ZONALIA_CA }}
+            comando: flutter build windows --release --dart-define=API_URL=https://100.64.0.1 --dart-define=ZONALIA_CA=${{ vars.ZONALIA_CA }}
             salida: app/build/windows/x64/runner/Release
     runs-on: ${{ matrix.so }}
     defaults:
