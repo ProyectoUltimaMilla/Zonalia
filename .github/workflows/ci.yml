@@ -68,7 +68,7 @@ jobs:
             salida: app/build/app/outputs/flutter-apk/app-release.apk
           - destino: web
             so: ubuntu-latest
-            comando: flutter build web --release --base-href /app/ --dart-define=API_URL=https://10.10.0.1
+            comando: flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_URL=https://10.10.0.1
             salida: app/build/web
           - destino: windows
             so: windows-latest

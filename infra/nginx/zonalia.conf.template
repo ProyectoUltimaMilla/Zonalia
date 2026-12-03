@@ -1,4 +1,4 @@
-# Nginx en N1 (issues #6, #26 y #44). La imagen de Nginx cambia ${PUERTO_HTTPS} por su valor al arrancar.
+# Nginx en N1 (issues #6, #26, #44 y #121). La imagen de Nginx cambia ${PUERTO_HTTPS} por su valor al arrancar.
 # Los certificados los crea infra/tls/crear_certificados.sh y nunca se suben.
 
 # No decir la versión de Nginx en las respuestas ni en las páginas de error.
@@ -50,13 +50,31 @@ server {
     }
 
     # Versión web de la app (#44): la compila N1 con
-    #   flutter build web --release --base-href /app/ --dart-define=API_URL=https://10.10.0.1
+    #   flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_URL=https://10.10.0.1
     # y compose monta app/build/web aquí. Es el mismo origen que la API, así que no necesita CORS.
     # Si una ruta no es un archivo, se responde index.html (la app decide qué pantalla mostrar);
     # si la web no está compilada, 404.
     location /app/ {
         root /usr/share/nginx/html;
         try_files $uri $uri/index.html /app/index.html =404;
+
+        # Política de contenido (CSP, #121, hallazgo H01 del #47): el navegador solo carga
+        # scripts, estilos, imágenes y conexiones de este mismo servidor. Por eso la web se
+        # compila con --no-web-resources-cdn (CanvasKit sale de aquí y no de www.gstatic.com).
+        #   'wasm-unsafe-eval'  CanvasKit es WebAssembly; sin esto el navegador no lo ejecuta.
+        #   'unsafe-inline'     solo en style-src: Flutter mete estilos en la página al arrancar.
+        #   blob: y data:       la foto de la entrega se muestra desde la memoria del navegador.
+        #   connect-src 'self'  la app solo habla con la API de este mismo origen.
+        #   frame-ancestors     nadie puede meter la web en un iframe (igual que X-Frame-Options).
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+        # El navegador puede guardar los archivos, pero pregunta antes de usarlos (ETag): así,
+        # al compilar una versión nueva de la web, nadie se queda con la vieja.
+        add_header Cache-Control "no-cache" always;
+        # Si un location tiene su propio add_header, Nginx ya no hereda los del server:
+        # por eso se repiten aquí las tres cabeceras de arriba.
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
     }
     location = /app {
         return 301 /app/;

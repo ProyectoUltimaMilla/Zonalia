@@ -1,11 +1,11 @@
 {
-    "name": "zonalia",
-    "short_name": "zonalia",
+    "name": "Zonalia",
+    "short_name": "Zonalia",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Zonalia: asignación y seguimiento de entregas de última milla.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
