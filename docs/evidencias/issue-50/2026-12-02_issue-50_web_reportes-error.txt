@@ -1,0 +1,26 @@
+﻿
+api-1  |   File "/usr/local/lib/python3.12/site-packages/zonalia/api/reportes.py", line 
+59, in ver_reporte
+api-1  |   File "/usr/local/lib/python3.12/site-packages/zonalia/api/reportes.py", line 
+33, in calcular
+api-1  |   File "/usr/local/lib/python3.12/site-packages/zonalia/analisis/reportes.py", 
+line 64, in generar
+api-1  |   File "/usr/local/lib/python3.12/site-packages/zonalia/analisis/reportes.py", 
+line 40, in _fallas
+api-1  | INFO:     172.18.0.8:56438 - "GET /reportes/minutos-por-entrega HTTP/1.0" 500 
+Internal Server Error
+api-1  |   File "/usr/local/lib/python3.12/site-packages/zonalia/api/reportes.py", line 
+59, in ver_reporte
+api-1  |   File "/usr/local/lib/python3.12/site-packages/zonalia/api/reportes.py", line 
+33, in calcular
+api-1  |   File "/usr/local/lib/python3.12/site-packages/zonalia/analisis/reportes.py", 
+line 64, in generar
+api-1  |   File "/usr/local/lib/python3.12/site-packages/zonalia/analisis/reportes.py", 
+line 34, in _minutos
+api-1  |   File 
+"/usr/local/lib/python3.12/site-packages/zonalia/analisis/indicadores.py", line 50, in 
+minutos_por_entrega
+api-1  |     raise AttributeError("Can only use .dt accessor with datetimelike values")
+api-1  | AttributeError: Can only use .dt accessor with datetimelike values
+
+
