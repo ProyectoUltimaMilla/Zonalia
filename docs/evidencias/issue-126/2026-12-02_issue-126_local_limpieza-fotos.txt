@@ -1,0 +1,12 @@
+== Antes
+prueba-30-dias.jpg
+== Limpieza
+2026-12-03 02:02:12,433 Destinatarios anonimizados (más de 30 días): 87860
+2026-12-03 02:02:12,484 Fotos de entrega borradas (más de 30 días): 1
+2026-12-03 02:02:12,484 Bitácora de accesos en la salida de Docker: no hay archivo que recortar
+== Después
+ entrega_id | foto_ruta 
+------------+-----------
+          1 | 
+(1 row)
+

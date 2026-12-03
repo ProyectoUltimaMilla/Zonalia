@@ -242,11 +242,15 @@ services:
       POSTGRES_SSLROOTCERT: /tls/ca.crt
       LIMPIEZA_HORAS: ${LIMPIEZA_HORAS:-24}
       LIMPIEZA_DIAS_DESTINATARIO: ${LIMPIEZA_DIAS_DESTINATARIO:-30}
+      LIMPIEZA_DIAS_FOTOS: ${LIMPIEZA_DIAS_FOTOS:-30}
       LIMPIEZA_DIAS_BITACORA: ${LIMPIEZA_DIAS_BITACORA:-365}
       BITACORA_ACCESOS_RUTA: ${BITACORA_ACCESOS_RUTA:-}
+      EVIDENCIAS_RUTA: /app/evidencias
     volumes:
       - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
       - bitacora:/app/bitacora
+      # Las fotos de entrega que guarda la API (#27): la limpieza borra las de más de 30 días.
+      - evidencias:/app/evidencias
     depends_on:
       db:
         condition: service_healthy

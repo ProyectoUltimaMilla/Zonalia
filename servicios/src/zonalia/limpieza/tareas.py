@@ -1,8 +1,10 @@
-"""Las dos tareas de la limpieza (#104), separadas del ciclo para poder probarlas.
+"""Las tareas de la limpieza (#104), separadas del ciclo para poder probarlas.
 
 1. Destinatarios: 30 días después de que su paquete terminó se anonimizan con la
    función anonimizar_destinatarios() de db/esquema/013_limpieza.sql.
-2. Bitácora de accesos (#16): se quitan las líneas de hace más de 12 meses.
+2. Fotos de entrega: 30 días después de la entrega se borra la imagen. La huella SHA-256
+   y la firma Ed25519 se quedan en la base.
+3. Bitácora de accesos (#16): se quitan las líneas de hace más de 12 meses.
 """
 
 import json
@@ -14,7 +16,22 @@ from pathlib import Path
 from typing import Any
 
 DIAS_DESTINATARIO = 30
+DIAS_FOTOS = 30
 DIAS_BITACORA = 365  # 12 meses
+
+# Fotos de entregas de hace más de N días que ningún renglón más nuevo usa (el archivo se
+# llama como su huella, así que dos entregas con la misma foto comparten archivo).
+_FOTOS_VENCIDAS = """
+SELECT e.entrega_id, e.foto_ruta
+FROM entrega e
+WHERE e.foto_ruta IS NOT NULL
+  AND e.registrada_en < now() - make_interval(days => %(dias)s)
+  AND NOT EXISTS (
+      SELECT 1 FROM entrega n
+      WHERE n.foto_ruta = e.foto_ruta
+        AND n.registrada_en >= now() - make_interval(days => %(dias)s)
+  )
+"""
 
 
 def anonimizar_destinatarios(conectar: Callable[[], Any], dias: int = DIAS_DESTINATARIO) -> int:
@@ -22,6 +39,31 @@ def anonimizar_destinatarios(conectar: Callable[[], Any], dias: int = DIAS_DESTI
     with conectar() as conexion:
         fila = conexion.execute("SELECT anonimizar_destinatarios(%s)", (dias,)).fetchone()
     return int(fila[0])
+
+
+def borrar_fotos_vencidas(
+    conectar: Callable[[], Any], carpeta: Path, dias: int = DIAS_FOTOS
+) -> int:
+    """Borra la foto de cada entrega de hace más de `dias` días. Regresa cuántas borró.
+
+    La foto puede mostrar al destinatario o su casa (dato personal). La huella y la firma se
+    quedan: siguen probando qué foto se registró, cuándo y que nadie cambió el registro.
+    Primero se borra el archivo y luego se vacía foto_ruta; si algo falla a la mitad, la
+    siguiente vuelta lo termina (un archivo que ya no existe no es error).
+    """
+    if dias < 1:
+        raise ValueError("Los días deben ser 1 o más")
+    borradas = 0
+    with conectar() as conexion:
+        vencidas = conexion.execute(_FOTOS_VENCIDAS, {"dias": dias}).fetchall()
+        for entrega_id, foto_ruta in vencidas:
+            # Solo el nombre: aunque la base trajera "../algo", nunca sale de la carpeta.
+            (carpeta / Path(foto_ruta).name).unlink(missing_ok=True)
+            conexion.execute(
+                "UPDATE entrega SET foto_ruta = NULL WHERE entrega_id = %s", (entrega_id,)
+            )
+            borradas += 1
+    return borradas
 
 
 def recortar_bitacora(

@@ -173,13 +173,17 @@ def verificar_entrega(
     entrega: EntregaGuardada | None = repositorio.obtener(entrega_id)
     if entrega is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "La entrega no existe")
-    if not entrega.foto_ruta or not entrega.foto_sha256 or not entrega.firma_ed25519:
+    if not entrega.foto_sha256 or not entrega.firma_ed25519:
         return {"tiene_foto": False, "foto_integra": None, "firma_valida": None}
+    publica = firma.llave_privada().public_key()
+    firma_valida = firma.verificar(publica, entrega.foto_sha256, entrega.firma_ed25519)
+    if not entrega.foto_ruta:
+        # La limpieza (#104) ya borró la foto: la huella y su firma siguen comprobándose.
+        return {"tiene_foto": False, "foto_integra": None, "firma_valida": firma_valida}
     archivo = carpeta_evidencias() / entrega.foto_ruta
     huella_actual = firma.huella(archivo.read_bytes()) if archivo.exists() else ""
-    publica = firma.llave_privada().public_key()
     return {
         "tiene_foto": True,
         "foto_integra": huella_actual == entrega.foto_sha256,
-        "firma_valida": firma.verificar(publica, entrega.foto_sha256, entrega.firma_ed25519),
+        "firma_valida": firma_valida,
     }
