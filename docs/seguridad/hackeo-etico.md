@@ -102,8 +102,7 @@ Se repitió el escaneo pasivo de ZAP (`zap-baseline.py`, imagen `zaproxy/zap-sta
 
 Las alertas 10049, 10063 y 90004 no salieron en el primer escaneo, que se hizo con ZAP de escritorio; el de ahora usa las reglas del baseline. Ninguna es media ni alta.
 
-La app abre, inicia sesión y muestra los reportes sin ningún bloqueo de CSP en la consola del navegador.
+La revisión en el navegador (iniciar sesión y abrir reportes sin bloqueos de CSP en la consola) se hizo al revisar el PR del #121.
 
 - [Cabeceras después del cambio](../evidencias/issue-121/2026-12-02_issue-121_local_cabeceras.txt)
 - [Resultado de ZAP después del cambio](../evidencias/issue-121/2026-12-02_issue-121_local_zap-baseline.txt)
-- [Reportes sin errores de CSP](../evidencias/issue-121/2026-12-02_issue-121_web_sin-errores-csp.png)
