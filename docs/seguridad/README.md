@@ -13,7 +13,7 @@ Documentación de seguridad del sistema (lineamientos IV-d). Las configuraciones
 | `inyeccion.md` | Pruebas de inyección SQL y NoSQL | IV-e3 | #37 | Hugo |
 | [hackeo-etico.md](hackeo-etico.md) | nmap y OWASP ZAP: hallazgos, severidad, controles verificados y lo que se corrigió (bug #121) | IV-d7 | #47 | Hugo |
 | `dependencias.md` | Resultado de pip-audit y verificación de paquetes | IV-f3 | #48 | Tadeo |
-| `controles.md` | Resumen de controles: TLS, SSH, VPN, firewall, hardening, IDS, criptografía | IV-d2, d3, d5, d6 | #18, #26, #34, #24 | Arturo y Hugo |
+| [controles.md](controles.md) | Resumen de controles: TLS, SSH, VPN, firewall, hardening, IDS, criptografía | IV-d2, d3, d5, d6 | #18, #26, #34, #24 | Arturo y Hugo |
 
 ## Cómo se entrega
 

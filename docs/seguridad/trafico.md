@@ -31,7 +31,7 @@ El archivo [login.pcap](../evidencias/issue-31/login.pcap) quedó de 6606 bytes.
 
 **HTTP (8081 en la laptop, 80 en Nginx).** En Wireshark, con el filtro `http` y *Seguir > Flujo HTTP*, el cuerpo de la petición se lee completo, contraseña incluida. Cuando Nginx responde `301` para mandar al cliente a HTTPS, la contraseña ya viajó en claro.
 
-![Login por HTTP: la contraseña se lee en claro](../evidencias/issue-31/2026-11-29_issue-31_n1_loogin-http-en-claro.png)
+![Login por HTTP: la contraseña se lee en claro](../evidencias/issue-31/2026-11-29_issue-31_n1_login-http-en-claro.png)
 
 **HTTPS (8443 en la laptop, 443 en Nginx).** Con el filtro `tls` solo aparecen el saludo TLS (`Client Hello`, `Server Hello`) y paquetes `Application Data`. El saludo muestra que se negoció TLS 1.3 y el contenido del login queda cifrado.
 
@@ -58,7 +58,7 @@ Los 12 intentos de login con contraseña equivocada devolvieron HTTP `401`. Las 
 
 **Límite conocido:** en el tramo Nginx → API, el origen de todas las peticiones es Nginx. La alerta 9000004 cuenta los `401` de todos los clientes juntos, no por cliente; la IP real de cada cliente queda en la bitácora de accesos (#16) y en la cabecera `X-Real-IP`.
 
-![Alertas de Suricata durante la prueba](../evidencias/issue-31/2026-11-29_issue-31_n1_suricata-alertas.png.png)
+![Alertas de Suricata durante la prueba](../evidencias/issue-31/2026-11-29_issue-31_n1_suricata-alertas.png)
 
 ## Bitácora de uso de red
 
