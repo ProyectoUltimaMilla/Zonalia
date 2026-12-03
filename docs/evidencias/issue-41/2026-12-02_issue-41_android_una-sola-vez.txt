@@ -1,0 +1,5 @@
+﻿ entregas_de_hoy | claves_distintas 
+-----------------+------------------
+               5 |                5
+(1 row)
+

@@ -28,18 +28,39 @@
 | Integridad de evidencia fotográfica | Aprobado | Respuesta de la API en la sección 5 |
 | Adaptación a pantalla móvil | Aprobado en panel de Inicio | `2026-12-02_issue-50_web_responsive-movil.png` |
 | Visualización del monitoreo | Parcial: interfaz disponible, conectividad pendiente | `2026-12-02_issue-50_web_panel-admin.png` |
+| Versión web servida por Nginx en /app/ (reportes con datos) | Aprobado | `2026-12-02_issue-50_web_reportes-nginx.png` |
 
 ## 2. Pruebas en Windows nativo
 
-Se realizó una prueba de humo para comprobar el funcionamiento preliminar de Zonalia como aplicación nativa de Windows.
+Se probó la app compilada de release (`flutter build windows --release`) contra la API local por HTTPS.
 
-**Resultado:** funcionamiento confirmado por el responsable de las pruebas.
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| Inicio de sesión | Aprobado | `2026-12-02_issue-50_windows_inicio-sesion.png` |
+| Panel del supervisor | Aprobado | `2026-12-02_issue-50_windows_panel.png` |
+| Reportes del supervisor con datos | Aprobado | `2026-12-02_issue-50_windows_reportes.png` |
+| Ruta del repartidor | Aprobado | `2026-12-02_issue-50_windows_ruta.png` |
+| Confirmar entrega con ubicación a mano | Aprobado | `2026-12-02_issue-50_windows_entrega-ubicacion.png`, `2026-12-02_issue-50_windows_entrega.png` |
 
-**Limitación:** en esta prueba no se recopilaron capturas; las de Windows llegan en el PR que cierra el #50.
+La confirmación con y sin señal en Windows está en `docs/evidencias/issue-41/` (capturas del 30 nov).
 
 ## 3. Pruebas en Android
 
-Se hacen con la API local y un teléfono conectado por USB; las evidencias llegan en el PR que cierra el #50.
+Se probó en un teléfono Android real con la APK de release, conectado a la API local por USB (`adb reverse`) y con HTTPS validado contra la CA interna.
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| Confirmar con permiso de ubicación | Aprobado | `../issue-35/2026-12-02_issue-35_android_con-permiso.png`, `../issue-35/2026-12-02_issue-35_android_entregada.png` |
+| Sin permiso: mensaje y ubicación a mano | Aprobado | `../issue-35/2026-12-02_issue-35_android_sin-permiso.png`, `../issue-35/2026-12-02_issue-35_android_ubicacion-a-mano.png` |
+| Sin red: mensaje claro | Aprobado | `../issue-35/2026-12-02_issue-35_android_sin-red.png` |
+| Cerrar y abrir sin red conserva la ruta | Aprobado | `../issue-41/2026-12-02_issue-41_android_sin-senal-ruta-guardada.png` |
+| En modo avión la confirmación queda en cola | Aprobado | `../issue-41/2026-12-02_issue-41_android_en-cola.png` |
+| Al volver la señal se envía | Aprobado | `../issue-41/2026-12-02_issue-41_android_enviada.png` |
+| Llega una sola vez (5 entregas de hoy, 5 claves distintas) | Aprobado | `../issue-41/2026-12-02_issue-41_android_una-sola-vez.txt` |
+
+**Defecto encontrado:** la primera APK no conectaba ("No hay conexión con el servidor") aunque Chrome del mismo teléfono abría `/health`: en Android, dart:io solo confía en las CA del sistema e ignora las instaladas por el usuario. Se corrigió en el #129 (la app trae la CA con `ZONALIA_CA` al compilar); las pruebas de esta tabla se hicieron con esa APK. Evidencia en `docs/evidencias/issue-129/`.
+
+La prueba con permiso usó una parada y la de sin permiso, ubicación a mano y sin red usó otra: esa misma confirmación quedó en cola y es la que se envió al volver la señal.
 
 ## 4. Defectos encontrados y correcciones
 
