@@ -282,3 +282,12 @@ def test_repositorio_guarda_y_regresa_repetida():
     )
     assert repetida is True
     assert RepositorioEntregas(lambda: ConexionFalsa([3])).iniciar_ruta(7, ahora.date()) == 4
+
+
+def test_sin_foto_por_la_limpieza_la_firma_se_sigue_comprobando(entorno):
+    cliente, repositorio, _, _ = entorno
+    confirmar(cliente)
+    original = repositorio.guardadas[1]
+    repositorio.guardadas[1] = EntregaGuardada(**(original.__dict__ | {"foto_ruta": None}))
+    verificacion = cliente.get("/entregas/1/verificacion", headers=encabezado("admin", 1))
+    assert verificacion.json() == {"tiene_foto": False, "foto_integra": None, "firma_valida": True}

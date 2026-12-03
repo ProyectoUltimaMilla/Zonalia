@@ -9,7 +9,11 @@ import pytest
 
 from zonalia.datos.usuarios import conninfo_desde_entorno
 from zonalia.limpieza import __main__ as limpieza
-from zonalia.limpieza.tareas import anonimizar_destinatarios, recortar_bitacora
+from zonalia.limpieza.tareas import (
+    anonimizar_destinatarios,
+    borrar_fotos_vencidas,
+    recortar_bitacora,
+)
 
 AHORA = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 
@@ -74,6 +78,63 @@ def test_anonimizar_llama_a_la_funcion_con_parametro():
     assert conexion.consultas == [("SELECT anonimizar_destinatarios(%s)", (30,))]
 
 
+class ConexionFotos:
+    """Regresa las fotos vencidas que se le den y anota cada UPDATE."""
+
+    def __init__(self, vencidas: list[tuple[int, str]]) -> None:
+        self.vencidas = vencidas
+        self.consultas: list[tuple] = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def execute(self, consulta, parametros):
+        self.consultas.append((consulta, parametros))
+        return self
+
+    def fetchall(self):
+        return self.vencidas
+
+
+def test_borrar_fotos_quita_el_archivo_y_vacia_la_ruta(tmp_path):
+    (tmp_path / "aaa.jpg").write_bytes(b"foto vieja")
+    (tmp_path / "bbb.jpg").write_bytes(b"foto de hoy")
+    conexion = ConexionFotos([(5, "aaa.jpg")])
+
+    assert borrar_fotos_vencidas(lambda: conexion, tmp_path, 30) == 1
+
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["bbb.jpg"]
+    # Los días van como parámetro (#37) y el UPDATE es solo de esa entrega.
+    assert conexion.consultas[0][1] == {"dias": 30}
+    assert conexion.consultas[1] == (
+        "UPDATE entrega SET foto_ruta = NULL WHERE entrega_id = %s",
+        (5,),
+    )
+
+
+def test_borrar_fotos_termina_aunque_el_archivo_ya_no_exista(tmp_path):
+    conexion = ConexionFotos([(9, "ya-no-existe.jpg")])
+    assert borrar_fotos_vencidas(lambda: conexion, tmp_path, 30) == 1
+    assert conexion.consultas[-1][1] == (9,)
+
+
+def test_borrar_fotos_nunca_sale_de_la_carpeta(tmp_path):
+    carpeta = tmp_path / "evidencias"
+    carpeta.mkdir()
+    afuera = tmp_path / "importante.txt"
+    afuera.write_text("no se borra", encoding="utf-8")
+    borrar_fotos_vencidas(lambda: ConexionFotos([(1, "../importante.txt")]), carpeta, 30)
+    assert afuera.exists()
+
+
+def test_borrar_fotos_rechaza_cero_dias(tmp_path):
+    with pytest.raises(ValueError):
+        borrar_fotos_vencidas(lambda: ConexionFotos([]), tmp_path, 0)
+
+
 def test_limpiar_sigue_si_la_base_no_responde(monkeypatch, tmp_path, caplog):
     def sin_base(*_args, **_kwargs):
         raise psycopg.OperationalError("sin conexión")
@@ -81,12 +142,14 @@ def test_limpiar_sigue_si_la_base_no_responde(monkeypatch, tmp_path, caplog):
     archivo = tmp_path / "accesos.jsonl"
     archivo.write_text(linea(0), encoding="utf-8")
     monkeypatch.setattr(limpieza, "anonimizar_destinatarios", sin_base)
+    monkeypatch.setattr(limpieza, "borrar_fotos_vencidas", sin_base)
     monkeypatch.setenv("BITACORA_ACCESOS_RUTA", str(archivo))
     caplog.set_level("INFO", logger="zonalia.limpieza")
 
     limpieza.limpiar()
 
     assert "No se pudo anonimizar" in caplog.text
+    assert "No se pudieron borrar las fotos" in caplog.text
     assert "1 conservadas" in caplog.text
 
 

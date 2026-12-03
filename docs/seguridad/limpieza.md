@@ -1,6 +1,6 @@
 # Limpieza de datos personales
 
-Cómo cumple Zonalia los plazos de conservación que fija el marco legal (`marco-legal.md`, LFPDPPP): los datos del destinatario se guardan hasta 30 días después de la entrega y la bitácora de accesos 12 meses. Issue #104.
+Cómo cumple Zonalia los plazos de conservación que fija el marco legal (`marco-legal.md`, LFPDPPP): los datos del destinatario y la foto de la entrega se guardan hasta 30 días después de la entrega y la bitácora de accesos 12 meses. Issue #104 (la foto, en su propio issue).
 
 ## Qué se limpia y cuándo
 
@@ -8,9 +8,12 @@ Cómo cumple Zonalia los plazos de conservación que fija el marco legal (`marco
 | --- | --- | --- | --- |
 | Nombre, teléfono, dirección y referencias del destinatario | 30 días después de la última visita del paquete (entregado o devuelto) | Se reemplazan por `Anonimizado` o se vacían. Se marca `anonimizado_en` | `destinatario` (N2), función `anonimizar_destinatarios()` en `db/esquema/013_limpieza.sql` |
 | Coordenadas de la entrega | Igual que el destinatario | Se redondean a 2 decimales (unos 1.1 km, del tamaño de una colonia) | `entrega` (N2), misma función |
+| Foto de la entrega (#27) | 30 días después de la entrega | Se borra el archivo y se vacía `foto_ruta`. Se quedan la huella SHA-256 y la firma Ed25519 | Volumen `evidencias` (N1) y `entrega` (N2), `borrar_fotos_vencidas()` en `servicios/src/zonalia/limpieza/tareas.py` |
 | Bitácora de accesos de la API (#16) | 12 meses | Se quitan las líneas más viejas | Archivo `BITACORA_ACCESOS_RUTA` en el volumen `bitacora` (N1) |
 
-Se quedan la colonia y la zona del paquete, su historial y la entrega (resultado, hora, huella y firma de la foto), que es lo que usan los reportes (#36). Los paquetes que siguen en reparto o que fallaron y esperan otra visita no se tocan.
+Se quedan la colonia y la zona del paquete, su historial y la entrega (resultado, hora, huella y firma de la foto), que es lo que usan los reportes (#36).
+
+**Por qué se borra la foto y no la huella.** La foto puede mostrar al destinatario, a quien recibió o la fachada de su casa, así que también es un dato personal. Pasados los 30 días ya no hace falta la imagen, pero sí poder probar que la entrega se registró con una foto y que nadie cambió el registro: para eso basta la huella y su firma. Después de la limpieza, `GET /entregas/{id}/verificacion` responde `tiene_foto: false` y sigue comprobando `firma_valida`. Si dos entregas comparten la misma foto (el archivo se llama como su huella), no se borra mientras la más nueva tenga menos de 30 días. Los paquetes que siguen en reparto o que fallaron y esperan otra visita no se tocan.
 
 MongoDB (N4) recibe las coordenadas por el ETL (#29), que vuelve a copiar todo desde PostgreSQL cada vez que corre: en la siguiente corrida ya llegan redondeadas.
 
