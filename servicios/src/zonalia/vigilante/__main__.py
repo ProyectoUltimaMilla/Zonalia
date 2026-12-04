@@ -92,8 +92,8 @@ def main(argumentos: list[str] | None = None) -> None:  # pragma: no cover
     args = parser.parse_args(argumentos)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-    n2 = os.environ.get("VIGILANTE_N2", "10.10.0.2")
-    n3 = os.environ.get("VIGILANTE_N3", "10.10.0.3")
+    n2 = os.environ.get("VIGILANTE_N2", "100.64.0.2")
+    n3 = os.environ.get("VIGILANTE_N3", "100.64.0.3")
     segundos = int(os.environ.get("VIGILANTE_SEGUNDOS", "5"))
     fallas_para_promover = int(os.environ.get("VIGILANTE_FALLAS", "3"))
     fallas = 0

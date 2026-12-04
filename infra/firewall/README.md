@@ -1,19 +1,20 @@
 # Firewall de los nodos (#34)
 
-Cada laptop bloquea por omisión todo lo que entra y solo abre lo que su nodo necesita. Las reglas son ACL por puerto **y por origen**: la base y MongoDB solo aceptan conexiones que vienen de la VPN (`10.10.0.0/24`).
+Cada laptop bloquea por omisión todo lo que entra y solo abre lo que su nodo necesita. Las reglas son ACL por puerto **y por origen**: la base solo acepta conexiones que vienen de la VPN de Tailscale (`100.64.0.0/10`, [infra/vpn/README.md](../vpn/README.md)). Antes del firewall de la laptop, la política de acceso de Tailscale ya filtra quién llega a qué puerto.
 
 ## Reglas por nodo
 
-| Nodo | Abierto a cualquiera | Abierto solo desde la VPN | Todo lo demás |
-| --- | --- | --- | --- |
-| N1 Servicios | 443 (HTTPS), 80 (solo redirige), 51820/UDP (WireGuard) | 22 (SSH), ping | Bloqueado |
-| N2 Base primaria | 51820/UDP | 5432 (PostgreSQL), 22, ping | Bloqueado |
-| N3 Base réplica | 51820/UDP | 5432, 22, ping | Bloqueado |
-| N4 Analítica | 51820/UDP | 27017 (MongoDB), 22, ping | Bloqueado |
+| Máquina (ADR-003) | Nodo | Abierto a cualquiera | Abierto solo desde Tailscale | Todo lo demás |
+| --- | --- | --- | --- | --- |
+| A | N1 Servicios y N4 Analítica (`-Nodo N1,N4` o `N1N4`) | 443 (HTTPS), 80 (solo redirige) | 22 (SSH), ping | Bloqueado; MongoDB solo escucha en `127.0.0.1` |
+| B | N2 Base primaria | Nada | 5432 (PostgreSQL), 22, ping | Bloqueado |
+| C | N3 Base réplica | Nada | 5432, 22, ping | Bloqueado |
+
+Tailscale no necesita un puerto de entrada: conecta hacia afuera y, si la red no deja conexión directa, pasa por sus relevos.
 
 ## NAT
 
-Los servicios corren en contenedores con IP privada de Docker; ningún contenedor está expuesto directo. Docker hace la traducción de direcciones (NAT de destino): solo los puertos que `compose.yaml` publica llegan a un contenedor, y en N2, N3 y N4 se publican en la IP de la VPN del nodo (`IP_PUBLICACION_DB`), no en la red de la casa. El firewall es la segunda capa: aunque alguien publique un puerto por error, sigue cerrado.
+Los servicios corren en contenedores con IP privada de Docker; ningún contenedor está expuesto directo. Docker hace la traducción de direcciones (NAT de destino): solo los puertos que `compose.yaml` publica llegan a un contenedor, en N2 y N3 el 5432 se publica en la IP de Tailscale de la máquina (`IP_PUBLICACION_DB`), no en la red local, y MongoDB (N4) se publica solo en `127.0.0.1` porque la API de N1 está en la misma máquina. El firewall es la segunda capa: aunque alguien publique un puerto por error, sigue cerrado.
 
 ## Cómo se aplica
 
@@ -21,6 +22,7 @@ Los servicios corren en contenedores con IP privada de Docker; ningún contenedo
 
   ```powershell
   powershell -ExecutionPolicy Bypass -File infra\firewall\nodo-windows.ps1 -Nodo N2
+  powershell -ExecutionPolicy Bypass -File infra\firewall\nodo-windows.ps1 -Nodo N1,N4   # máquina A
   ```
 
   Además desactiva las reglas que Docker Desktop crea por su cuenta, que abrirían cualquier puerto publicado.
@@ -29,6 +31,7 @@ Los servicios corren en contenedores con IP privada de Docker; ningún contenedo
 
   ```bash
   sudo sh infra/firewall/nodo-macos.sh N2
+  sudo sh infra/firewall/nodo-macos.sh N1N4   # máquina A
   ```
 
   Usa `pf` en el ancla `com.apple/zonalia` y prende el firewall de aplicaciones en modo invisible. Al terminar pide una IP nueva al módem y abre una página por HTTPS: si la Mac se quedó sin red, **quita las reglas sola** y avisa.
@@ -56,10 +59,10 @@ Si la Mac ya está sin red y el script no está a la mano: `sudo pfctl -a com.ap
 
 ## Cómo se comprueba
 
-El martes 1 dic, desde **otra** laptop de la red de la casa (fuera de la VPN) y luego desde la VPN:
+Con Nmap desde una laptop que no es nodo, primero con la IP de la red local de cada máquina (fuera de la VPN) y luego desde la máquina A por Tailscale:
 
 ```powershell
-nmap -Pn -p 22,80,443,5432,27017,8000 IP_DEL_NODO
+nmap -Pn -p 22,80,443,5432,27017,8000 IP_DE_LA_MAQUINA
 ```
 
-Fuera de la VPN solo debe salir abierto lo de la columna "Abierto a cualquiera". La evidencia va en `docs/evidencias/issue-34/`.
+Fuera de la VPN solo debe salir abierto lo de la columna "Abierto a cualquiera"; por Tailscale, además, lo de la columna "Abierto solo desde Tailscale" que la política permite a esa máquina. La evidencia va en `docs/evidencias/issue-34/`.

@@ -12,7 +12,7 @@ Zonalia guarda datos personales de destinatarios (nombre, teléfono, dirección)
 Lo que ya existe y se midió:
 
 - 100 000 destinatarios con teléfono y dirección cifrados (#33); la cuenta de la API no puede borrar tablas.
-- API por HTTPS y base por TLS 1.3 (#26); 4 nodos por WireGuard (#18); Suricata con 53 636 reglas (#24).
+- API por HTTPS y base por TLS 1.3 (#26); nodos por una VPN de Tailscale con WireGuard (#18, ADR-003); Suricata con 53 636 reglas (#24).
 
 ## Alternativas consideradas
 

@@ -45,6 +45,6 @@ sudo sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|p
 Desde otra laptop por la VPN:
 
 ```powershell
-ssh USUARIO@10.10.0.2                                                       # entra con la llave
-ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password USUARIO@10.10.0.2   # Permission denied (publickey)
+ssh USUARIO@100.64.0.2                                                       # entra con la llave
+ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password USUARIO@100.64.0.2   # Permission denied (publickey)
 ```

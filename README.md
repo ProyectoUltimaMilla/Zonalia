@@ -12,7 +12,7 @@ Plataforma para organizar la última milla de un centro de distribución local e
 | Servicios y API REST | Python 3.12, FastAPI, pandas, Matplotlib |
 | Base relacional distribuida | PostgreSQL 16 (fragmentación por zona y replicación primario-secundario) |
 | Base analítica | MongoDB 7 |
-| Infraestructura | Docker Compose, WireGuard, Nginx (HTTPS), Suricata |
+| Infraestructura | Docker Compose, Tailscale (VPN con WireGuard), Nginx (HTTPS), Suricata |
 | Integración continua | GitHub Actions: ruff, bandit, pytest, pip-audit, flutter test |
 
 ## Arquitectura general
@@ -24,7 +24,7 @@ Plataforma para organizar la última milla de un centro de distribución local e
 | N3 Base secundaria | Remoto | Réplica de PostgreSQL; toma el rol de primario si N2 falla |
 | N4 Analítica y monitoreo | Remoto | MongoDB y monitoreo de nodos |
 
-Los nodos se comunican por VPN. Las tres plataformas de la app hablan solo con la API por HTTPS.
+Los nodos se comunican por una VPN de Tailscale con IP fijas. Corren en tres laptops: N1 y N4 comparten una, y N2 y N3 van cada uno en la suya, para que la réplica y el vigilante no caigan junto con el primario ([ADR-003](docs/decisiones/ADR-003-nodos.md)). Las tres plataformas de la app hablan solo con la API por HTTPS.
 
 ## Estructura del repositorio
 
@@ -140,20 +140,20 @@ Abrir `https://localhost/app/` y entrar con `admin`, `supervisor1` o `rep01` y l
 
 ```bash
 cd app
-flutter build apk --release --dart-define=API_URL=https://10.10.0.1
-flutter build windows --release --dart-define=API_URL=https://10.10.0.1
+flutter build apk --release --dart-define=API_URL=https://100.64.0.1
+flutter build windows --release --dart-define=API_URL=https://100.64.0.1
 ```
 
-`API_URL` es la dirección de N1 en la VPN. El teléfono necesita la VPN; la app confía en la CA de Zonalia porque se compila con `ZONALIA_CA` ([infra/tls/README.md](infra/tls/README.md)). Las versiones ya compiladas están en la [versión 1.0.0](https://github.com/ProyectoUltimaMilla/Zonalia/releases).
+`API_URL` es la IP fija de N1 en Tailscale. El teléfono necesita la app de Tailscale conectada a la red del equipo; la app confía en la CA de Zonalia porque se compila con `ZONALIA_CA` ([infra/tls/README.md](infra/tls/README.md)). Las versiones ya compiladas están en la [versión 1.0.0](https://github.com/ProyectoUltimaMilla/Zonalia/releases).
 
 ### Despliegue en los nodos
 
-Cada laptop levanta solo el perfil de su nodo (`n1` a `n4`) con su propio `.env`, unidos por la VPN:
+Cada laptop levanta solo los perfiles de sus nodos con su propio `.env`, unidas por Tailscale: la máquina A `--profile n1 --profile n4`, la B `--profile n2` y la C `--profile n3`.
 
 | Paso | Dónde está |
 | --- | --- |
 | Qué laptop es cada nodo | [docs/decisiones/ADR-003-nodos.md](docs/decisiones/ADR-003-nodos.md) |
-| VPN WireGuard | [infra/vpn/README.md](infra/vpn/README.md) |
+| VPN de Tailscale, IP fijas y política de acceso | [infra/vpn/README.md](infra/vpn/README.md) |
 | Firewall, SSH y hardening | [infra/firewall/README.md](infra/firewall/README.md), [infra/ssh/README.md](infra/ssh/README.md), [docs/seguridad/hardening.md](docs/seguridad/hardening.md) |
 | Réplica N2 → N3 y prueba de falla | [docs/bd/replicacion.md](docs/bd/replicacion.md), [docs/bd/prueba-falla.md](docs/bd/prueba-falla.md) |
 | Respaldos y monitoreo | [docs/bd/monitoreo-respaldos.md](docs/bd/monitoreo-respaldos.md) |

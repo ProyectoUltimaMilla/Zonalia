@@ -1,0 +1,34 @@
+// Política de acceso de la red de Tailscale de Zonalia (#18, ADR-003, ADR-005).
+// Se pega completa en https://login.tailscale.com/admin/acls (Access controls) y se guarda.
+// Reemplaza la regla por omisión de Tailscale ("todos con todos"): solo pasa lo de abajo.
+// Las IP son las fijas de infra/vpn/README.md. No lleva llaves ni contraseñas.
+{
+  "hosts": {
+    "maquina-a": "100.64.0.1", // N1 Servicios y N4 Analítica
+    "maquina-b": "100.64.0.2", // N2 Base primaria
+    "maquina-c": "100.64.0.3", // N3 Base réplica
+    "telefono": "100.64.0.10", // La app en Android
+    "cliente": "100.64.0.20"   // Laptop que no es nodo: web, app de Windows y escaneos
+  },
+
+  "acls": [
+    // N1 y N4 hacia la base: API, vigilante, limpieza, monitoreo y ETL.
+    {"action": "accept", "src": ["maquina-a"], "dst": ["maquina-b:5432", "maquina-c:5432"]},
+
+    // Réplica N2 <-> N3. Para la partición de la prueba de falla (#25) se quitan estas dos
+    // reglas, se guarda, y después se vuelven a poner.
+    {"action": "accept", "src": ["maquina-c"], "dst": ["maquina-b:5432"]},
+    {"action": "accept", "src": ["maquina-b"], "dst": ["maquina-c:5432"]},
+
+    // La app y la web solo hablan con Nginx en N1 por HTTPS.
+    {"action": "accept", "src": ["telefono", "cliente"], "dst": ["maquina-a:443"]},
+
+    // Administración entre las 3 máquinas: SSH con llave (#34).
+    {"action": "accept", "src": ["maquina-a", "maquina-b", "maquina-c"],
+     "dst": ["maquina-a:22", "maquina-b:22", "maquina-c:22"]},
+
+    // Ping entre las 3 máquinas para comprobar la VPN.
+    {"action": "accept", "proto": "icmp", "src": ["maquina-a", "maquina-b", "maquina-c"],
+     "dst": ["maquina-a:*", "maquina-b:*", "maquina-c:*"]}
+  ]
+}

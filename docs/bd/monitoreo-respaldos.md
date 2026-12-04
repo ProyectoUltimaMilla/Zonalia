@@ -6,7 +6,7 @@ El servicio `monitor` corre en **N4** (perfil `n4` del compose) y cada minuto mi
 
 | Nodo | Qué se mide | Cómo |
 | --- | --- | --- |
-| N1 | Si la API responde y cuánto tarda | `GET https://10.10.0.1/health`, verificando el certificado con la CA interna |
+| N1 | Si la API responde y cuánto tarda | `GET https://nginx/health` (N4 está en la misma máquina que N1, ADR-003), verificando el certificado con la CA interna |
 | N2 y N3 | Si responde, si es primario o réplica, conexiones activas, tamaño de la base y retraso de la réplica | Una consulta con la cuenta `zonalia_monitor` (`db/esquema/012_monitor.sql`), que solo tiene `pg_monitor` |
 | N4 | Si MongoDB responde, conexiones y tamaño de la base `zonalia` | `serverStatus` y `dbStats` |
 

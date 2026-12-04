@@ -9,13 +9,13 @@ Mapa de todos los controles de Zonalia: qué protege cada uno, dónde está conf
 | HTTPS con TLS 1.2 o 1.3 y certificados de una CA interna | Que nadie lea ni cambie lo que viaja entre la app y la API | `infra/nginx/zonalia.conf.template`, `infra/tls/` | `docs/evidencias/issue-26/`, [trafico.md](trafico.md) |
 | TLS entre la API y PostgreSQL (`verify-full`) | Que la API hable con la base verdadera y cifrado | `db/replicacion/tls.sh`, `db/replicacion/pg_hba.conf` | `docs/evidencias/issue-26/` |
 | SSH solo con llave, sin root, 3 intentos | Administración remota de los nodos | `infra/ssh/sshd_zonalia.conf`, `infra/ssh/README.md` | `docs/evidencias/issue-34/` |
-| VPN WireGuard en malla (`10.10.0.0/24`) | Que los nodos solo se hablen por un túnel cifrado | `infra/vpn/` | Se agrega en la prueba presencial (#18) |
+| VPN de Tailscale (WireGuard) con IP fijas `100.64.0.x` y política de acceso por puerto | Que los nodos solo se hablen por un túnel cifrado y cada máquina llegue solo a los puertos que necesita | `infra/vpn/` | `docs/evidencias/issue-18/` |
 
 ## Red protegida y control de acceso (IV-d3)
 
 | Control | Qué protege | Dónde se configura | Evidencia |
 | --- | --- | --- | --- |
-| Firewall por nodo con ACL por puerto y por origen | Solo el 443 de N1 queda abierto; base y MongoDB solo desde la VPN | `infra/firewall/` | `docs/evidencias/issue-34/` |
+| Firewall por nodo con ACL por puerto y por origen | Solo el 443 de N1 queda abierto; la base solo desde Tailscale y MongoDB solo dentro de su máquina | `infra/firewall/` | `docs/evidencias/issue-34/` |
 | NAT de Docker | Ningún contenedor queda expuesto directo; solo los puertos publicados | `compose.yaml` (`ports`) | [infra/firewall/README.md](../../infra/firewall/README.md) |
 | Roles en la API (admin, supervisor, repartidor) con JWT | Que cada quien solo haga lo de su rol (403 si no) | `servicios/src/zonalia/api/seguridad.py` | Pruebas `test_auth.py`, `test_usuarios.py` |
 | Token inválido al desactivar una cuenta | Que una cuenta dada de baja ya no entre | `servicios/src/zonalia/api/seguridad.py` (#96) | `docs/evidencias/issue-96/` |
@@ -60,4 +60,4 @@ Mapa de todos los controles de Zonalia: qué protege cada uno, dónde está conf
 
 ## Lo que no se sube nunca
 
-`.gitignore` bloquea `.env`, llaves (`*.key`, `*.pem`, `id_*`), certificados (`*.crt`, `infra/tls/certs/`), configuraciones de WireGuard y llaves de firma de Android. La revisión del 2 dic buscó en toda la historia del repositorio llaves, certificados, tokens y archivos `.env`, y no encontró ninguno.
+`.gitignore` bloquea `.env`, llaves (`*.key`, `*.pem`, `id_*`), certificados (`*.crt`, `infra/tls/certs/`), configuraciones de VPN y llaves de firma de Android. La revisión del 2 dic buscó en toda la historia del repositorio llaves, certificados, tokens y archivos `.env`, y no encontró ninguno.

@@ -6,7 +6,7 @@
   - a N2 le pregunta si responde y si acepta escrituras;
   - a N3 le pregunta si sigue recibiendo de N2 (`pg_stat_wal_receiver`) y si ya es primario.
 - **La regla** (`decision.py`, ADR-004) solo promueve N3 cuando N1 **y** N3 dejan de ver a N2 en 3 revisiones seguidas. Las pruebas de `tests/test_vigilante.py` cubren cada escenario.
-- **La API no se reconfigura**: `POSTGRES_HOSTS=10.10.0.2,10.10.0.3` con `target_session_attrs=read-write` hace que libpq use el nodo que acepta escrituras.
+- **La API no se reconfigura**: `POSTGRES_HOSTS=100.64.0.2,100.64.0.3` con `target_session_attrs=read-write` hace que libpq use el nodo que acepta escrituras.
 - **Si N2 regresa** como primario después de la promoción, el vigilante le pone `default_transaction_read_only = on`: la API ya no lo elige y no hay dos primarios.
 - **El directorio de fragmentos** (#12) pasa a decir que las 5 zonas viven en N3.
 
@@ -34,11 +34,11 @@ N2 ya no es primario: se vuelve a copiar desde N3 (así queda idéntico y sincro
    SELECT pg_create_physical_replication_slot('replica_n2');
    ```
 
-2. En N2 (PowerShell o terminal, desde la raíz del repo), con `PRIMARIO_HOST=10.10.0.3` en el `.env`:
+2. En N2 (PowerShell o terminal, desde la raíz del repo), con `PRIMARIO_HOST=100.64.0.3` en el `.env`:
 
    ```powershell
    docker compose --profile n2 down -v
-   docker compose --profile n2 run --rm --no-deps --user postgres --entrypoint bash db -c 'PGPASSWORD="$POSTGRES_REPLICACION_PASSWORD" pg_basebackup -h 10.10.0.3 -U "$POSTGRES_REPLICACION_USER" -D /var/lib/postgresql/data -R -S replica_n2 -X stream -P'
+   docker compose --profile n2 run --rm --no-deps --user postgres --entrypoint bash db -c 'PGPASSWORD="$POSTGRES_REPLICACION_PASSWORD" pg_basebackup -h 100.64.0.3 -U "$POSTGRES_REPLICACION_USER" -D /var/lib/postgresql/data -R -S replica_n2 -X stream -P'
    docker compose --profile n2 up -d db
    ```
 

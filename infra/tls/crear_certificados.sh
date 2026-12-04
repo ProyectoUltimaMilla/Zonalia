@@ -5,7 +5,8 @@
 # Se corre dentro de un contenedor para que sea igual en Windows y en macOS (desde la raíz del repo):
 #   docker run --rm -v "${PWD}/infra/tls:/tls" -w /tls postgres:16 sh crear_certificados.sh
 #
-# Si la CA ya existe, la reutiliza: así los certificados nuevos siguen siendo de la misma CA.
+# Si la CA ya existe, la reutiliza: así los certificados nuevos siguen siendo de la misma CA (y la
+# app compilada con ZONALIA_CA sigue confiando en ellos).
 set -eu
 
 DIR=certs
@@ -38,10 +39,13 @@ firmar() {
     echo "Certificado creado: $1.crt ($3)"
 }
 
-# Nginx en N1: el nombre de la web y la IP de N1 en la VPN.
-firmar nginx zonalia.local "DNS:zonalia.local,DNS:localhost,IP:10.10.0.1,IP:127.0.0.1"
+# Las IP son las fijas de Tailscale (infra/vpn/README.md, ADR-003). Si Tailscale no deja poner
+# alguna, se cambia aquí, se borran nginx.* y postgres.* y se vuelve a correr el script.
+# Nginx en N1: el nombre de la web, la IP de N1 en Tailscale y "nginx", con el que el monitoreo
+# de N4 (en la misma máquina, ADR-003) le pregunta a la API dentro de Docker.
+firmar nginx zonalia.local "DNS:zonalia.local,DNS:localhost,DNS:nginx,IP:100.64.0.1,IP:127.0.0.1"
 # PostgreSQL: el mismo certificado sirve en N2 y en N3, porque N3 puede volverse primario (#25).
-firmar postgres db.zonalia.local "DNS:db.zonalia.local,DNS:localhost,DNS:db,DNS:db-replica,IP:10.10.0.2,IP:10.10.0.3,IP:127.0.0.1"
+firmar postgres db.zonalia.local "DNS:db.zonalia.local,DNS:localhost,DNS:db,DNS:db-replica,IP:100.64.0.2,IP:100.64.0.3,IP:127.0.0.1"
 
 chmod 600 ./*.key
 openssl verify -CAfile ca.crt nginx.crt postgres.crt

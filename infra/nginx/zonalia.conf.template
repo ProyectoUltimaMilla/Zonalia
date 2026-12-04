@@ -50,7 +50,7 @@ server {
     }
 
     # Versión web de la app (#44): la compila N1 con
-    #   flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_URL=https://10.10.0.1
+    #   flutter build web --release --no-web-resources-cdn --base-href /app/ --dart-define=API_URL=https://100.64.0.1
     # y compose monta app/build/web aquí. Es el mismo origen que la API, así que no necesita CORS.
     # Si una ruta no es un archivo, se responde index.html (la app decide qué pantalla mostrar);
     # si la web no está compilada, 404.

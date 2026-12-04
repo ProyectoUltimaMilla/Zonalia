@@ -21,9 +21,9 @@ DIAS_QUE_SE_GUARDAN = 7
 
 def medir_todo(mongo: MongoClient) -> list[Medicion]:
     return [
-        medir_api("N1", os.environ.get("MONITOREO_N1", "https://10.10.0.1")),
-        medir_postgres("N2", os.environ.get("MONITOREO_N2", "10.10.0.2")),
-        medir_postgres("N3", os.environ.get("MONITOREO_N3", "10.10.0.3")),
+        medir_api("N1", os.environ.get("MONITOREO_N1", "https://nginx")),
+        medir_postgres("N2", os.environ.get("MONITOREO_N2", "100.64.0.2")),
+        medir_postgres("N3", os.environ.get("MONITOREO_N3", "100.64.0.3")),
         medir_mongo("N4", mongo),
     ]
 

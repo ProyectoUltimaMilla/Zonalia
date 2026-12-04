@@ -1,6 +1,7 @@
 # compose.yaml
 # Levanta los servicios de Zonalia (issue #6). Cada nodo usa su perfil:
 #   n1: api y nginx · n2: base primaria · n3: base réplica · n4: mongo · local: todo en una laptop
+# Con Tailscale (ADR-003) son 3 máquinas: N1 y N4 juntos (--profile n1 --profile n4), N2 y N3 aparte.
 # Las contraseñas y usuarios vienen del archivo .env (copia de .env.example), nunca de este archivo.
 
 name: zonalia
@@ -39,7 +40,7 @@ services:
       - ./db/respaldos:/etc/zonalia-respaldos:ro
       - ./respaldos:/respaldos
     ports:
-      # 127.0.0.1 en local; en N2, la IP de la VPN (10.10.0.2) para que N3 llegue.
+      # 127.0.0.1 en local; en N2 y N3, su IP de Tailscale (100.64.0.2 y .3) para que el otro llegue.
       - "${IP_PUBLICACION_DB:-127.0.0.1}:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -48,7 +49,7 @@ services:
       retries: 5
     restart: unless-stopped
 
-  # Réplica de n2 por la VPN (#19). Su volumen se llena una sola vez con
+  # Réplica de n2 por Tailscale (#19). Su volumen se llena una sola vez con
   # pg_basebackup (ver docs/bd/replicacion.md); después arranca como réplica.
   db-replica:
     image: postgres:16
@@ -86,7 +87,8 @@ services:
       - ./db/respaldos:/etc/zonalia-respaldos:ro
       - ./respaldos:/respaldos
     ports:
-      # 127.0.0.1 en local; en N4, la IP de la VPN (10.10.0.4) para que la API de N1 llegue.
+      # Siempre 127.0.0.1: N4 corre en la misma máquina que N1 (ADR-003) y la API llega por el
+      # nombre del servicio (MONGO_HOST=mongo). MongoDB no queda expuesto a la red.
       - "${IP_PUBLICACION_MONGO:-127.0.0.1}:27017:27017"
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
@@ -217,8 +219,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       VIGILANTE_USER: ${VIGILANTE_USER}
       VIGILANTE_PASSWORD: ${VIGILANTE_PASSWORD}
-      VIGILANTE_N2: ${VIGILANTE_N2:-10.10.0.2}
-      VIGILANTE_N3: ${VIGILANTE_N3:-10.10.0.3}
+      VIGILANTE_N2: ${VIGILANTE_N2:-100.64.0.2}
+      VIGILANTE_N3: ${VIGILANTE_N3:-100.64.0.3}
       VIGILANTE_SEGUNDOS: ${VIGILANTE_SEGUNDOS:-5}
       VIGILANTE_FALLAS: ${VIGILANTE_FALLAS:-3}
       POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-verify-full}
@@ -257,7 +259,8 @@ services:
         required: false
     restart: unless-stopped
 
-  # Monitoreo de nodos en N4 (#32): cada minuto guarda en MongoDB cómo está cada nodo.
+  # Monitoreo de nodos en N4 (#32): cada minuto guarda en MongoDB cómo está cada nodo. Como N4
+  # comparte máquina con N1 (ADR-003), a la API le pregunta por "nginx" dentro de Docker.
   monitor:
     build: ./servicios
     profiles: ["n4"]
@@ -269,9 +272,9 @@ services:
       MONGO_USER: ${MONGO_USER}
       MONGO_PASSWORD: ${MONGO_PASSWORD}
       MONGO_HOST: mongo
-      MONITOREO_N1: ${MONITOREO_N1:-https://10.10.0.1}
-      MONITOREO_N2: ${MONITOREO_N2:-10.10.0.2}
-      MONITOREO_N3: ${MONITOREO_N3:-10.10.0.3}
+      MONITOREO_N1: ${MONITOREO_N1:-https://nginx}
+      MONITOREO_N2: ${MONITOREO_N2:-100.64.0.2}
+      MONITOREO_N3: ${MONITOREO_N3:-100.64.0.3}
       POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-verify-full}
       POSTGRES_SSLROOTCERT: /tls/ca.crt
     volumes:

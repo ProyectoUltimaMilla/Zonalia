@@ -3,7 +3,7 @@
 # Firewall de un nodo macOS de Zonalia (#34), con pf (el firewall de paquetes de macOS).
 #
 # Uso:
-#   sudo sh infra/firewall/nodo-macos.sh N2       aplica las reglas del nodo (N1, N2, N3 o N4)
+#   sudo sh infra/firewall/nodo-macos.sh N2       aplica las reglas del nodo (N1, N2, N3, N4 o N1N4)
 #   sudo sh infra/firewall/nodo-macos.sh quitar   quita las reglas y deja la Mac como estaba
 #
 # Las reglas viven en el ancla "com.apple/zonalia": el /etc/pf.conf de macOS ya incluye todas
@@ -16,6 +16,8 @@
 set -eu
 
 TOKEN_PF=/var/tmp/zonalia-pf.token
+# Red de Tailscale (infra/vpn/README.md): de aquí vienen las IP 100.64.0.x de los nodos.
+TAILSCALE=100.64.0.0/10
 
 # Interfaz del Wi-Fi (en una MacBook casi siempre es en0).
 interfaz_wifi() {
@@ -56,10 +58,11 @@ quitar() {
 NODO="${1:-}"
 case "$NODO" in
     quitar) quitar; exit 0 ;;
-    N1) PROPIOS="pass in quick proto tcp to any port { 80 443 }" ;;
-    N2|N3) PROPIOS="pass in quick proto tcp from 10.10.0.0/24 to any port 5432" ;;
-    N4) PROPIOS="pass in quick proto tcp from 10.10.0.0/24 to any port 27017" ;;
-    *) echo "Uso: sudo sh $0 N1|N2|N3|N4|quitar" >&2; exit 1 ;;
+    # N4 no abre nada: MongoDB solo escucha en 127.0.0.1 y la API de N1 llega por Docker (ADR-003).
+    N1|N1N4) PROPIOS="pass in quick proto tcp to any port { 80 443 }" ;;
+    N2|N3) PROPIOS="pass in quick proto tcp from $TAILSCALE to any port 5432" ;;
+    N4) PROPIOS="" ;;
+    *) echo "Uso: sudo sh $0 N1|N2|N3|N4|N1N4|quitar" >&2; exit 1 ;;
 esac
 
 REGLAS=$(cat <<REGLAS
@@ -74,10 +77,10 @@ pass in quick inet proto udp from any port 67 to any port 68
 pass in quick inet6 proto udp from any port 547 to any port 546
 # IPv6 no funciona sin ICMPv6 (descubrir el router y a los vecinos).
 pass in quick inet6 proto icmp6 all
-# La VPN y lo que llega por ella.
-pass in quick proto udp to any port 51820
-pass in quick inet proto icmp from 10.10.0.0/24 icmp-type echoreq
-pass in quick proto tcp from 10.10.0.0/24 to any port 22
+# Lo que llega por Tailscale. Tailscale no necesita un puerto de entrada: conecta hacia afuera
+# y pf deja pasar sus respuestas (keep state).
+pass in quick inet proto icmp from $TAILSCALE icmp-type echoreq
+pass in quick proto tcp from $TAILSCALE to any port 22
 $PROPIOS
 REGLAS
 )

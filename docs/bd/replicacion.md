@@ -11,8 +11,8 @@ N2 (primario) envía cada cambio a N3 (réplica) en vivo por la VPN (*streaming 
 
 ## Cómo se arma
 
-1. N2: `docker compose --profile n2 up -d db` con `IP_PUBLICACION_DB=10.10.0.2` y luego `db/replicacion/primario.sql`.
-2. N3, con `PRIMARIO_HOST=10.10.0.2` en el `.env`, copia la base del primario y arranca como réplica:
+1. N2: `docker compose --profile n2 up -d db` con `IP_PUBLICACION_DB=100.64.0.2` y luego `db/replicacion/primario.sql`.
+2. N3, con `PRIMARIO_HOST=100.64.0.2` en el `.env`, copia la base del primario y arranca como réplica:
 
    ```bash
    docker compose --profile n3 run --rm --no-deps --user postgres --entrypoint bash db-replica -c 'pg_basebackup -h "$PRIMARIO_HOST" -U "$POSTGRES_REPLICACION_USER" -D /var/lib/postgresql/data -R -S replica_n3 -X stream -P'
