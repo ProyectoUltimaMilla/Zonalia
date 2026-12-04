@@ -7,7 +7,6 @@ name = "zonalia"
 version = "1.0.0"
 description = "Servicios en Python de Zonalia: API, dominio, datos, análisis y generador"
 requires-python = ">=3.12"
-dependencies = ["fastapi", "uvicorn[standard]", "argon2-cffi", "pyjwt", "psycopg[binary]", "pandas", "tzdata", "cryptography", "python-multipart", "pymongo", "matplotlib", "opentelemetry-api<1.46"]
 # Versiones fijas desde la 1.0.0 (#52): las mismas que pasaron las pruebas y pip-audit el
 # 2 dic (docs/seguridad/dependencias.md). Así la imagen de la API se construye igual el día
 # de la evaluación. Para actualizar: cambiar el número aquí, correr pruebas y pip-audit.

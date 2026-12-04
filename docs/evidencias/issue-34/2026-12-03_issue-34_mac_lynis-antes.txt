@@ -13,8 +13,8 @@
 
 [+] Initializing program
 ------------------------------------
-[2C- Detecting OS... [41C [ DONE ]
-[2C- Checking profiles...[37C [ DONE ]
+- Detecting OS...  [ DONE ]
+- Checking profiles... [ DONE ]
 
   ---------------------------------------------------
   Program version:           3.1.8
@@ -37,77 +37,77 @@
   Test category:             all
   Test group:                all
   ---------------------------------------------------
-[2C- Program update status... [32C [ NO UPDATE ]
+- Program update status...  [ NO UPDATE ]
 
 [+] System tools
 ------------------------------------
-[2C- Scanning available tools...[30C
-[2C- Checking system binaries...[30C
+- Scanning available tools...
+- Checking system binaries...
 ls: /Users/arturopicazozaragoza/Documents/development/flutter/bin: Operation not permitted
 ls: /Users/arturopicazozaragoza/Documents/development/flutter/bin/: Operation not permitted
 ls: /Users/arturopicazozaragoza/Documents/development/flutter/bin: Operation not permitted
 
 [+] Plugins (phase 1)
 ------------------------------------
-[0CNote: plugins have more extensive tests and may take several minutes to complete[0C
-[0C [0C
-[2C- Plugin: pam[46C
+Note: plugins have more extensive tests and may take several minutes to complete
+ 
+- Plugin: pam
     [..]
-[2C- Plugin: systemd[42C
+- Plugin: systemd
     [................]
 
 [+] Boot and services
 ------------------------------------
-[2C- Service Manager[42C [ launchd ]
+- Service Manager [ launchd ]
 
 [+] Kernel
 ------------------------------------
 
 [+] Memory and Processes
 ------------------------------------
-[2C- Searching for dead/zombie processes[22C [ NOT FOUND ]
-[2C- Searching for IO waiting processes[23C [ NOT FOUND ]
+- Searching for dead/zombie processes [ NOT FOUND ]
+- Searching for IO waiting processes [ NOT FOUND ]
 
 [+] Users, Groups and Authentication
 ------------------------------------
-[2C- Administrator accounts[35C [ OK ]
-[2C- Unique UIDs[46C [ OK ]
-[2C- Unique group IDs[41C [ OK ]
-[2C- Unique group names[39C [ OK ]
-[2C- Password hashing methods[33C [ OK ]
-[2C- Query system users (non daemons)[25C [ DONE ]
-[2C- Sudoers file(s)[42C [ FOUND ]
-[4C- Permissions for directory: /etc/sudoers.d[14C [ WARNING ]
-[4C- Permissions for: /etc/sudoers[26C [ OK ]
-[2C- PAM password strength tools[30C [ SUGGESTION ]
-[2C- PAM configuration file (pam.conf)[24C [ NOT FOUND ]
-[2C- PAM configuration files (pam.d)[26C [ FOUND ]
-[2C- LDAP module in PAM[39C [ NOT FOUND ]
-[2C- Determining default umask[32C
-[4C- umask (/etc/profile and /etc/profile.d)[16C [ OK ]
+- Administrator accounts [ OK ]
+- Unique UIDs [ OK ]
+- Unique group IDs [ OK ]
+- Unique group names [ OK ]
+- Password hashing methods [ OK ]
+- Query system users (non daemons) [ DONE ]
+- Sudoers file(s) [ FOUND ]
+- Permissions for directory: /etc/sudoers.d [ WARNING ]
+- Permissions for: /etc/sudoers [ OK ]
+- PAM password strength tools [ SUGGESTION ]
+- PAM configuration file (pam.conf) [ NOT FOUND ]
+- PAM configuration files (pam.d) [ FOUND ]
+- LDAP module in PAM [ NOT FOUND ]
+- Determining default umask
+- umask (/etc/profile and /etc/profile.d) [ OK ]
 
 [+] Kerberos
 ------------------------------------
-[2C- Check for Kerberos KDC and principals[20C [ NOT FOUND ]
+- Check for Kerberos KDC and principals [ NOT FOUND ]
 
 [+] Shells
 ------------------------------------
-[2C- Checking shells from /etc/shells[25C
-[4CResult: found 7 shells (valid shells: 7).[16C
-[4C- Session timeout settings/tools[25C [ NONE ]
-[2C- Checking default umask values[28C
-[4C- Checking default umask in /etc/bashrc[18C [ NONE ]
-[4C- Checking default umask in /etc/csh.cshrc[15C [ NONE ]
-[4C- Checking default umask in /etc/profile[17C [ NONE ]
+- Checking shells from /etc/shells
+Result: found 7 shells (valid shells: 7).
+- Session timeout settings/tools [ NONE ]
+- Checking default umask values
+- Checking default umask in /etc/bashrc [ NONE ]
+- Checking default umask in /etc/csh.cshrc [ NONE ]
+- Checking default umask in /etc/profile [ NONE ]
 
 [+] File systems
 ------------------------------------
-[2C- Checking mount points[36C
-[4C- Checking /home mount point[29C [ SYMLINK ]
-[4C- Checking /tmp mount point[30C [ SYMLINK ]
-[4C- Checking /var mount point[30C [ SYMLINK ]
-[2C- Checking for old files in /tmp[27C [ OK ]
-[2C- Checking /var/tmp sticky bit[29C [ OK ]
+- Checking mount points
+- Checking /home mount point [ SYMLINK ]
+- Checking /tmp mount point [ SYMLINK ]
+- Checking /var mount point [ SYMLINK ]
+- Checking for old files in /tmp [ OK ]
+- Checking /var/tmp sticky bit [ OK ]
 
 [+] USB Devices
 ------------------------------------
@@ -117,230 +117,230 @@ ls: /Users/arturopicazozaragoza/Documents/development/flutter/bin: Operation not
 
 [+] NFS
 ------------------------------------
-[2C- Query rpc registered programs[28C [ DONE ]
-[2C- Query NFS versions[39C [ DONE ]
-[2C- Query NFS protocols[38C [ DONE ]
-[2C- Check running NFS daemon[33C [ NOT FOUND ]
+- Query rpc registered programs [ DONE ]
+- Query NFS versions [ DONE ]
+- Query NFS protocols [ DONE ]
+- Check running NFS daemon [ NOT FOUND ]
 
 [+] Name services
 ------------------------------------
-[2C- Searching DNS domain name[32C [ FOUND ]
-[6CDomain name: local[37C
-[2C- Checking /etc/hosts[38C
-[4C- Duplicate entries in hosts file[24C [ NONE ]
-[4C- Presence of configured hostname in /etc/hosts[10C [ NOT FOUND ]
-[4C- Hostname mapped to localhost[27C [ NOT FOUND ]
+- Searching DNS domain name [ FOUND ]
+Domain name: local
+- Checking /etc/hosts
+- Duplicate entries in hosts file [ NONE ]
+- Presence of configured hostname in /etc/hosts [ NOT FOUND ]
+- Hostname mapped to localhost [ NOT FOUND ]
 
 [+] Ports and packages
 ------------------------------------
-[2C- Searching package managers[31C
-[4C- Searching brew[41C [ FOUND ]
-[4C- Querying brew for installed packages[19C
+- Searching package managers
+- Searching brew [ FOUND ]
+- Querying brew for installed packages
 Error: Running Homebrew as root is extremely dangerous and no longer supported.
 As Homebrew does not drop privileges on installation you would be giving all
 build scripts full access to your system.
-[4C- Querying macOS Apps in /Applications[19C
-[4C- Querying Apple CoreServices[28C
-[2C- Checking package audit tool[30C [ NONE ]
+- Querying macOS Apps in /Applications
+- Querying Apple CoreServices
+- Checking package audit tool [ NONE ]
 
 [+] Networking
 ------------------------------------
-[2C- Checking configured nameservers[26C
-[4C- Testing nameservers[36C
-[8CNameserver: (IP publica tapada)[20C [ OK ]
-[8CNameserver: (IP publica tapada)[20C [ OK ]
-[8CNameserver: 192.168.1.254[28C [ OK ]
-[4C- Minimal of 2 responsive nameservers[20C [ OK ]
-[2C- Checking default gateway[33C [ DONE ]
-[2C- Getting listening ports (TCP/UDP)[24C [ DONE ]
+- Checking configured nameservers
+- Testing nameservers
+Nameserver: (IP publica tapada) [ OK ]
+Nameserver: (IP publica tapada) [ OK ]
+Nameserver: 192.168.1.254 [ OK ]
+- Minimal of 2 responsive nameservers [ OK ]
+- Checking default gateway [ DONE ]
+- Getting listening ports (TCP/UDP) [ DONE ]
 
   [WARNING]: Test NETW-3012 had a long execution: 32 seconds
 
-[2C- Checking waiting connections[29C [ OK ]
-[2C- Checking status DHCP client[30C [ NOT ACTIVE ]
+- Checking waiting connections [ OK ]
+- Checking status DHCP client [ NOT ACTIVE ]
 
 [+] Printers and Spools
 ------------------------------------
-[2C- Checking cups daemon[37C [ NOT FOUND ]
-[2C- Checking lp daemon[39C [ NOT RUNNING ]
+- Checking cups daemon [ NOT FOUND ]
+- Checking lp daemon [ NOT RUNNING ]
 
 [+] Software: e-mail and messaging
 ------------------------------------
 
 [+] Software: firewalls
 ------------------------------------
-[2C- Checking macOS: Application Firewall[21C [ ENABLED ]
-[2C- Checking host based firewall[29C [ ACTIVE ]
+- Checking macOS: Application Firewall [ ENABLED ]
+- Checking host based firewall [ ACTIVE ]
 
 [+] Software: webserver
 ------------------------------------
-[2C- Checking Apache (binary /usr/sbin/httpd)[17C [ FOUND ]
-[6CInfo: Configuration file found (/private/etc/apache2/httpd.conf)[0C
-[6CInfo: Found 8 virtual hosts[28C
-[4C* Loadable modules[39C [ FOUND (114) ]
-[8C- Found 114 loadable modules[25C
-[10Cmod_evasive: anti-DoS/brute force[18C [ NOT FOUND ]
-[10Cmod_reqtimeout/mod_qos[29C [ FOUND ]
-[10CModSecurity: web application firewall[14C [ NOT FOUND ]
-[2C- Checking TraceEnable setting in:[25C
-[4C  /etc/apache2/httpd.conf[32C [ FOUND ]
-[4C  /etc/apache2/original/httpd.conf[23C [ FOUND ]
-[4C  /etc/apache2/original/extra/httpd-languages.conf[7C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-dav.conf[13C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-autoindex.conf[7C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-manual.conf[10C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-multilang-errordoc.conf[0C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-vhosts.conf[10C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-userdir.conf[9C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-info.conf[12C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-ssl.conf[13C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-default.conf[9C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/proxy-html.conf[12C [ NOT FOUND ]
-[4C  /etc/apache2/original/extra/httpd-mpm.conf[13C [ NOT FOUND ]
-[4C  /etc/apache2/other/php7.conf[27C [ NOT FOUND ]
-[4C  /etc/apache2/other/mpm.conf[28C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-languages.conf[16C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-dav.conf[22C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-autoindex.conf[16C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-manual.conf[19C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-multilang-errordoc.conf[7C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-vhosts.conf[19C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-userdir.conf[18C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-info.conf[21C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-ssl.conf[22C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-default.conf[18C [ NOT FOUND ]
-[4C  /etc/apache2/extra/proxy-html.conf[21C [ NOT FOUND ]
-[4C  /etc/apache2/extra/httpd-mpm.conf[22C [ NOT FOUND ]
-[2C- Checking nginx[43C [ NOT FOUND ]
+- Checking Apache (binary /usr/sbin/httpd) [ FOUND ]
+Info: Configuration file found (/private/etc/apache2/httpd.conf)
+Info: Found 8 virtual hosts
+* Loadable modules [ FOUND (114) ]
+- Found 114 loadable modules
+mod_evasive: anti-DoS/brute force [ NOT FOUND ]
+mod_reqtimeout/mod_qos [ FOUND ]
+ModSecurity: web application firewall [ NOT FOUND ]
+- Checking TraceEnable setting in:
+  /etc/apache2/httpd.conf [ FOUND ]
+  /etc/apache2/original/httpd.conf [ FOUND ]
+  /etc/apache2/original/extra/httpd-languages.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-dav.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-autoindex.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-manual.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-multilang-errordoc.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-vhosts.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-userdir.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-info.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-ssl.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-default.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/proxy-html.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-mpm.conf [ NOT FOUND ]
+  /etc/apache2/other/php7.conf [ NOT FOUND ]
+  /etc/apache2/other/mpm.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-languages.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-dav.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-autoindex.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-manual.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-multilang-errordoc.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-vhosts.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-userdir.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-info.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-ssl.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-default.conf [ NOT FOUND ]
+  /etc/apache2/extra/proxy-html.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-mpm.conf [ NOT FOUND ]
+- Checking nginx [ NOT FOUND ]
 
 [+] SSH Support
 ------------------------------------
-[2C- Checking running SSH daemon[30C [ FOUND ]
+- Checking running SSH daemon [ FOUND ]
 
 [+] SNMP Support
 ------------------------------------
-[2C- Checking running SNMP daemon[29C [ NOT FOUND ]
+- Checking running SNMP daemon [ NOT FOUND ]
 
 [+] Databases
 ------------------------------------
-[4CNo database engines found[32C
+No database engines found
 
 [+] LDAP Services
 ------------------------------------
-[2C- Checking OpenLDAP instance[31C [ NOT FOUND ]
+- Checking OpenLDAP instance [ NOT FOUND ]
 
 [+] PHP
 ------------------------------------
-[2C- Checking PHP[45C [ NOT FOUND ]
+- Checking PHP [ NOT FOUND ]
 
 [+] Squid Support
 ------------------------------------
-[2C- Checking running Squid daemon[28C [ NOT FOUND ]
+- Checking running Squid daemon [ NOT FOUND ]
 
 [+] Logging and files
 ------------------------------------
-[2C- Checking for a running log daemon[24C [ OK ]
-[4C- Checking Syslog-NG status[30C [ NOT FOUND ]
-[4C- Checking systemd journal status[24C [ NOT FOUND ]
-[4C- Checking Metalog status[32C [ NOT FOUND ]
-[4C- Checking RSyslog status[32C [ NOT FOUND ]
-[4C- Checking RFC 3195 daemon status[24C [ NOT FOUND ]
-[2C- Checking remote logging[34C [ ENABLED ]
-[2C- Checking /etc/newsyslog.conf[29C [ FOUND ]
-[4C- Checking log directories (newsyslog.conf)[14C [ DONE ]
-[4C- Checking log files (newsyslog.conf)[20C [ DONE ]
-[2C- Checking log directories (static list)[19C [ DONE ]
-[2C- Checking open log files[34C [ DONE ]
-[2C- Checking deleted files in use[28C [ FILES FOUND ]
+- Checking for a running log daemon [ OK ]
+- Checking Syslog-NG status [ NOT FOUND ]
+- Checking systemd journal status [ NOT FOUND ]
+- Checking Metalog status [ NOT FOUND ]
+- Checking RSyslog status [ NOT FOUND ]
+- Checking RFC 3195 daemon status [ NOT FOUND ]
+- Checking remote logging [ ENABLED ]
+- Checking /etc/newsyslog.conf [ FOUND ]
+- Checking log directories (newsyslog.conf) [ DONE ]
+- Checking log files (newsyslog.conf) [ DONE ]
+- Checking log directories (static list) [ DONE ]
+- Checking open log files [ DONE ]
+- Checking deleted files in use [ FILES FOUND ]
 
 [+] Insecure services
 ------------------------------------
-[4C- xinetd status[42C [ NOT ACTIVE ]
-[2C- com.apple.fingerd[40C [ OK ]
-[2C- com.apple.ftp-proxy[38C [ OK ]
+- xinetd status [ NOT ACTIVE ]
+- com.apple.fingerd [ OK ]
+- com.apple.ftp-proxy [ OK ]
 
 [+] Banners and identification
 ------------------------------------
-[2C- /etc/issue[47C [ NOT FOUND ]
-[2C- /etc/issue.net[43C [ NOT FOUND ]
+- /etc/issue [ NOT FOUND ]
+- /etc/issue.net [ NOT FOUND ]
 
 [+] Scheduled tasks
 ------------------------------------
-[2C- Checking crontab and cronjob files[23C [ DONE ]
+- Checking crontab and cronjob files [ DONE ]
 
 [+] Accounting
 ------------------------------------
 
 [+] Time and Synchronization
 ------------------------------------
-[2C- NTP daemon found: timed[34C [ FOUND ]
-[2C- Checking for a running NTP daemon or client[14C [ OK ]
+- NTP daemon found: timed [ FOUND ]
+- Checking for a running NTP daemon or client [ OK ]
 
 [+] Cryptography
 ------------------------------------
-[2C- Checking for expired SSL certificates [0/1][14C [ NONE ]
-[2C- FileVault is enabled.[36C [ OK ]
+- Checking for expired SSL certificates [0/1] [ NONE ]
+- FileVault is enabled. [ OK ]
 
 [+] Virtualization
 ------------------------------------
 
 [+] Containers
 ------------------------------------
-[8C- Docker info output (warnings)[22C [ 1 ]
+- Docker info output (warnings) [ 1 ]
 
 [+] Security frameworks
 ------------------------------------
-[2C- Checking presence AppArmor[31C [ NOT FOUND ]
-[2C- Checking presence SELinux[32C [ NOT FOUND ]
-[2C- Checking presence TOMOYO Linux[27C [ NOT FOUND ]
-[2C- Checking presence grsecurity[29C [ NOT FOUND ]
-[2C- Checking for implemented MAC framework[19C [ NONE ]
+- Checking presence AppArmor [ NOT FOUND ]
+- Checking presence SELinux [ NOT FOUND ]
+- Checking presence TOMOYO Linux [ NOT FOUND ]
+- Checking presence grsecurity [ NOT FOUND ]
+- Checking for implemented MAC framework [ NONE ]
 
 [+] Software: file integrity
 ------------------------------------
-[2C- Checking file integrity tools[28C
-[4C- mtree[50C [ FOUND ]
-[2C- Checking presence integrity tool[25C [ FOUND ]
+- Checking file integrity tools
+- mtree [ FOUND ]
+- Checking presence integrity tool [ FOUND ]
 
 [+] Software: System tooling
 ------------------------------------
-[2C- Checking automation tooling[30C
-[2C- Automation tooling[39C [ NOT FOUND ]
-[2C- Checking for IDS/IPS tooling[29C [ NONE ]
+- Checking automation tooling
+- Automation tooling [ NOT FOUND ]
+- Checking for IDS/IPS tooling [ NONE ]
 
 [+] Software: Malware
 ------------------------------------
-[2C- Malware software components[30C [ NOT FOUND ]
+- Malware software components [ NOT FOUND ]
 
 [+] File Permissions
 ------------------------------------
-[2C- Starting file permissions check[26C
-[4CFile: /etc/group[41C [ OK ]
-[4CFile: /etc/passwd[40C [ OK ]
-[4CFile: /etc/ssh/sshd_config[31C [ SUGGESTION ]
-[4CFile: /etc/hosts.equiv[35C [ OK ]
+- Starting file permissions check
+File: /etc/group [ OK ]
+File: /etc/passwd [ OK ]
+File: /etc/ssh/sshd_config [ SUGGESTION ]
+File: /etc/hosts.equiv [ OK ]
 
 [+] Home directories
 ------------------------------------
-[2C- Permissions of home directories[26C [ WARNING ]
-[2C- Ownership of home directories[28C [ OK ]
-[2C- Checking shell history files[29C [ OK ]
+- Permissions of home directories [ WARNING ]
+- Ownership of home directories [ OK ]
+- Checking shell history files [ OK ]
 
 [+] Kernel Hardening
 ------------------------------------
 
 [+] Hardening
 ------------------------------------
-[4C- Installed compiler(s)[34C [ FOUND ]
-[4C- Installed malware scanner[30C [ NOT FOUND ]
+- Installed compiler(s) [ FOUND ]
+- Installed malware scanner [ NOT FOUND ]
 
 [+] Custom tests
 ------------------------------------
-[2C- Running custom tests... [33C [ NONE ]
+- Running custom tests...  [ NONE ]
 
 [+] Plugins (phase 2)
 ------------------------------------
-[2C- Plugins (phase 2)[40C [ DONE ]
+- Plugins (phase 2) [ DONE ]
 
 ================================================================================
 

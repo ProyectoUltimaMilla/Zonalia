@@ -73,6 +73,7 @@ Se hizo en la prueba presencial del 3 dic. Hugo no estuvo, así que Tadeo escane
 | Fuera de la VPN | Máquina C (N3) | Nada; los 6 puertos del sistema sin respuesta | Sí |
 | Dentro de la VPN | Máquina A | 443 | Sí |
 | Dentro de la VPN | Máquina B | 5432 y 22 | Sí: réplica y administración por SSH |
+| Dentro de la VPN | Máquina C (N3) | No se escaneó con Nmap porque el escaneo se lanzó desde esa misma máquina. Desde la Mac, SSH entró con llave y rechazó sin llave ([evidencia](../evidencias/issue-34/2026-12-03_issue-34_n3_ssh.txt)), y la réplica llegó por 5432 ([evidencia](../evidencias/issue-19/2026-12-03_issue-19_n2_estado-sincrona.txt)) | Sí, comprobado sin Nmap |
 
 No apareció ningún puerto abierto que no estuviera previsto, así que no hay hallazgos nuevos.
 
