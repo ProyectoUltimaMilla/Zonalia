@@ -10,7 +10,7 @@ from zonalia.api.documentacion import DESCRIPCION, GRUPOS
 
 app = FastAPI(
     title="Zonalia API",
-    version="0.9.0",
+    version="1.0.0",
     description=DESCRIPCION,
     openapi_tags=GRUPOS,
 )
