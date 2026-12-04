@@ -1,9 +1,9 @@
 # ADR-005: Principales controles de seguridad
 
 - **Fecha:** 2026-11-30
-- **Estado:** Propuesta (Arturo, 30 nov)
+- **Estado:** Aceptada (ratificada en la prueba presencial del 3 dic)
 - **Responsable:** Arturo
-- **Aprobada por:** (revisores del PR del #34; se ratifica en persona el 1 dic)
+- **Aprobada por:** Arturo, Jesús y Tadeo en la prueba presencial del 3 dic; Hugo al revisar el PR de cierre
 
 ## Contexto
 

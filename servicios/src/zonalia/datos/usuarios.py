@@ -61,13 +61,14 @@ def conninfo_desde_entorno() -> str:
     POSTGRES_HOSTS trae N2 y N3 (#25). libpq los prueba en orden y se queda con el que
     acepta escrituras (target_session_attrs=read-write): si N2 se cae y el vigilante
     promueve a N3, la API sigue sin cambiar nada. connect_timeout evita esperar mucho
-    a un nodo apagado.
+    a un nodo apagado; son 10 segundos porque por la VPN, con N2 en solo lectura,
+    libpq prueba N2 y luego N3, y 3 segundos a veces no alcanzaban (prueba del 3 dic).
     """
     hosts = ",".join(h.strip() for h in os.environ.get("POSTGRES_HOSTS", "localhost").split(","))
     return psycopg.conninfo.make_conninfo(
         host=hosts,
         target_session_attrs="read-write",
-        connect_timeout=int(os.environ.get("POSTGRES_TIMEOUT", "3")),
+        connect_timeout=int(os.environ.get("POSTGRES_TIMEOUT", "10")),
         dbname=os.environ.get("POSTGRES_DB", "zonalia"),
         user=os.environ.get("POSTGRES_API_USER", ""),
         password=os.environ.get("POSTGRES_API_PASSWORD", ""),

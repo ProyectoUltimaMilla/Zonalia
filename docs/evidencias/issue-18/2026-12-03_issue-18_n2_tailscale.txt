@@ -1,0 +1,23 @@
+100.64.0.2
+100.64.0.2   zonalia-b    arturo@        macOS    -                                                                             
+100.64.0.1   zonalia-a    jesus@         windows  active; direct [IP pública tapada]:41641, tx 3936 rx 4456  
+100.64.0.3   zonalia-c    tadeo@         windows  -                                                                             
+100.64.0.10  zonalia-tel  jesus@         android  -                                                                             
+pong from zonalia-a (100.64.0.1) via [IP pública tapada]:41641 in 9ms
+PING 100.64.0.1 (100.64.0.1): 56 data bytes
+64 bytes from 100.64.0.1: icmp_seq=0 ttl=128 time=5.711 ms
+64 bytes from 100.64.0.1: icmp_seq=1 ttl=128 time=7.157 ms
+64 bytes from 100.64.0.1: icmp_seq=2 ttl=128 time=16.334 ms
+
+--- 100.64.0.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 5.711/9.734/16.334/4.704 ms
+pong from zonalia-c (100.64.0.3) via [IP pública tapada]:41641 in 10ms
+PING 100.64.0.3 (100.64.0.3): 56 data bytes
+64 bytes from 100.64.0.3: icmp_seq=0 ttl=128 time=63.604 ms
+64 bytes from 100.64.0.3: icmp_seq=1 ttl=128 time=8.117 ms
+64 bytes from 100.64.0.3: icmp_seq=2 ttl=128 time=14.365 ms
+
+--- 100.64.0.3 ping statistics ---
+3 packets transmitted, 3 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 8.117/28.695/63.604/24.816 ms

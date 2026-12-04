@@ -1,0 +1,9 @@
+block drop in log all
+pass out all flags S/SA keep state
+pass in quick inet proto udp from any port = 67 to any port = 68 keep state
+pass in quick inet6 proto udp from any port = 547 to any port = 546 keep state
+pass in quick on lo0 all flags S/SA keep state
+pass in quick inet proto tcp from 100.64.0.0/10 to any port = 22 flags S/SA keep state
+pass in quick inet proto tcp from 100.64.0.0/10 to any port = 5432 flags S/SA keep state
+pass in quick inet proto icmp from 100.64.0.0/10 to any icmp-type echoreq keep state
+pass in quick inet6 proto ipv6-icmp all keep state

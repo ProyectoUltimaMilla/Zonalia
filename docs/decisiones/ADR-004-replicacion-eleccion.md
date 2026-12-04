@@ -1,15 +1,15 @@
 # ADR-004: Replicación y elección del nuevo primario
 
 - **Fecha:** 2026-11-29
-- **Estado:** Propuesta (Arturo, 29 nov)
+- **Estado:** Aceptada (ratificada en la prueba presencial del 3 dic)
 - **Responsable:** Arturo
-- **Aprobada por:** (revisores del PR del #25; se ratifica en persona el 1 dic)
+- **Aprobada por:** Arturo, Jesús y Tadeo en la prueba presencial del 3 dic; Hugo al revisar el PR de cierre
 
 ## Contexto
 
 N2 es el primario y N3 su réplica síncrona (ADR-002: postura CP, nunca se pierde un cambio confirmado). Si N2 se apaga, alguien tiene que decidir que N3 pase a primario. El peligro es promover N3 cuando N2 sigue vivo: habría **dos primarios** aceptando escrituras distintas (*split brain*) y los datos ya no se podrían juntar.
 
-Los tiempos reales de la promoción se miden el 1 dic entre laptops (`docs/bd/prueba-falla.md`).
+La regla se probó entre laptops en la prueba presencial del 3 dic (`docs/bd/prueba-falla.md`): con la red cortada entre N2 y N3 no promovió; con N2 apagado promovió a N3, y al regresar N2 no hubo dos primarios.
 
 ## Alternativas consideradas
 

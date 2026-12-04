@@ -46,7 +46,7 @@ Mapa de todos los controles de Zonalia: qué protege cada uno, dónde está conf
 
 | Control | Qué hace | Dónde | Documento |
 | --- | --- | --- | --- |
-| Hardening de cada laptop (Lynis en macOS, HardeningKitty en Windows) | Medir y mejorar la configuración del sistema | `docs/seguridad/hardening.md` | Puntajes en la prueba presencial (#34) |
+| Hardening de cada laptop (Lynis en macOS, HardeningKitty en Windows) | Medir y mejorar la configuración del sistema | `docs/seguridad/hardening.md` | [hardening.md](hardening.md) |
 | IDS Suricata en N1 con 6 reglas propias | Detectar sqlmap, Nmap, login por HTTP, fuerza bruta e inyección | `infra/ids/zonalia.rules` | [trafico.md](trafico.md) |
 | Análisis de tráfico con tcpdump y Wireshark | Comprobar que HTTPS oculta la contraseña | `docs/evidencias/issue-31/` | [trafico.md](trafico.md) |
 
@@ -56,7 +56,7 @@ Mapa de todos los controles de Zonalia: qué protege cada uno, dónde está conf
 | --- | --- | --- |
 | Inyección SQL y NoSQL contra la API | Bloqueada por consultas con parámetros y validación | [inyeccion.md](inyeccion.md) |
 | OWASP ZAP contra la web y la API | 1 hallazgo medio (sin CSP), corregido en el #121 | [hackeo-etico.md](hackeo-etico.md) |
-| Nmap a los 4 nodos | Se hace en la prueba presencial | [hackeo-etico.md](hackeo-etico.md) |
+| Nmap a los 4 nodos, fuera y dentro de la VPN | Solo responden los puertos de cada nodo; sin hallazgos nuevos | [hackeo-etico.md](hackeo-etico.md) |
 
 ## Lo que no se sube nunca
 

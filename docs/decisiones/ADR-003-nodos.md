@@ -1,9 +1,9 @@
 # ADR-003: Distribución de nodos
 
 - **Fecha:** 2026-12-03
-- **Estado:** Propuesta (Arturo, 3 dic); se ratifica en la prueba presencial con los resultados de la VPN y de la prueba de falla
+- **Estado:** Aceptada (ratificada en la prueba presencial del 3 dic)
 - **Responsable:** Arturo
-- **Aprobada por:** Pendiente: los 4 integrantes en la prueba presencial
+- **Aprobada por:** Arturo, Jesús y Tadeo en la prueba presencial del 3 dic; Hugo al revisar el PR de cierre
 
 ## Contexto
 
@@ -37,7 +37,7 @@ Se elige la **alternativa A**, con Tailscale e IP fijas:
 | C | `100.64.0.3` | N3 Base réplica | Tadeo (Windows) |
 | Teléfono | `100.64.0.10` | La app en Android | Jesús |
 
-Hugo no hospeda nodo: como responsable de auditoría e IDS, hace los escaneos de Nmap desde fuera y desde la VPN sin permisos (#34, #47) y prueba la web y el escritorio como cliente (#50).
+Hugo no hospeda nodo. Su lugar en la VPN es el de cliente (`100.64.0.20`): como responsable de auditoría e IDS, hace los escaneos de Nmap desde fuera y desde la VPN sin permisos (#34, #47) y prueba la web y el escritorio (#50). En la prueba presencial del 3 dic Hugo no estuvo; los escaneos y las pruebas de cliente los hizo Tadeo desde la máquina C, con un permiso temporal en la política de Tailscale que se quitó al terminar.
 
 ## Justificación con datos del sistema
 

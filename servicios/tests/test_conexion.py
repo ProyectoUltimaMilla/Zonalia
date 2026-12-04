@@ -18,8 +18,8 @@ def test_la_llave_viaja_como_variable_de_sesion(monkeypatch):
 
 
 def test_la_api_prueba_n2_y_n3_y_elige_el_que_escribe(monkeypatch):
-    monkeypatch.setenv("POSTGRES_HOSTS", "10.10.0.2, 10.10.0.3")
+    monkeypatch.setenv("POSTGRES_HOSTS", "100.64.0.2, 100.64.0.3")
     datos = conninfo_to_dict(conninfo_desde_entorno())
-    assert datos["host"] == "10.10.0.2,10.10.0.3"
+    assert datos["host"] == "100.64.0.2,100.64.0.3"
     assert datos["target_session_attrs"] == "read-write"
-    assert datos["connect_timeout"] == "3"
+    assert datos["connect_timeout"] == "10"

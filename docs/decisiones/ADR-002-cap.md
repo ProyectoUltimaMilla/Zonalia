@@ -1,9 +1,9 @@
 # ADR-002: Postura CAP y tipo de consistencia
 
 - **Fecha:** 2026-11-26
-- **Estado:** Propuesta (Arturo, 26 nov); se ratifica con la aprobación de los 4 en el PR del #12 y en persona el 1 dic
+- **Estado:** Aceptada (ratificada en la prueba presencial del 3 dic)
 - **Responsable:** Arturo
-- **Aprobada por:** Pendiente: los 4 integrantes
+- **Aprobada por:** Arturo, Jesús y Tadeo en la prueba presencial del 3 dic; Hugo al revisar el PR de cierre
 
 ## Contexto
 
@@ -37,4 +37,4 @@ Con unos 700 paquetes al día, el centro hace pocos cambios por minuto, así que
 
 - Si N3 o la VPN fallan, N2 deja de confirmar cambios: nadie puede asignar ni confirmar entregas hasta que N3 vuelva o se quite la espera a mano (`synchronous_standby_names = ''`). Este procedimiento se documenta en el #25.
 - En la prueba de falla del #25: si se apaga N3, el sistema se congela pero no pierde nada; si se apaga N2, N3 tiene todo lo confirmado y se promueve como nuevo primario.
-- Por la VPN entre laptops el costo por cambio será mayor que en una sola laptop; se mide el martes 1 dic y se anota aquí.
+- Entre laptops por Tailscale (prueba presencial del 3 dic) la réplica síncrona funcionó: N3 siguió en modo `sync` durante toda la carga de 100 000 paquetes y al terminar no quedó nada pendiente por aplicar. Cada cambio tarda más que en una sola laptop porque viaja por la red, y eso no afecta al volumen del centro. Las salidas están en `docs/evidencias/issue-19/`.
