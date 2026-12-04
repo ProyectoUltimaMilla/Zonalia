@@ -18,7 +18,7 @@ class Seccion {
 }
 
 /// Secciones de la app. Cada una tendrá su pantalla en su issue
-/// (#40 asignación, #38 usuarios, #42 manifiesto y reportes, #43 panel).
+/// (#40 asignación, #38 usuarios, #42 manifiesto y reportes, #43 panel, #54 mapa).
 const List<Seccion> secciones = [
   Seccion(
     'Inicio',
@@ -31,7 +31,7 @@ const List<Seccion> secciones = [
     Icons.upload_file_outlined,
     'Importar el manifiesto del día',
   ),
-  Seccion('Rutas', Icons.route_outlined, 'Rutas de los repartidores'),
+  Seccion('Mapa', Icons.map_outlined, 'Dónde se entregó cada paquete'),
   Seccion('Reportes', Icons.bar_chart_outlined, 'Entregas y fallas por zona'),
   Seccion(
     'Usuarios',
