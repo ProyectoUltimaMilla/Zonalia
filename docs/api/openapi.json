@@ -1311,6 +1311,108 @@
         }
       }
     },
+    "/mapa/entregas": {
+      "get": {
+        "tags": [
+          "mapa"
+        ],
+        "summary": "Entregas En Mapa",
+        "description": "Puntos donde se confirmaron las entregas del día, sin datos del destinatario.",
+        "operationId": "entregas_en_mapa_mapa_entregas_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Día de la ruta; por omisión, hoy",
+              "title": "Fecha"
+            },
+            "description": "Día de la ruta; por omisión, hoy"
+          },
+          {
+            "name": "zona_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 5,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Solo una zona",
+              "title": "Zona Id"
+            },
+            "description": "Solo una zona"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PuntoEntrega"
+                  },
+                  "title": "Response Entregas En Mapa Mapa Entregas Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -1867,6 +1969,50 @@
         ],
         "title": "ParadaRuta"
       },
+      "PuntoEntrega": {
+        "properties": {
+          "guia": {
+            "type": "string",
+            "title": "Guia"
+          },
+          "zona_id": {
+            "type": "integer",
+            "title": "Zona Id"
+          },
+          "zona": {
+            "type": "string",
+            "title": "Zona"
+          },
+          "resultado": {
+            "type": "string",
+            "title": "Resultado"
+          },
+          "latitud": {
+            "type": "string",
+            "title": "Latitud"
+          },
+          "longitud": {
+            "type": "string",
+            "title": "Longitud"
+          },
+          "registrada_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Registrada En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "guia",
+          "zona_id",
+          "zona",
+          "resultado",
+          "latitud",
+          "longitud",
+          "registrada_en"
+        ],
+        "title": "PuntoEntrega"
+      },
       "RepartidorConCarga": {
         "properties": {
           "usuario_id": {
@@ -2162,6 +2308,10 @@
     {
       "name": "reportes",
       "description": "Gráficas del análisis de entregas (#36)."
+    },
+    {
+      "name": "mapa",
+      "description": "Dónde se entregó cada paquete, sin rutas (#54)."
     },
     {
       "name": "monitoreo",
