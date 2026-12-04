@@ -65,8 +65,10 @@ server {
         #   'unsafe-inline'     solo en style-src: Flutter mete estilos en la página al arrancar.
         #   blob: y data:       la foto de la entrega se muestra desde la memoria del navegador.
         #   connect-src 'self'  la app solo habla con la API de este mismo origen.
+        #   tile.openstreetmap.org  única excepción, en img-src y connect-src: los mosaicos del
+        #                       mapa de entregas (#54). Solo se bajan imágenes; no se manda nada.
         #   frame-ancestors     nadie puede meter la web en un iframe (igual que X-Frame-Options).
-        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://tile.openstreetmap.org; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
         # El navegador puede guardar los archivos, pero pregunta antes de usarlos (ETag): así,
         # al compilar una versión nueva de la web, nadie se queda con la vieja.
         add_header Cache-Control "no-cache" always;
