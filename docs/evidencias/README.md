@@ -49,6 +49,6 @@ Plataformas: `android`, `web`, `windows`, `escritorio`, `mac`, `local`, `n1` a `
 ## Reglas
 
 - Una carpeta por issue.
-- Videos de más de 20 MB no se suben al repo: van al Drive del equipo y el enlace se anota en un `videos.md` en esta carpeta.
+- La prueba de falla del 3 dic no se grabó en video; sus evidencias son las salidas de texto de `issue-19/` e `issue-25/`. Si en el futuro se agrega un video de más de 20 MB, no se sube al repo: va al Drive del equipo y el enlace se anota en un `videos.md` en esta carpeta.
 - **Prohibido:** contraseñas, tokens, IP públicas reales ni datos personales en las capturas. Se tapan antes de subirlas.
 - Cada evidencia llega en el PR del issue que demuestra y se enlaza desde el documento correspondiente.
