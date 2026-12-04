@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/api/cliente_api.dart';
 import '../../core/api/servicio_auth.dart';
 import '../../estado/sesion.dart';
+import '../marca/logo_zonalia.dart';
 
 /// Pantalla de inicio de sesión (#23). Valida, muestra la carga y los errores,
 /// y al entrar guarda el token y el rol en la Sesion; app.dart decide qué abrir.
@@ -70,16 +71,15 @@ class _PantallaLoginState extends State<PantallaLogin> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.local_shipping_outlined,
-                    size: 64,
-                    color: tema.colorScheme.primary,
-                  ),
-                  const SizedBox(height: 12),
+                  // Espacio amplio: el logo dinámico pone el logo completo.
+                  const SizedBox(height: 180, child: LogoZonalia(alto: 180)),
+                  const SizedBox(height: 8),
                   Text(
-                    'Zonalia',
+                    'Reparto de última milla',
                     textAlign: TextAlign.center,
-                    style: tema.textTheme.headlineMedium,
+                    style: tema.textTheme.titleMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 32),
                   TextFormField(
@@ -91,7 +91,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
                     decoration: const InputDecoration(
                       labelText: 'Usuario',
                       prefixIcon: Icon(Icons.person_outline),
-                      border: OutlineInputBorder(),
                     ),
                     validator: validarUsuario,
                   ),
@@ -106,7 +105,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
                     decoration: InputDecoration(
                       labelText: 'Contraseña',
                       prefixIcon: const Icon(Icons.lock_outline),
-                      border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         tooltip: _ocultar ? 'Mostrar' : 'Ocultar',
                         icon: Icon(

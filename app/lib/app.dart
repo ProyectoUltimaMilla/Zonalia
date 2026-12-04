@@ -5,9 +5,7 @@ import 'estado/sesion.dart';
 import 'ui/marco_adaptable.dart';
 import 'ui/pantallas/pantalla_login.dart';
 import 'ui/pantallas/pantalla_repartidor.dart';
-
-/// Color base de Zonalia. Material 3 arma el resto de la paleta a partir de él.
-const Color colorZonalia = Color(0xFF00695C);
+import 'ui/tema/tema_zonalia.dart';
 
 class ZonaliaApp extends StatelessWidget {
   const ZonaliaApp({super.key});
@@ -17,17 +15,9 @@ class ZonaliaApp extends StatelessWidget {
     return MaterialApp(
       title: 'Zonalia',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: colorZonalia),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: colorZonalia,
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      // Paleta del logo (identidad visual): la misma en Android, Windows y web.
+      theme: TemaZonalia.claro,
+      darkTheme: TemaZonalia.oscuro,
       home: const Inicio(),
     );
   }
