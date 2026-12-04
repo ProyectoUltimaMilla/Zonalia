@@ -15,7 +15,7 @@ Un asistente de IA puede sugerir un paquete que no existe o con un nombre pareci
 
 ## Python (servicios)
 
-Resultado de `pip-audit --skip-editable` del 30 nov: **No known vulnerabilities found** (el único omitido es `zonalia`, nuestro propio paquete, que no está en PyPI).
+Resultado de `pip-audit --skip-editable` del 30 nov, repetido el 3 dic con las versiones fijas de la 1.0.0: **No known vulnerabilities found** (el único omitido es `zonalia`, nuestro propio paquete, que no está en PyPI).
 
 | Paquete | Versión revisada | Fuente | Para qué | Resultado |
 | --- | --- | --- | --- | --- |
@@ -26,15 +26,15 @@ Resultado de `pip-audit --skip-editable` del 30 nov: **No known vulnerabilities 
 | psycopg (binary) | 3.3.9 | PyPI | Conexión a PostgreSQL | Sin vulnerabilidades conocidas |
 | pandas | 3.1.2 | PyPI | Limpieza de manifiestos y análisis | Sin vulnerabilidades conocidas |
 | tzdata | 2026.6 | PyPI | Zona horaria de Aguascalientes | Sin vulnerabilidades conocidas |
-| cryptography | 50.0.2 | PyPI | Firma Ed25519 de las entregas | Sin vulnerabilidades conocidas |
+| cryptography | 51.0.0 | PyPI | Firma Ed25519 de las entregas | Sin vulnerabilidades conocidas |
 | python-multipart | 0.0.34 | PyPI | Subir fotos y manifiestos | Sin vulnerabilidades conocidas |
 | pymongo | 4.20.2 | PyPI | Conexión a MongoDB | Sin vulnerabilidades conocidas |
 | matplotlib | 3.11.2 | PyPI | Gráficas de los reportes | Sin vulnerabilidades conocidas |
 | pytest, pytest-cov, httpx | 9.2.0, 7.1.0, 0.29.0 | PyPI | Pruebas (solo desarrollo) | Sin vulnerabilidades conocidas |
 | ruff, bandit, pip-audit | 0.17.6, 1.9.4, 2.10.1 | PyPI | Estilo y seguridad del código (solo desarrollo) | Sin vulnerabilidades conocidas |
-| faker, python-dotenv | 40.63.0, 1.2.4 | PyPI | Datos sintéticos y `.env` (solo desarrollo) | Sin vulnerabilidades conocidas |
+| faker, python-dotenv | 40.69.0, 1.2.4 | PyPI | Datos sintéticos y `.env` (solo desarrollo) | Sin vulnerabilidades conocidas |
 
-`pyproject.toml` no fija versiones: cada instalación toma la más nueva. Ventaja: llegan solas las correcciones de seguridad. Riesgo: una versión nueva podría romper algo o traer un problema; lo detectan las pruebas y `pip-audit` del CI en cada PR.
+Hasta la 1.0.0, `pyproject.toml` no fijaba versiones y cada instalación tomaba la más nueva. Desde la 1.0.0 (#52) cada paquete va con `==` y la versión de esta tabla: la imagen de la API y el CI instalan siempre lo mismo que se probó, y el generador da los mismos datos con la misma semilla. La contraparte es que una corrección de seguridad ya no llega sola: para actualizar se cambia el número en `pyproject.toml` y el CI vuelve a correr las pruebas y `pip-audit`.
 
 ## Flutter (app)
 

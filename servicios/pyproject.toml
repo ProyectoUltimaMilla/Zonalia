@@ -4,13 +4,40 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zonalia"
-version = "0.1.0"
+version = "1.0.0"
 description = "Servicios en Python de Zonalia: API, dominio, datos, análisis y generador"
 requires-python = ">=3.12"
-dependencies = ["fastapi", "uvicorn[standard]", "argon2-cffi", "pyjwt", "psycopg[binary]", "pandas", "tzdata", "cryptography", "python-multipart", "pymongo", "matplotlib"]
+# Versiones fijas desde la 1.0.0 (#52): las mismas que pasaron las pruebas y pip-audit el
+# 2 dic (docs/seguridad/dependencias.md). Así la imagen de la API se construye igual el día
+# de la evaluación. Para actualizar: cambiar el número aquí, correr pruebas y pip-audit.
+dependencies = [
+    "fastapi==0.165.0",
+    "uvicorn[standard]==0.55.0",
+    "argon2-cffi==25.1.0",
+    "pyjwt==2.15.1",
+    "psycopg[binary]==3.3.9",
+    "pandas==3.1.2",
+    "tzdata==2026.6",
+    "cryptography==51.0.0",
+    "python-multipart==0.0.34",
+    "pymongo==4.20.2",
+    "matplotlib==3.11.2",
+    # 1.46.0 (salió el 4 dic) rompe a fastapi 0.165: se queda en la última que funciona.
+    "opentelemetry-api==1.45.3",
+]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "httpx", "ruff", "bandit", "pip-audit", "faker", "python-dotenv"]
+# faker también va fija: con otra versión, la misma semilla (2026) daría otros datos.
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "httpx==0.29.0",
+    "ruff==0.17.6",
+    "bandit==1.9.4",
+    "pip-audit==2.10.1",
+    "faker==40.69.0",
+    "python-dotenv==1.2.4",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
