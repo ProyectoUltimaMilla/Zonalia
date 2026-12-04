@@ -24,7 +24,7 @@ N2 (primario) envía cada cambio a N3 (réplica) en vivo por la VPN (*streaming 
 
 ## Resultados
 
-Ensayo del 26 de noviembre con las dos bases en una sola laptop (evidencia en `docs/evidencias/issue-19/`). La prueba entre laptops por la VPN se agrega el 30 de noviembre.
+Ensayo del 26 de noviembre con las dos bases en una sola laptop y prueba entre laptops por Tailscale del 3 de diciembre (evidencias en `docs/evidencias/issue-19/`).
 
 | Prueba | Ensayo en una laptop (26 nov) |
 | --- | --- |
@@ -35,5 +35,7 @@ Ensayo del 26 de noviembre con las dos bases en una sola laptop (evidencia en `d
 | Paquetes en N3 al terminar | 100 000 |
 | Tiempo por cambio confirmado | 0.59 ms asíncrona, 1.42 ms síncrona |
 | N3 detenido con réplica síncrona | El cambio en N2 espera (191 s en la prueba) y se completa solo al volver N3 |
+
+Entre laptops (3 dic), con N2 en la Mac de Arturo y N3 en la laptop de Tadeo: la réplica quedó en `streaming` y `sync`, siguió síncrona durante toda la carga de 100 000 paquetes y al terminar no quedó nada pendiente. Cada cambio tarda más que en una sola laptop porque viaja por la red; con el volumen del centro no se nota (ADR-002).
 
 La prueba de falla (apagar N2 y promover N3) está en [prueba-falla.md](prueba-falla.md) (#25).

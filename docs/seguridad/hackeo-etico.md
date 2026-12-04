@@ -64,7 +64,18 @@ No se reporta ninguna alerta alta, además se comprobó que en caso de no contar
 
 ### Nmap
 
-El escaneo de los cuatro nodos dentro y fuera de la VPN se realizará durante la sesión presencial.
+Se hizo en la prueba presencial del 3 dic. Hugo no estuvo, así que Tadeo escaneó desde la máquina C y Arturo revisó la laptop de N3 desde la Mac.
+
+| Desde | Hacia | Qué respondió | ¿Es lo esperado? |
+| --- | --- | --- | --- |
+| Fuera de la VPN (red local) | Máquina A (N1 y N4) | 80 y 443 (Nginx); lo demás filtrado | Sí: es el único punto de entrada |
+| Fuera de la VPN | Máquina B (N2) | Nada; todos los puertos filtrados | Sí |
+| Fuera de la VPN | Máquina C (N3) | Nada; los 6 puertos del sistema sin respuesta | Sí |
+| Dentro de la VPN | Máquina A | 443 | Sí |
+| Dentro de la VPN | Máquina B | 5432 y 22 | Sí: réplica y administración por SSH |
+| Dentro de la VPN | Máquina C (N3) | No se escaneó con Nmap porque el escaneo se lanzó desde esa misma máquina. Desde la Mac, SSH entró con llave y rechazó sin llave ([evidencia](../evidencias/issue-34/2026-12-03_issue-34_n3_ssh.txt)), y la réplica llegó por 5432 ([evidencia](../evidencias/issue-19/2026-12-03_issue-19_n2_estado-sincrona.txt)) | Sí, comprobado sin Nmap |
+
+No apareció ningún puerto abierto que no estuviera previsto, así que no hay hallazgos nuevos.
 
 ### Limitaciones
 

@@ -30,6 +30,17 @@ icacls C:\ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "
 Start-Service sshd; Set-Service sshd -StartupType Automatic
 ```
 
+Si `C:\ProgramData\ssh\sshd_config` no existe todavía, arranca y detén el servicio una vez (`Start-Service sshd; Stop-Service sshd`) antes de agregar el `Include`: Windows crea ese archivo la primera vez que arranca.
+
+Si la cuenta del nodo **no es administradora** (`net localgroup Administradores` no la lista), Windows no lee `administrators_authorized_keys`: la llave va en la carpeta del usuario. Así se hizo en la laptop de N3 el 3 dic:
+
+```powershell
+New-Item -ItemType Directory -Force C:\Users\USUARIO\.ssh | Out-Null
+Set-Content -Encoding ascii C:\Users\USUARIO\.ssh\authorized_keys "LA_LLAVE_PUBLICA"
+icacls C:\Users\USUARIO\.ssh\authorized_keys /inheritance:r /grant "USUARIO:F" /grant "*S-1-5-18:F"
+Restart-Service sshd
+```
+
 **macOS**: **Ajustes del Sistema → General → Compartir → Sesión remota** (activado, solo tu usuario) y luego:
 
 ```bash
@@ -47,4 +58,10 @@ Desde otra laptop por la VPN:
 ```powershell
 ssh USUARIO@100.64.0.2                                                       # entra con la llave
 ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password USUARIO@100.64.0.2   # Permission denied (publickey)
+```
+
+Para copiar un archivo a un nodo Windows usa `scp -O` (el modo clásico de scp). El servidor de Windows no tiene SFTP activo, y el `scp` de macOS lo usa por omisión: sin `-O` falla con `subsystem request failed`.
+
+```bash
+scp -O archivo.txt USUARIO@100.64.0.3:archivo.txt
 ```

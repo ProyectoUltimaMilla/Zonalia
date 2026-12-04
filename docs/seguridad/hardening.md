@@ -19,11 +19,15 @@ Qué se endureció en cada laptop que es nodo de Zonalia y cómo se midió.
 - **macOS**: Lynis (`sudo ./lynis audit system`), que da un *hardening index* de 0 a 100.
 - **Windows**: Lynis no corre en Windows. Se usa HardeningKitty (auditoría de PowerShell con las recomendaciones de Microsoft y CIS), que también da un puntaje.
 
-| Laptop | Herramienta | Antes | Después | Qué se cambió |
-| --- | --- | --- | --- | --- |
-| Mac de Arturo | Lynis 3 | se mide el 30 nov | se mide el 30 nov | Firewall pf, modo invisible, SSH solo con llave, FileVault |
-| Laptops Windows (Jesús, Hugo, Tadeo) | HardeningKitty | se mide el 1 dic | se mide el 1 dic | Firewall, SSH solo con llave, BitLocker |
+| Laptop | Nodo (ADR-003) | Herramienta | Antes | Después | Qué se cambió |
+| --- | --- | --- | --- | --- | --- |
+| Mac de Arturo | N2 | Lynis 3.1.8 | 70 de 100 (3 dic) | 73 de 100 (4 dic, con las reglas pf de N2 aplicadas) | Firewall pf con solo SSH, PostgreSQL y ping desde Tailscale; SSH solo con llave |
+| Laptop de Jesús | N1 y N4 | HardeningKitty | No se midió | No se midió | Firewall de Windows con solo 80 y 443 abiertos (Nginx) y SSH desde Tailscale |
+| Laptop de Tadeo | N3 | HardeningKitty | No se midió | No se midió | Firewall de Windows con solo PostgreSQL y SSH desde Tailscale; SSH solo con llave |
 
-Qué nodo (N1 a N4) es cada laptop lo fija el ADR-003 el 1 dic.
+La Mac (N2) se volvió a medir el 4 dic con el firewall pf de N2 aplicado: el índice de Lynis subió de 70 a 73, con las mismas 15 sugerencias pendientes. Las laptops de Windows (N1 y N4, y N3) no se midieron con HardeningKitty por falta de tiempo en la prueba presencial, así que para ellas no se atribuye ninguna mejora de puntaje (ADR-005: no se atribuyen mejoras no medidas). Lo que sí se comprobó desde otra máquina es el efecto de los controles:
 
-Las salidas completas van en `docs/evidencias/issue-34/`.
+- **Firewall:** desde fuera de la VPN, la Mac (N2) y la laptop de N3 no respondieron en ningún puerto; la máquina A solo en 80 y 443 (Nginx). Desde la VPN, cada nodo solo respondió en sus puertos: 443 en A, 5432 y 22 en B (Nmap en [hackeo-etico.md](hackeo-etico.md)).
+- **SSH:** desde la Mac a la laptop de N3 por Tailscale, entra con la llave y se rechaza sin ella (`Permission denied (publickey)`).
+
+Las salidas completas están en `docs/evidencias/issue-34/`: Lynis de la Mac antes y después, reglas de pf, puertos desde fuera de la VPN y la prueba de SSH.

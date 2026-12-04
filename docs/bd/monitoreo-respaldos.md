@@ -28,7 +28,9 @@ Una medición por nodo por minuto son 5 760 documentos al día. Un índice TTL s
 
 ## Ensayo en una sola laptop (29 nov)
 
-Con la base, la API y MongoDB en local y N3 apuntando a una IP que no existe, una medición dio `N1=arriba N2=arriba N3=CAIDO N4=arriba`, y `GET /monitoreo` mostró a N3 como `caido` con motivo `ConnectionTimeout`. La prueba con las 4 laptops (apagar un nodo y verlo caído) se hace el martes 1 dic en persona.
+Con la base, la API y MongoDB en local y N3 apuntando a una IP que no existe, una medición dio `N1=arriba N2=arriba N3=CAIDO N4=arriba`, y `GET /monitoreo` mostró a N3 como `caido` con motivo `ConnectionTimeout`. 
+
+Entre laptops (3 dic), la pantalla de monitoreo se abrió en la web y en la app de Windows de release y mostró el estado de los nodos.
 
 # Respaldo y recuperación (#39)
 

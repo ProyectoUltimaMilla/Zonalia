@@ -15,7 +15,7 @@ def conninfo_analisis() -> str:
     return psycopg.conninfo.make_conninfo(
         host=hosts,
         target_session_attrs="prefer-standby",
-        connect_timeout=int(os.environ.get("POSTGRES_TIMEOUT", "3")),
+        connect_timeout=int(os.environ.get("POSTGRES_TIMEOUT", "10")),
         dbname=os.environ.get("POSTGRES_DB", "zonalia"),
         user=os.environ.get("POSTGRES_ANALISIS_USER", ""),
         password=os.environ.get("POSTGRES_ANALISIS_PASSWORD", ""),

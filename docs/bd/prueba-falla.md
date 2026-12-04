@@ -20,9 +20,23 @@
 | Se corta N1-N2 | N1 no ve a N2; N3 sí recibe | Nada: N2 está vivo | Sin base hasta que vuelva la conexión |
 | N2 regresa tras la promoción | N2 acepta escrituras y N3 es primario | Pone N2 en solo lectura | Sigue en N3 |
 
-## Prueba con dos bases (1 dic)
+## Prueba entre laptops (3 dic)
 
-Se hace el martes 1 dic entre laptops por la VPN. Los resultados y el video quedan en `docs/evidencias/issue-25/`.
+Se hizo en la prueba presencial del 3 dic por Tailscale, con N1 en la laptop de Jesús, N2 en la de Arturo y N3 en la de Tadeo (ADR-003). Un script mandaba una escritura a la API cada pocos segundos para ver cuándo se detenía y cuándo volvía.
+
+| Escenario | Qué pasó | ¿Como se esperaba? |
+| --- | --- | --- |
+| Partición N2-N3 (se quitaron las reglas de Tailscale entre B y C) | El vigilante siguió viendo a N2 y **no promovió**; las escrituras esperaron a N3 | Sí |
+| Se apaga N2 | El vigilante promovió a N3 y la API se pasó a N3 sin cambiar su configuración. N3 conservó la réplica síncrona, así que las escrituras esperaron hasta tener otra vez una réplica (ADR-002) | Sí |
+| N2 regresa | El vigilante lo puso en solo lectura (`default_transaction_read_only = on`); no hubo dos primarios | Sí |
+| Reincorporar N2 | N2 se volvió a copiar desde N3 y quedó como su réplica en `streaming`; las escrituras siguieron | Sí |
+
+Dos cosas que se aprendieron:
+
+- **Tailscale no corta las conexiones que ya están abiertas** cuando cambia la política. Para simular la partición, además de quitar las reglas hay que cerrar la réplica que ya estaba conectada (en N2: `SELECT pg_terminate_backend(pid) FROM pg_stat_replication`).
+- **La API espera poco a la base.** Con N2 en solo lectura, cada conexión prueba primero N2 y luego N3; por la VPN, 3 segundos a veces no alcanzaban y el login fallaba de vez en cuando. Se subió a 10 segundos (`POSTGRES_TIMEOUT`).
+
+La salida de N2 en solo lectura está en `docs/evidencias/issue-25/`.
 
 ## Reincorporar N2 como réplica de N3
 

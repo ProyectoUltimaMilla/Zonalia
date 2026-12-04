@@ -1,0 +1,15 @@
+DROP TABLE
+CREATE TABLE
+Timing is on.
+INSERT 0 1
+Time: 16.969 ms
+INSERT 0 1
+Time: 19.115 ms
+INSERT 0 1
+Time: 12.983 ms
+INSERT 0 1
+Time: 15.857 ms
+INSERT 0 1
+Time: 15.732 ms
+Timing is off.
+DROP TABLE

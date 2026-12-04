@@ -1,0 +1,6 @@
+nc: connectx to 192.168.1.116 port 22 (tcp) failed: Operation timed out
+nc: connectx to 192.168.1.116 port 80 (tcp) failed: Operation timed out
+nc: connectx to 192.168.1.116 port 443 (tcp) failed: Operation timed out
+nc: connectx to 192.168.1.116 port 5432 (tcp) failed: Operation timed out
+nc: connectx to 192.168.1.116 port 27017 (tcp) failed: Operation timed out
+nc: connectx to 192.168.1.116 port 8000 (tcp) failed: Operation timed out

@@ -1,0 +1,477 @@
+
+[ Lynis 3.1.8 ]
+
+################################################################################
+  Lynis comes with ABSOLUTELY NO WARRANTY. This is free software, and you are
+  welcome to redistribute it under the terms of the GNU General Public License.
+  See the LICENSE file for details about using this software.
+
+  2007-2025, CISOfy - https://cisofy.com/lynis/
+  Enterprise support available (compliance, plugins, interface and tools)
+################################################################################
+
+
+[+] Initializing program
+------------------------------------
+- Detecting OS...  [ DONE ]
+- Checking profiles... [ DONE ]
+
+  ---------------------------------------------------
+  Program version:           3.1.8
+  Operating system:          macOS
+  Operating system name:     macOS
+  Operating system version:  26.6.1
+  End-of-life:               UNKNOWN
+  Kernel version:            25.6.0
+  Hardware platform:         arm64
+  Hostname:                  MacBook-Air-de-Arturo-2
+  ---------------------------------------------------
+  Profiles:                  /private/tmp/lynis/default.prf
+  Log file:                  /var/log/lynis.log
+  Report file:               /var/log/lynis-report.dat
+  Report version:            1.0
+  Plugin directory:          ./plugins
+  ---------------------------------------------------
+  Auditor:                   [Not Specified]
+  Language:                  en
+  Test category:             all
+  Test group:                all
+  ---------------------------------------------------
+- Program update status...  [ NO UPDATE ]
+
+[+] System tools
+------------------------------------
+- Scanning available tools...
+- Checking system binaries...
+
+[+] Plugins (phase 1)
+------------------------------------
+Note: plugins have more extensive tests and may take several minutes to complete
+ 
+- Plugin: pam
+    [..]
+- Plugin: systemd
+    [................]
+
+[+] Boot and services
+------------------------------------
+- Service Manager [ launchd ]
+
+[+] Kernel
+------------------------------------
+
+[+] Memory and Processes
+------------------------------------
+- Searching for dead/zombie processes [ NOT FOUND ]
+- Searching for IO waiting processes [ NOT FOUND ]
+
+[+] Users, Groups and Authentication
+------------------------------------
+- Administrator accounts [ OK ]
+- Unique UIDs [ OK ]
+- Unique group IDs [ OK ]
+- Unique group names [ OK ]
+- Password hashing methods [ OK ]
+- Query system users (non daemons) [ DONE ]
+- Sudoers file(s) [ FOUND ]
+- Permissions for directory: /etc/sudoers.d [ WARNING ]
+- Permissions for: /etc/sudoers [ OK ]
+- PAM password strength tools [ SUGGESTION ]
+- PAM configuration file (pam.conf) [ NOT FOUND ]
+- PAM configuration files (pam.d) [ FOUND ]
+- LDAP module in PAM [ NOT FOUND ]
+- Determining default umask
+- umask (/etc/profile and /etc/profile.d) [ OK ]
+
+[+] Kerberos
+------------------------------------
+- Check for Kerberos KDC and principals [ NOT FOUND ]
+
+[+] Shells
+------------------------------------
+- Checking shells from /etc/shells
+Result: found 7 shells (valid shells: 7).
+- Session timeout settings/tools [ NONE ]
+- Checking default umask values
+- Checking default umask in /etc/bashrc [ NONE ]
+- Checking default umask in /etc/csh.cshrc [ NONE ]
+- Checking default umask in /etc/profile [ NONE ]
+
+[+] File systems
+------------------------------------
+- Checking mount points
+- Checking /home mount point [ SYMLINK ]
+- Checking /tmp mount point [ SYMLINK ]
+- Checking /var mount point [ SYMLINK ]
+- Checking for old files in /tmp [ OK ]
+- Checking /var/tmp sticky bit [ OK ]
+
+[+] USB Devices
+------------------------------------
+
+[+] Storage
+------------------------------------
+
+[+] NFS
+------------------------------------
+- Query rpc registered programs [ DONE ]
+- Query NFS versions [ DONE ]
+- Query NFS protocols [ DONE ]
+- Check running NFS daemon [ NOT FOUND ]
+
+[+] Name services
+------------------------------------
+- Checking search domains [ FOUND ]
+- Searching DNS domain name [ FOUND ]
+Domain name: local
+- Checking /etc/hosts
+- Duplicate entries in hosts file [ NONE ]
+- Presence of configured hostname in /etc/hosts [ NOT FOUND ]
+- Hostname mapped to localhost [ NOT FOUND ]
+
+[+] Ports and packages
+------------------------------------
+- Searching package managers
+- Searching brew [ FOUND ]
+- Querying brew for installed packages
+- Querying macOS Apps in /Applications
+- Querying Apple CoreServices
+- Checking package audit tool [ NONE ]
+
+[+] Networking
+------------------------------------
+- Checking configured nameservers
+- Testing nameservers
+Nameserver: 100.100.100.100 [ OK ]
+Nameserver: fd7a:115c:a1e0::53 [ OK ]
+- Minimal of 2 responsive nameservers [ OK ]
+- Checking default gateway [ DONE ]
+- Getting listening ports (TCP/UDP) [ DONE ]
+
+  [WARNING]: Test NETW-3012 had a long execution: 31 seconds
+
+- Checking waiting connections [ OK ]
+- Checking status DHCP client [ NOT ACTIVE ]
+
+[+] Printers and Spools
+------------------------------------
+- Checking cups daemon [ NOT FOUND ]
+- Checking lp daemon [ NOT RUNNING ]
+
+[+] Software: e-mail and messaging
+------------------------------------
+
+[+] Software: firewalls
+------------------------------------
+- Checking pf status (pfctl) [ ENABLED ]
+- Checking pf configuration consistency [ OK ]
+- Checking macOS: Application Firewall [ ENABLED ]
+- Checking host based firewall [ ACTIVE ]
+
+[+] Software: webserver
+------------------------------------
+- Checking Apache (binary /usr/sbin/httpd) [ FOUND ]
+Info: Configuration file found (/private/etc/apache2/httpd.conf)
+Info: Found 8 virtual hosts
+* Loadable modules [ FOUND (114) ]
+- Found 114 loadable modules
+mod_evasive: anti-DoS/brute force [ NOT FOUND ]
+mod_reqtimeout/mod_qos [ FOUND ]
+ModSecurity: web application firewall [ NOT FOUND ]
+- Checking TraceEnable setting in:
+  /etc/apache2/httpd.conf [ FOUND ]
+  /etc/apache2/original/httpd.conf [ FOUND ]
+  /etc/apache2/original/extra/httpd-languages.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-dav.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-autoindex.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-manual.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-multilang-errordoc.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-vhosts.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-userdir.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-info.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-ssl.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-default.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/proxy-html.conf [ NOT FOUND ]
+  /etc/apache2/original/extra/httpd-mpm.conf [ NOT FOUND ]
+  /etc/apache2/other/php7.conf [ NOT FOUND ]
+  /etc/apache2/other/mpm.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-languages.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-dav.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-autoindex.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-manual.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-multilang-errordoc.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-vhosts.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-userdir.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-info.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-ssl.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-default.conf [ NOT FOUND ]
+  /etc/apache2/extra/proxy-html.conf [ NOT FOUND ]
+  /etc/apache2/extra/httpd-mpm.conf [ NOT FOUND ]
+- Checking nginx [ NOT FOUND ]
+
+[+] SSH Support
+------------------------------------
+- Checking running SSH daemon [ FOUND ]
+
+[+] SNMP Support
+------------------------------------
+- Checking running SNMP daemon [ NOT FOUND ]
+
+[+] Databases
+------------------------------------
+No database engines found
+
+[+] LDAP Services
+------------------------------------
+- Checking OpenLDAP instance [ NOT FOUND ]
+
+[+] PHP
+------------------------------------
+- Checking PHP [ NOT FOUND ]
+
+[+] Squid Support
+------------------------------------
+- Checking running Squid daemon [ NOT FOUND ]
+
+[+] Logging and files
+------------------------------------
+- Checking for a running log daemon [ OK ]
+- Checking Syslog-NG status [ NOT FOUND ]
+- Checking systemd journal status [ NOT FOUND ]
+- Checking Metalog status [ NOT FOUND ]
+- Checking RSyslog status [ NOT FOUND ]
+- Checking RFC 3195 daemon status [ NOT FOUND ]
+- Checking remote logging [ ENABLED ]
+- Checking /etc/newsyslog.conf [ FOUND ]
+- Checking log directories (newsyslog.conf) [ DONE ]
+- Checking log files (newsyslog.conf) [ DONE ]
+- Checking log directories (static list) [ DONE ]
+- Checking open log files [ DONE ]
+- Checking deleted files in use [ FILES FOUND ]
+
+[+] Insecure services
+------------------------------------
+- xinetd status [ NOT ACTIVE ]
+- com.apple.fingerd [ OK ]
+- com.apple.ftp-proxy [ OK ]
+
+[+] Banners and identification
+------------------------------------
+- /etc/issue [ NOT FOUND ]
+- /etc/issue.net [ NOT FOUND ]
+
+[+] Scheduled tasks
+------------------------------------
+- Checking crontab and cronjob files [ DONE ]
+
+[+] Accounting
+------------------------------------
+
+[+] Time and Synchronization
+------------------------------------
+- NTP daemon found: timed [ FOUND ]
+- Checking for a running NTP daemon or client [ OK ]
+
+[+] Cryptography
+------------------------------------
+- Checking for expired SSL certificates [0/1] [ NONE ]
+- FileVault is enabled. [ OK ]
+
+[+] Virtualization
+------------------------------------
+
+[+] Containers
+------------------------------------
+- Docker info output (warnings) [ 1 ]
+
+[+] Security frameworks
+------------------------------------
+- Checking presence AppArmor [ NOT FOUND ]
+- Checking presence SELinux [ NOT FOUND ]
+- Checking presence TOMOYO Linux [ NOT FOUND ]
+- Checking presence grsecurity [ NOT FOUND ]
+- Checking for implemented MAC framework [ NONE ]
+
+[+] Software: file integrity
+------------------------------------
+- Checking file integrity tools
+- mtree [ FOUND ]
+- Checking presence integrity tool [ FOUND ]
+
+[+] Software: System tooling
+------------------------------------
+- Checking automation tooling
+- Automation tooling [ NOT FOUND ]
+- Checking for IDS/IPS tooling [ NONE ]
+
+[+] Software: Malware
+------------------------------------
+- Malware software components [ NOT FOUND ]
+
+[+] File Permissions
+------------------------------------
+- Starting file permissions check
+File: /etc/group [ OK ]
+File: /etc/passwd [ OK ]
+File: /etc/ssh/sshd_config [ SUGGESTION ]
+File: /etc/hosts.equiv [ OK ]
+
+[+] Home directories
+------------------------------------
+- Permissions of home directories [ WARNING ]
+- Ownership of home directories [ OK ]
+- Checking shell history files [ OK ]
+
+[+] Kernel Hardening
+------------------------------------
+
+[+] Hardening
+------------------------------------
+- Installed compiler(s) [ FOUND ]
+- Installed malware scanner [ NOT FOUND ]
+
+[+] Custom tests
+------------------------------------
+- Running custom tests...  [ NONE ]
+
+[+] Plugins (phase 2)
+------------------------------------
+- Plugins (phase 2) [ DONE ]
+
+================================================================================
+
+  -[ Lynis 3.1.8 Results ]-
+
+  Great, no warnings
+
+  Suggestions (15):
+  ----------------------------
+  * Install a PAM module for password strength testing like pam_cracklib or pam_passwdqc or libpam-passwdqc [AUTH-9262] 
+    - Related resources
+      * Article: Configure minimum password length for Linux systems: https://linux-audit.com/configure-the-minimum-password-length-on-linux-systems/
+      * Website: https://cisofy.com/lynis/controls/AUTH-9262/
+
+  * Symlinked mount point needs to be checked manually [FILE-6310] 
+    - Details  : /home
+    - Solution : 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/FILE-6310/
+
+  * Symlinked mount point needs to be checked manually [FILE-6310] 
+    - Details  : /tmp
+    - Solution : 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/FILE-6310/
+
+  * Symlinked mount point needs to be checked manually [FILE-6310] 
+    - Details  : /var
+    - Solution : 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/FILE-6310/
+
+  * Add the IP name and FQDN to /etc/hosts for proper name resolving [NAME-4404] 
+    - Related resources
+      * Article: Keeping your /etc/hosts file healthy: https://linux-audit.com/is-your-etc-hosts-file-healthy/
+      * Website: https://cisofy.com/lynis/controls/NAME-4404/
+
+  * Install a package audit tool to determine vulnerable packages [PKGS-7398] 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/PKGS-7398/
+
+  * Install Apache mod_evasive to guard webserver against DoS/brute force attempts [HTTP-6640] 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/HTTP-6640/
+
+  * Install Apache modsecurity to guard webserver against web application attacks [HTTP-6643] 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/HTTP-6643/
+
+  * Check what deleted files are still in use and why. [LOGG-2190] 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/LOGG-2190/
+
+  * Run 'docker info' to see warnings applicable to Docker daemon [CONT-8104] 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/CONT-8104/
+
+  * Determine if automation tools are present for system management [TOOL-5002] 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/TOOL-5002/
+
+  * Consider restricting file permissions [FILE-7524] 
+    - Details  : See screen output or log file
+    - Solution : Use chmod to change file permissions
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/FILE-7524/
+
+  * Double check the permissions of home directories as some might be not strict enough. [HOME-9304] 
+    - Related resources
+      * Website: https://cisofy.com/lynis/controls/HOME-9304/
+
+  * Harden compilers like restricting access to root user only [HRDN-7222] 
+    - Related resources
+      * Article: Why remove compilers from your system?: https://linux-audit.com/software/why-remove-compilers-from-your-system/
+      * Website: https://cisofy.com/lynis/controls/HRDN-7222/
+
+  * Harden the system by installing at least one malware scanner, to perform periodic file system scans [HRDN-7230] 
+    - Solution : Install a tool like rkhunter, chkrootkit, OSSEC, Wazuh
+    - Related resources
+      * Article: Antivirus for Linux: is it really needed?: https://linux-audit.com/malware/antivirus-for-linux-really-needed/
+      * Article: Monitoring Linux Systems for Rootkits: https://linux-audit.com/monitoring-linux-systems-for-rootkits/
+      * Website: https://cisofy.com/lynis/controls/HRDN-7230/
+
+  Follow-up:
+  ----------------------------
+  - Show details of a test (lynis show details TEST-ID)
+  - Check the logfile for all details (less /var/log/lynis.log)
+  - Read security controls texts (https://cisofy.com)
+  - Use --upload to upload data to central system (Lynis Enterprise users)
+
+================================================================================
+
+  Lynis security scan details:
+
+  Scan mode:
+  Normal [▆]  Forensics [ ]  Integration [ ]  Pentest [ ]
+
+  Lynis modules:
+  - Compliance status      [?]
+  - Security audit         [V]
+  - Vulnerability scan     [V]
+
+  Details:
+  Hardening index : 73 [##############      ]
+  Tests performed : 174
+  Plugins enabled : 2
+
+  Software components:
+  - Firewall               [V]
+  - Intrusion software     [X]
+  - Malware scanner        [X]
+
+  Files:
+  - Test and debug information      : /var/log/lynis.log
+  - Report data                     : /var/log/lynis-report.dat
+
+================================================================================
+
+  Notice: No OS entry was found in the end-of-life database
+
+  What to do:
+  Please submit a pull request on GitHub to include your OS version and the end date of this OS version is being supported
+  URL: https://github.com/CISOfy/lynis
+
+================================================================================
+
+  Lynis 3.1.8
+
+  Auditing, system hardening, and compliance for UNIX-based systems
+  (Linux, macOS, BSD, and others)
+
+  2007-2025, CISOfy - https://cisofy.com/lynis/
+  Enterprise support available (compliance, plugins, interface and tools)
+
+================================================================================
+
+  [TIP]: Enhance Lynis audits by adding your settings to custom.prf (see /private/tmp/lynis/default.prf for all settings)
+
