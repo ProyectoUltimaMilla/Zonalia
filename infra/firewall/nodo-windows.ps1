@@ -5,13 +5,16 @@
 # Se puede repetir: borra las reglas de Zonalia y las vuelve a crear.
 # Quitar todo y dejar Windows como estaba:
 #   powershell -ExecutionPolicy Bypass -File infra\firewall\nodo-windows.ps1 -Quitar
+# Solo el día de la presentación, en N2 o N3, -Demo abre el 9443 a la máquina A (100.64.0.1)
+# para el agente de la demostración de fallas (#140).
 # Windows ya trae sus reglas de "Redes principales" (DHCP, DNS, IPv6) y este script no las
 # toca, por eso aquí no pasa lo de macOS (quedarse sin IP del módem).
 param(
     # Uno de N1, N2, N3, N4, o dos separados por coma (N1,N4). Con -File, PowerShell lo
     # entrega como un solo texto, por eso se separa abajo.
     [string]$Nodo,
-    [switch]$Quitar
+    [switch]$Quitar,
+    [switch]$Demo
 )
 
 $ErrorActionPreference = "Stop"
@@ -62,6 +65,9 @@ foreach ($n in $Nodos) {
         "N3" { Permitir "PostgreSQL por la VPN" "TCP" "5432" $Vpn }
         # N4 no abre nada: MongoDB solo escucha en 127.0.0.1 y la API de N1 llega por Docker.
         "N4" { Write-Host "N4: MongoDB no se abre a la red (misma máquina que N1, ADR-003)" }
+    }
+    if ($Demo -and $n -in "N2", "N3") {
+        Permitir "Demo de fallas desde N1" "TCP" "9443" "100.64.0.1"
     }
 }
 

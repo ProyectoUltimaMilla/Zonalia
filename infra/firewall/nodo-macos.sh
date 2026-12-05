@@ -5,6 +5,9 @@
 # Uso:
 #   sudo sh infra/firewall/nodo-macos.sh N2       aplica las reglas del nodo (N1, N2, N3, N4 o N1N4)
 #   sudo sh infra/firewall/nodo-macos.sh quitar   quita las reglas y deja la Mac como estaba
+#   sudo ZONALIA_DEMO=1 sh infra/firewall/nodo-macos.sh N2
+#        además abre el 9443 solo para la máquina A (100.64.0.1): agente de la demostración
+#        de fallas (#140), solo el día de la presentación
 #
 # Las reglas viven en el ancla "com.apple/zonalia": el /etc/pf.conf de macOS ya incluye todas
 # las anclas com.apple/*, así que no se edita ningún archivo del sistema. Un reinicio las quita.
@@ -60,7 +63,11 @@ case "$NODO" in
     quitar) quitar; exit 0 ;;
     # N4 no abre nada: MongoDB solo escucha en 127.0.0.1 y la API de N1 llega por Docker (ADR-003).
     N1|N1N4) PROPIOS="pass in quick proto tcp to any port { 80 443 }" ;;
-    N2|N3) PROPIOS="pass in quick proto tcp from $TAILSCALE to any port 5432" ;;
+    N2|N3) PROPIOS="pass in quick proto tcp from $TAILSCALE to any port 5432"
+        if [ "${ZONALIA_DEMO:-0}" = "1" ]; then
+            PROPIOS="$PROPIOS
+pass in quick proto tcp from 100.64.0.1 to any port 9443"
+        fi ;;
     N4) PROPIOS="" ;;
     *) echo "Uso: sudo sh $0 N1|N2|N3|N4|N1N4|quitar" >&2; exit 1 ;;
 esac

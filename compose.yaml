@@ -170,6 +170,12 @@ services:
       # Bitácora de accesos (#16): vacío = salida de Docker; con ruta = archivo en el
       # volumen "bitacora", que la limpieza (#104) recorta a 12 meses.
       BITACORA_ACCESOS_RUTA: ${BITACORA_ACCESOS_RUTA:-}
+      # Demostración de fallas (#140): apagada salvo DEMO_FALLAS=activado en el .env de N1.
+      DEMO_FALLAS: ${DEMO_FALLAS:-apagado}
+      DEMO_LLAVE: ${DEMO_LLAVE:-}
+      DEMO_AGENTE_N2: ${DEMO_AGENTE_N2:-}
+      DEMO_AGENTE_N3: ${DEMO_AGENTE_N3:-}
+      DEMO_AGENTE_N4: ${DEMO_AGENTE_N4:-}
     volumes:
       - ./infra/tls/certs/ca.crt:/tls/ca.crt:ro
       - evidencias:/app/evidencias
@@ -330,6 +336,29 @@ services:
     depends_on:
       - nginx
     restart: unless-stopped
+
+  # Agente de la demostración de fallas (#140), SOLO el día de la presentación:
+  #   docker compose --profile n2 --profile demo up -d   (y igual con n3 o n4)
+  # Recibe de la API de N1 órdenes firmadas con DEMO_LLAVE y solo sabe detener, arrancar,
+  # pausar o reanudar UN contenedor (DEMO_CONTENEDOR). Necesita el socket de Docker, por eso
+  # corre como root, sin capacidades extra, con el disco de solo lectura, y el puerto solo
+  # se publica en la IP de Tailscale de la máquina. Se apaga al terminar la presentación.
+  agente-demo:
+    build: ./servicios
+    profiles: ["demo"]
+    command: ["python", "-m", "zonalia.demo"]
+    user: "0"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DEMO_LLAVE: ${DEMO_LLAVE:-}
+      DEMO_CONTENEDOR: ${DEMO_CONTENEDOR:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "${DEMO_IP_PUBLICACION:-127.0.0.1}:9443:9443"
+    restart: "no"
 
 volumes:
   db-datos:
