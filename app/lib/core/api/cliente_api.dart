@@ -12,6 +12,16 @@ const String urlApi = String.fromEnvironment(
   defaultValue: 'https://localhost',
 );
 
+/// Mensajes de los 3 errores que más ve el usuario. Dicen qué pasó y qué hacer.
+const String mensajeSinRed =
+    'No hay conexión con Zonalia. Revisa tus datos móviles o el wifi y vuelve a '
+    'intentar. Lo que confirmes se guarda y se envía solo al volver la señal.';
+const String mensajeCertificado =
+    'No se pudo comprobar la identidad del servidor (certificado no confiable). '
+    'Por seguridad no se envió nada. Avisa al administrador.';
+const String mensajeSesionExpirada =
+    'Tu sesión expiró por seguridad. Vuelve a iniciar sesión.';
+
 /// Error que la app le muestra al usuario con un mensaje claro.
 /// codigo es el estado HTTP; 0 significa que no hubo conexión.
 class ErrorApi implements Exception {
@@ -41,12 +51,20 @@ class ArchivoSubida {
 /// Hay uno solo para toda la app (main.dart lo comparte con provider) y toma el
 /// token de la Sesion con [obtenerToken], así todas las pantallas lo usan.
 class ClienteApi {
-  ClienteApi({http.Client? cliente, this.base = urlApi, this.obtenerToken})
-    : _http = cliente ?? crearClienteHttp();
+  ClienteApi({
+    http.Client? cliente,
+    this.base = urlApi,
+    this.obtenerToken,
+    this.alExpirar,
+  }) : _http = cliente ?? crearClienteHttp();
 
   final http.Client _http;
   final String base;
   final String? Function()? obtenerToken;
+
+  /// Se llama cuando la API responde 401 a una petición que llevaba token: el token
+  /// caducó o se revocó (la app cierra la sesión y avisa en el login).
+  final void Function()? alExpirar;
 
   /// Token fijo; solo se usa si no hay [obtenerToken] (pruebas).
   String? token;
@@ -138,17 +156,24 @@ class ClienteApi {
     Future<http.Response> Function() peticion,
   ) async {
     final http.Response respuesta;
+    final llevabaToken = _token != null;
     try {
       respuesta = await peticion();
-    } on Exception {
-      throw const ErrorApi(
+    } on Exception catch (error) {
+      // Código 0 en los dos casos: la cola y la ruta lo tratan como "sin señal" y
+      // reintentan después; solo cambia lo que se le dice al usuario.
+      throw ErrorApi(
         0,
-        'No hay conexión con el servidor. Revisa tus datos móviles.',
+        esErrorDeCertificado(error) ? mensajeCertificado : mensajeSinRed,
       );
     }
     final codigo = respuesta.statusCode;
     if (codigo >= 200 && codigo < 300) {
       return respuesta;
+    }
+    if (codigo == 401 && llevabaToken) {
+      alExpirar?.call();
+      throw const ErrorApi(401, mensajeSesionExpirada);
     }
     throw ErrorApi(
       codigo,
@@ -181,8 +206,7 @@ class ClienteApi {
   String _mensajePara(http.Response respuesta) {
     final codigo = respuesta.statusCode;
     if (codigo == 401) {
-      return 'Tu sesión expiró o los datos no son correctos. '
-          'Inicia sesión otra vez.';
+      return 'Usuario o contraseña incorrectos.';
     }
     if (codigo == 403) {
       return 'Tu rol no tiene permiso para esta acción.';
