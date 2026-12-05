@@ -37,6 +37,8 @@ Las pruebas de `servicios/tests/test_openapi.py` fallan si alguien agrega una ru
 | POST | `/entregas` | entregas | Confirma una entrega con foto, ubicación y firma | 401, 403, 409, 413, 415, 422 |
 | GET | `/entregas/{entrega_id}/verificacion` | entregas | Comprueba la huella y la firma de la foto | 401, 403, 404, 422 |
 | GET | `/mapa/entregas` | mapa | Dónde se entregó cada paquete de un día (solo guía, zona, resultado y coordenadas; el repartidor solo ve las suyas) | 401, 403, 422 |
+| GET | `/demo/nodos` | demostración | Escenarios de la demostración de fallas y estado de cada contenedor. Solo admin; 404 si `DEMO_FALLAS` no está activado (#140) | 401, 403, 404 |
+| POST | `/demo/nodos/{nodo}/{accion}` | demostración | Pausa N3, detiene o levanta N4, o detiene N2 por medio del agente de su máquina; queda en la bitácora (#140) | 401, 403, 404, 409, 422, 502 |
 | GET | `/monitoreo` | monitoreo | Estado de los 4 nodos | 401, 403, 503 |
 | POST | `/manifiestos` | manifiestos | Importa un manifiesto CSV o JSON | 401, 403, 409, 413, 415, 422 |
 | GET | `/reportes/{indicador}` | reportes | Una de las 4 gráficas, en PNG | 401, 403, 422, 503 |

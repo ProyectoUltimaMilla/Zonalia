@@ -1413,6 +1413,185 @@
         }
       }
     },
+    "/demo/nodos": {
+      "get": {
+        "tags": [
+          "demostración"
+        ],
+        "summary": "Ver Escenarios",
+        "description": "Los 3 escenarios de la demostración y el estado actual de cada contenedor\n(running, paused, exited o sin_respuesta). Solo admin y solo con DEMO_FALLAS=activado.",
+        "operationId": "ver_escenarios_demo_nodos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EstadoEscenario"
+                  },
+                  "type": "array",
+                  "title": "Response Ver Escenarios Demo Nodos Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe lo que se busca",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "La zona 9 no existe"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/demo/nodos/{nodo}/{accion}": {
+      "post": {
+        "tags": [
+          "demostración"
+        ],
+        "summary": "Ejecutar",
+        "description": "Aplica una acción a un nodo (por ejemplo, pausar N3 para simular la partición).\nSolo las acciones de su escenario; cada orden queda en la bitácora de accesos.",
+        "operationId": "ejecutar_demo_nodos__nodo___accion__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "N2",
+                "N3",
+                "N4"
+              ],
+              "type": "string",
+              "title": "Nodo"
+            }
+          },
+          {
+            "name": "accion",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "detener",
+                "arrancar",
+                "pausar",
+                "reanudar"
+              ],
+              "type": "string",
+              "title": "Accion"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoAccion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Falta el token, es inválido, expiró o la cuenta está desactivada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El token expiró"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tu rol no tiene permiso para esta acción",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Tu rol no tiene permiso para esta acción"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe lo que se busca",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "La zona 9 no existe"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con el estado actual de los datos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El repartidor 7 ya tiene 60 paquetes, su capacidad del día"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Los datos no tienen el formato esperado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Los datos no tienen el formato esperado"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Otro servicio respondió con error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "El agente de N3 no respondió"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -1687,6 +1866,42 @@
             "nombre_usuario": "supervisor1"
           }
         ]
+      },
+      "EstadoEscenario": {
+        "properties": {
+          "nodo": {
+            "type": "string",
+            "title": "Nodo"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "acciones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Acciones"
+          },
+          "efecto": {
+            "type": "string",
+            "title": "Efecto"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nodo",
+          "titulo",
+          "acciones",
+          "efecto",
+          "estado"
+        ],
+        "title": "EstadoEscenario"
       },
       "EstadoNodo": {
         "properties": {
@@ -2091,6 +2306,29 @@
         ],
         "title": "RespuestaEntrega"
       },
+      "ResultadoAccion": {
+        "properties": {
+          "nodo": {
+            "type": "string",
+            "title": "Nodo"
+          },
+          "accion": {
+            "type": "string",
+            "title": "Accion"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nodo",
+          "accion",
+          "estado"
+        ],
+        "title": "ResultadoAccion"
+      },
       "ResumenZona": {
         "properties": {
           "zona_id": {
@@ -2316,6 +2554,10 @@
     {
       "name": "monitoreo",
       "description": "Estado de los 4 nodos (#32)."
+    },
+    {
+      "name": "demostración",
+      "description": "Botones para simular caídas de nodos en la presentación; apagado por omisión (#140)."
     },
     {
       "name": "salud",
