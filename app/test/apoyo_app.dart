@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:zonalia/app.dart';
 import 'package:zonalia/core/api/cliente_api.dart';
 import 'package:zonalia/estado/sesion.dart';
+import 'package:zonalia/ui/pantallas/pantalla_mapa.dart';
 
 http.Response jsonFalso(Object datos, int codigo) => http.Response.bytes(
   utf8.encode(jsonEncode(datos)),
@@ -25,19 +26,23 @@ http.Response? respuestaPanel(http.Request p) => switch (p.url.path) {
 Widget appDePrueba(
   Sesion sesion,
   Future<http.Response> Function(http.Request) responder,
-) => MultiProvider(
-  providers: [
-    ChangeNotifierProvider.value(value: sesion),
-    Provider(
-      create: (_) => ClienteApi(
-        cliente: MockClient(responder),
-        base: 'http://api',
-        obtenerToken: () => sesion.token,
+) {
+  // Sin internet en las pruebas: el mapa (#54) no baja los mosaicos de OpenStreetMap.
+  PantallaMapa.mostrarMosaicos = false;
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider.value(value: sesion),
+      Provider(
+        create: (_) => ClienteApi(
+          cliente: MockClient(responder),
+          base: 'http://api',
+          obtenerToken: () => sesion.token,
+        ),
       ),
-    ),
-  ],
-  child: const ZonaliaApp(),
-);
+    ],
+    child: const ZonaliaApp(),
+  );
+}
 
 /// API falsa que solo contesta el panel; lo demás es 404.
 Future<http.Response> soloPanel(http.Request p) async =>

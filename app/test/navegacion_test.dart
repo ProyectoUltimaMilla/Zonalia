@@ -27,7 +27,7 @@ void main() {
       for (final seccion in [
         'Paquetes',
         'Manifiesto',
-        'Rutas',
+        'Mapa',
         'Reportes',
         'Usuarios',
         'Inicio',

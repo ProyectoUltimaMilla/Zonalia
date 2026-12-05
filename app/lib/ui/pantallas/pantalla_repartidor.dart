@@ -9,6 +9,9 @@ import '../../core/modelos/parada.dart';
 import '../../estado/cola_confirmaciones.dart';
 import '../../estado/ruta_del_dia.dart';
 import '../boton_cerrar_sesion.dart';
+import '../marca/logo_zonalia.dart';
+import '../tema/tema_zonalia.dart';
+import 'pantalla_mapa.dart';
 import 'pantalla_parada.dart';
 
 /// Mis entregas (#35): la ruta de hoy del repartidor, en el orden de entrega.
@@ -58,8 +61,25 @@ class _MisEntregas extends StatelessWidget {
     final ruta = context.watch<RutaDelDia>();
     return Scaffold(
       appBar: AppBar(
+        leading: const Padding(
+          padding: EdgeInsets.all(10),
+          child: LogoZonalia(alto: 36, sobreColor: true),
+        ),
         title: const Text('Mis entregas'),
         actions: [
+          IconButton(
+            key: const Key('boton_mapa'),
+            tooltip: 'Mapa de mis entregas',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  appBar: AppBar(title: const Text('Mapa de mis entregas')),
+                  body: const PantallaMapa(filtrarPorZona: false),
+                ),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Actualizar',
             icon: const Icon(Icons.refresh),
@@ -163,34 +183,42 @@ class _TarjetaParada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final esquema = Theme.of(context).colorScheme;
-    return ListTile(
-      key: Key('parada_${parada.paqueteId}'),
-      leading: CircleAvatar(
-        backgroundColor: parada.terminada
-            ? esquema.surfaceContainerHighest
-            : esquema.primaryContainer,
-        child: Text('${parada.orden}'),
-      ),
-      title: Text(parada.destinatario),
-      subtitle: Text('${parada.direccion}\n${parada.colonia}'),
-      isThreeLine: true,
-      trailing: Chip(label: Text(textoEstado(parada.estado))),
-      onTap: () {
-        // La ruta y la cola (#41) pasan a la pantalla nueva, que es otra ruta del Navigator.
-        final ruta = context.read<RutaDelDia>();
-        final cola = context.read<ColaConfirmaciones>();
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => MultiProvider(
-              providers: [
-                ChangeNotifierProvider.value(value: ruta),
-                ChangeNotifierProvider.value(value: cola),
-              ],
-              child: PantallaParada(parada: parada),
+    final colorEstado = PaletaZonalia.deEstado(parada.estado);
+    return Card(
+      child: ListTile(
+        key: Key('parada_${parada.paqueteId}'),
+        leading: CircleAvatar(
+          backgroundColor: parada.terminada
+              ? esquema.surfaceContainerHighest
+              : esquema.primaryContainer,
+          foregroundColor: esquema.onPrimaryContainer,
+          child: Text('${parada.orden}'),
+        ),
+        title: Text(parada.destinatario),
+        subtitle: Text('${parada.direccion}\n${parada.colonia}'),
+        isThreeLine: true,
+        trailing: Chip(
+          label: Text(textoEstado(parada.estado)),
+          side: BorderSide(color: colorEstado),
+          backgroundColor: colorEstado.withValues(alpha: 0.12),
+        ),
+        onTap: () {
+          // La ruta y la cola (#41) pasan a la pantalla nueva, que es otra ruta del Navigator.
+          final ruta = context.read<RutaDelDia>();
+          final cola = context.read<ColaConfirmaciones>();
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => MultiProvider(
+                providers: [
+                  ChangeNotifierProvider.value(value: ruta),
+                  ChangeNotifierProvider.value(value: cola),
+                ],
+                child: PantallaParada(parada: parada),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

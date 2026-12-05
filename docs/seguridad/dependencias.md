@@ -51,6 +51,8 @@ Versiones de `app/pubspec.lock` del 30 nov. Todas vienen de pub.dev (`source: ho
 | path | 1.9.1 | dart.dev | Ruta del archivo de la base local | Ninguno |
 | file_picker | 13.4.1 | victorcarreras.dev | Elegir el manifiesto (#42) | Ninguno |
 | cupertino_icons | 1.0.9 | flutter.dev | Íconos | Ninguno |
+| flutter_map | 8.4.0 | fleaflet.dev | Mapa de entregas (#54) con mosaicos de OpenStreetMap | Ninguno |
+| latlong2 | 0.10.1 | femtopedia.de | Coordenadas para el mapa; lo pide flutter_map | Ninguno |
 | flutter_lints | 6.0.0 | flutter.dev | Reglas de `flutter analyze` (solo desarrollo) | Ninguno |
 
 ## Imágenes de Docker

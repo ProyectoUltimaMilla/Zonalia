@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../estado/sesion.dart';
 import 'boton_cerrar_sesion.dart';
 import 'pantallas/pantalla_asignacion.dart';
+import 'marca/logo_zonalia.dart';
 import 'pantallas/pantalla_importar.dart';
+import 'pantallas/pantalla_mapa.dart';
 import 'pantallas/pantalla_panel.dart';
 import 'pantallas/pantalla_reportes.dart';
 import 'pantallas/pantalla_seccion.dart';
@@ -38,6 +40,7 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
       'Inicio' => const PantallaPanel(),
       'Paquetes' => const PantallaAsignacion(),
       'Manifiesto' => const PantallaImportar(),
+      'Mapa' => const PantallaMapa(),
       'Reportes' => const PantallaReportes(),
       'Usuarios' => const PantallaUsuarios(),
       _ => PantallaSeccion(seccion: seccion),
@@ -47,6 +50,11 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
     if (ancho < anchoRiel) {
       return Scaffold(
         appBar: AppBar(
+          // Espacio chico y cuadrado: el logo dinámico pone solo el repartidor.
+          leading: const Padding(
+            padding: EdgeInsets.all(10),
+            child: LogoZonalia(alto: 36, sobreColor: true),
+          ),
           title: Text(seccion.titulo),
           actions: const [BotonCerrarSesion()],
         ),
@@ -64,6 +72,12 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
 
     return Scaffold(
       appBar: AppBar(
+        // Franja ancha y baja: el logo dinámico pone solo las letras.
+        leadingWidth: 160,
+        leading: const Padding(
+          padding: EdgeInsets.fromLTRB(16, 18, 8, 18),
+          child: LogoZonalia(alto: 20, sobreColor: true),
+        ),
         title: Text(seccion.titulo),
         actions: const [BotonCerrarSesion()],
       ),
@@ -73,6 +87,14 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
             selectedIndex: visibles.indexOf(seccion),
             onDestinationSelected: _cambiar,
             labelType: NavigationRailLabelType.all,
+            leading: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: LogoZonalia(alto: 48),
+              ),
+            ),
             scrollable: rol == 'admin',
             destinations: [
               for (final s in visibles)
