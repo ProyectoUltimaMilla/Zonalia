@@ -22,3 +22,9 @@ http.Client crearClienteHttp() {
     ..setTrustedCertificatesBytes(base64Decode(caZonalia));
   return IOClient(HttpClient(context: contexto));
 }
+
+/// true si la conexión falló porque el certificado del servidor no es de confianza
+/// (por ejemplo, la app no se compiló con ZONALIA_CA o el certificado es de otro nombre).
+bool esErrorDeCertificado(Object error) =>
+    error is HandshakeException ||
+    error.toString().contains('CERTIFICATE_VERIFY_FAILED');
