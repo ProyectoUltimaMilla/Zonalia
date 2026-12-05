@@ -53,7 +53,14 @@ Versiones de `app/pubspec.lock` del 30 nov. Todas vienen de pub.dev (`source: ho
 | cupertino_icons | 1.0.9 | flutter.dev | Íconos | Ninguno |
 | flutter_map | 8.4.0 | fleaflet.dev | Mapa de entregas (#54) con mosaicos de OpenStreetMap | Ninguno |
 | latlong2 | 0.10.1 | femtopedia.de | Coordenadas para el mapa; lo pide flutter_map | Ninguno |
+| flutter_secure_storage | 11.2.0 | steenbakker.dev | Guardar el token y el rol cifrados (Keystore en Android, DPAPI en Windows, WebCrypto en la web), riesgo R02 | Ninguno (revisado el 5 dic) |
 | flutter_lints | 6.0.0 | flutter.dev | Reglas de `flutter analyze` (solo desarrollo) | Ninguno |
+
+## Actualizaciones automáticas y actions fijadas (5 dic)
+
+- **Dependabot** (`.github/dependabot.yml`) revisa cada lunes las actions del CI, los paquetes de Python y los de Flutter, y abre un PR por actualización. Esto resuelve la contraparte de fijar versiones: una corrección de seguridad ya no se queda sin llegar, porque el PR aparece solo y pasa por el CI y por la revisión de otra persona.
+- **Actions fijadas por SHA** (`.github/workflows/ci.yml`): cada `uses:` apunta al SHA completo del commit de la action, con la versión en un comentario (por ejemplo `actions/checkout@11d5960… # v4.4.0`). Una etiqueta como `v4` la puede mover el dueño de la action (o alguien que robe su cuenta) a otro código; un SHA no cambia. Dependabot actualiza el SHA y el comentario juntos.
+- **Permisos mínimos del CI**: `permissions: contents: read`. Ningún paso del CI necesita escribir en el repositorio.
 
 ## Imágenes de Docker
 

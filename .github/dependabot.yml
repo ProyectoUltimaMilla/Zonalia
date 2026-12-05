@@ -1,0 +1,35 @@
+# Dependabot (riesgo de dependencias, docs/seguridad/dependencias.md): cada semana revisa
+# las actions del CI, los paquetes de Python y los de Flutter, y abre un PR por cada
+# actualización. Los PR pasan por el CI y por la revisión de otra persona como cualquier
+# otro; nadie los integra sin leerlos. Las alertas de seguridad llegan aparte, en cuanto
+# se publican.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /servicios
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(servicios)"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: pub
+    directory: /app
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(app)"
+    open-pull-requests-limit: 5
