@@ -20,6 +20,10 @@
     {"action": "accept", "src": ["maquina-c"], "dst": ["maquina-b:5432"]},
     {"action": "accept", "src": ["maquina-b"], "dst": ["maquina-c:5432"]},
 
+    // Demostración de fallas (#140), solo el día de la presentación: la API de N1 le habla
+    // al agente de N2 y N3. Se quita al terminar.
+    {"action": "accept", "src": ["maquina-a"], "dst": ["maquina-b:9443", "maquina-c:9443"]},
+
     // La app y la web solo hablan con Nginx en N1 por HTTPS.
     {"action": "accept", "src": ["telefono", "cliente"], "dst": ["maquina-a:443"]},
 

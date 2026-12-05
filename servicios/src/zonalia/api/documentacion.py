@@ -35,6 +35,11 @@ GRUPOS = [
     {"name": "reportes", "description": "Gráficas del análisis de entregas (#36)."},
     {"name": "mapa", "description": "Dónde se entregó cada paquete, sin rutas (#54)."},
     {"name": "monitoreo", "description": "Estado de los 4 nodos (#32)."},
+    {
+        "name": "demostración",
+        "description": "Botones para simular caídas de nodos en la presentación; "
+        "apagado por omisión (#140).",
+    },
     {"name": "salud", "description": "Prueba de vida para Docker y el monitoreo."},
 ]
 
@@ -58,6 +63,10 @@ _ERRORES: dict[int, tuple[str, str]] = {
     429: (
         "Demasiados intentos; espera antes de volver a intentar",
         "Demasiados intentos fallidos. Intenta de nuevo en 15 minutos",
+    ),
+    502: (
+        "Otro servicio respondió con error",
+        "El agente de N3 no respondió",
     ),
     503: ("Un servicio del que depende no responde", "MongoDB (N4) no responde"),
 }

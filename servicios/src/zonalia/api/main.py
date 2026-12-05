@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from zonalia.api import (
     auth,
+    demo,
     entregas,
     manifiestos,
     mapa,
@@ -44,6 +45,8 @@ app.include_router(monitoreo.router)
 app.include_router(manifiestos.router)
 app.include_router(reportes.router)
 app.include_router(mapa.router)
+# Botones de la demostración de fallas (#140): responden 404 si DEMO_FALLAS no está activado.
+app.include_router(demo.router)
 
 
 @app.get("/health", tags=["salud"])

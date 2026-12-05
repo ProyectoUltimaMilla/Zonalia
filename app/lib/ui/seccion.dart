@@ -7,6 +7,7 @@ class Seccion {
     this.icono,
     this.descripcion, {
     this.soloAdmin = false,
+    this.soloEscritorio = false,
   });
 
   final String titulo;
@@ -15,6 +16,9 @@ class Seccion {
 
   /// Solo el administrador la ve en la navegación (#38).
   final bool soloAdmin;
+
+  /// Solo en pantallas anchas (escritorio y web), donde se hace la presentación.
+  final bool soloEscritorio;
 }
 
 /// Secciones de la app. Cada una tendrá su pantalla en su issue
@@ -39,10 +43,20 @@ const List<Seccion> secciones = [
     'Usuarios y repartidores',
     soloAdmin: true,
   ),
+  // Botones para tirar nodos en la presentación (#140). La API los apaga por omisión.
+  Seccion(
+    'Demo de fallas',
+    Icons.bolt_outlined,
+    'Simular caídas de nodos en la presentación',
+    soloAdmin: true,
+    soloEscritorio: true,
+  ),
 ];
 
-/// Las secciones que ve un rol: el supervisor no ve las de solo administrador.
-List<Seccion> seccionesPara(String? rol) => [
+/// Las secciones que ve un rol: el supervisor no ve las de solo administrador, y en el
+/// teléfono no salen las de solo escritorio.
+List<Seccion> seccionesPara(String? rol, {bool escritorio = true}) => [
   for (final s in secciones)
-    if (!s.soloAdmin || rol == 'admin') s,
+    if ((!s.soloAdmin || rol == 'admin') && (!s.soloEscritorio || escritorio))
+      s,
 ];
