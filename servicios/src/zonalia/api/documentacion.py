@@ -33,6 +33,7 @@ GRUPOS = [
     },
     {"name": "manifiestos", "description": "Importación de manifiestos CSV y JSON (#30)."},
     {"name": "reportes", "description": "Gráficas del análisis de entregas (#36)."},
+    {"name": "mapa", "description": "Dónde se entregó cada paquete, sin rutas (#54)."},
     {"name": "monitoreo", "description": "Estado de los 4 nodos (#32)."},
     {"name": "salud", "description": "Prueba de vida para Docker y el monitoreo."},
 ]

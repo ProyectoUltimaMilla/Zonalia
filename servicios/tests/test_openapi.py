@@ -27,6 +27,7 @@ def test_estan_todas_las_rutas() -> None:
         "POST /manifiestos",
         "GET /reportes/{indicador}",
         "GET /monitoreo",
+        "GET /mapa/entregas",
     ):
         assert esperada in rutas
     assert len(OPERACIONES) >= 17
