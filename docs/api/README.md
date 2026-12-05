@@ -36,6 +36,7 @@ Las pruebas de `servicios/tests/test_openapi.py` fallan si alguien agrega una ru
 | POST | `/mi-ruta/iniciar` | entregas | Los paquetes pasan a "en ruta" | 401, 403 |
 | POST | `/entregas` | entregas | Confirma una entrega con foto, ubicación y firma | 401, 403, 409, 413, 415, 422 |
 | GET | `/entregas/{entrega_id}/verificacion` | entregas | Comprueba la huella y la firma de la foto | 401, 403, 404, 422 |
+| GET | `/mapa/entregas` | mapa | Dónde se entregó cada paquete de un día (solo guía, zona, resultado y coordenadas; el repartidor solo ve las suyas) | 401, 403, 422 |
 | GET | `/monitoreo` | monitoreo | Estado de los 4 nodos | 401, 403, 503 |
 | POST | `/manifiestos` | manifiestos | Importa un manifiesto CSV o JSON | 401, 403, 409, 413, 415, 422 |
 | GET | `/reportes/{indicador}` | reportes | Una de las 4 gráficas, en PNG | 401, 403, 422, 503 |

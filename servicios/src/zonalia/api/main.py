@@ -3,7 +3,16 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from zonalia.api import auth, entregas, manifiestos, monitoreo, paquetes, reportes, usuarios
+from zonalia.api import (
+    auth,
+    entregas,
+    manifiestos,
+    mapa,
+    monitoreo,
+    paquetes,
+    reportes,
+    usuarios,
+)
 from zonalia.api.bitacora_accesos import BitacoraAccesos, configurar_bitacora
 from zonalia.api.config import obtener_config
 from zonalia.api.documentacion import DESCRIPCION, GRUPOS
@@ -34,6 +43,7 @@ app.include_router(entregas.router)
 app.include_router(monitoreo.router)
 app.include_router(manifiestos.router)
 app.include_router(reportes.router)
+app.include_router(mapa.router)
 
 
 @app.get("/health", tags=["salud"])
