@@ -7,6 +7,7 @@ import 'pantallas/pantalla_asignacion.dart';
 import 'marca/logo_zonalia.dart';
 import 'pantallas/pantalla_importar.dart';
 import 'pantallas/pantalla_mapa.dart';
+import 'pantallas/pantalla_demo_fallas.dart';
 import 'pantallas/pantalla_panel.dart';
 import 'pantallas/pantalla_reportes.dart';
 import 'pantallas/pantalla_seccion.dart';
@@ -34,7 +35,10 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
   @override
   Widget build(BuildContext context) {
     final rol = context.watch<Sesion>().rol;
-    final visibles = seccionesPara(rol);
+    final visibles = seccionesPara(
+      rol,
+      escritorio: MediaQuery.sizeOf(context).width >= anchoRiel,
+    );
     final seccion = visibles[_indice.clamp(0, visibles.length - 1)];
     final Widget contenido = switch (seccion.titulo) {
       'Inicio' => const PantallaPanel(),
@@ -43,6 +47,7 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
       'Mapa' => const PantallaMapa(),
       'Reportes' => const PantallaReportes(),
       'Usuarios' => const PantallaUsuarios(),
+      'Demo de fallas' => const PantallaDemoFallas(),
       _ => PantallaSeccion(seccion: seccion),
     };
     final ancho = MediaQuery.sizeOf(context).width;
