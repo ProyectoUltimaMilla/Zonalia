@@ -73,6 +73,20 @@ flutter:
   assets:
     - assets/marca/
 
+  # Fuente de la app (versión 1.2): Plus Jakarta Sans, licencia OFL (assets/fuentes/OFL.txt).
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fuentes/PlusJakartaSans-Regular.ttf
+        - asset: assets/fuentes/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fuentes/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fuentes/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fuentes/PlusJakartaSans-ExtraBold.ttf
+          weight: 800
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
