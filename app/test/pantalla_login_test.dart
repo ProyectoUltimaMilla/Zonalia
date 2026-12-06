@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:zonalia/core/api/cliente_api.dart';
 import 'package:zonalia/core/api/servicio_auth.dart';
 import 'package:zonalia/estado/sesion.dart';
+import 'package:zonalia/ui/componentes/componentes.dart';
 import 'package:zonalia/ui/pantallas/pantalla_login.dart';
 
 /// Abre el login con una API falsa que responde lo que diga [responder].
@@ -62,7 +63,8 @@ void main() {
     });
     await escribir(tester, 'supervisor1', 'Clave-Demo-1');
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // 1.2: tres puntos que saltan dentro del botón, no un círculo.
+    expect(find.byType(PuntosDeCarga), findsOneWidget);
 
     respuesta.complete(
       http.Response(
@@ -100,6 +102,36 @@ void main() {
     await escribir(tester, 'rep01', 'Clave-Demo-1');
     await tester.pumpAndSettle();
     expect(find.textContaining('No hay conexión'), findsOneWidget);
+  });
+
+  testWidgets('Si la base no responde lo dice claro y deja reintentar', (
+    tester,
+  ) async {
+    var intentos = 0;
+    await abrirLogin(tester, (_) async {
+      intentos++;
+      return http.Response('{"detail":"Internal Server Error"}', 500);
+    });
+    await escribir(tester, 'supervisor1', 'Clave-Demo-1');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('La base de datos no responde. Avisa al administrador.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('servidor tuvo un problema'), findsNothing);
+    await tester.tap(find.byKey(const Key('reintentar_login')));
+    await tester.pumpAndSettle();
+    expect(intentos, 2);
+  });
+
+  testWidgets('"¿Problemas para entrar?" explica qué revisar', (tester) async {
+    await abrirLogin(tester, (_) async => http.Response('{}', 200));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('login_ayuda')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ayuda_login')), findsOneWidget);
+    expect(find.text('Tailscale'), findsOneWidget);
+    expect(find.textContaining('administrador'), findsWidgets);
   });
 
   test('Validaciones del formulario', () {
