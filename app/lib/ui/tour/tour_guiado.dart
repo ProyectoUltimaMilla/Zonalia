@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../estado/sesion.dart';
 import '../tema/tema_zonalia.dart';
 import 'ayuda_pantalla.dart';
+import 'centro_ayuda.dart';
 import 'coach_marks.dart';
 import 'marcas_tour.dart';
 import 'primera_vez.dart';
@@ -513,14 +514,10 @@ Future<void> mostrarTour(BuildContext context, String? rol) => mostrarCoach(
   ),
 );
 
-/// Ayuda de la pantalla abierta: señala solo sus botones, y al final ofrece el
-/// tutorial completo.
+/// Botón ?: abre el Centro de ayuda de la pantalla abierta (cada botón explicado,
+/// "Muéstramelo" para señalarlos y el tutorial completo).
 Future<void> mostrarAyuda(BuildContext context, String pantalla, String? rol) =>
-    mostrarCoach(
-      context,
-      ayudaDe(pantalla, rol: rol),
-      accionFinal: ('Tutorial completo', () => mostrarTour(context, rol)),
-    );
+    mostrarCentroAyuda(context, pantalla: pantalla, rol: rol);
 
 /// Botón ? de la barra superior: explica la pantalla abierta (desde ahí se abre el
 /// tutorial completo). La primera vez que alguien entra (por usuario y por rol) abre
