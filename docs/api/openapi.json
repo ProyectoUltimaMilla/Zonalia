@@ -3,7 +3,7 @@
   "info": {
     "title": "Zonalia API",
     "description": "\nAPI de **Zonalia**: asignación y seguimiento de paquetes de última milla en\nAguascalientes, fragmentada por zona (Centro, Norte, Oriente, Sur y Poniente).\n\n**Cómo autenticarse**\n\n1. `POST /auth/login` con usuario y contraseña regresa un `access_token` (JWT, 8 horas).\n2. En **Authorize** (arriba a la derecha) pega el token. Cada petición lo manda como\n   `Authorization: Bearer TOKEN`.\n\n**Roles:** `admin` (todo), `supervisor` (paquetes, asignaciones, manifiestos y reportes) y\n`repartidor` (su ruta y sus entregas). Si el rol no alcanza, la API responde `403`.\n\n**Errores:** todos regresan JSON con un campo `detail` que explica qué pasó.\n",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "paths": {
     "/auth/login": {

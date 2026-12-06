@@ -144,7 +144,7 @@ flutter build apk --release --dart-define=API_URL=https://100.64.0.1
 flutter build windows --release --dart-define=API_URL=https://100.64.0.1
 ```
 
-`API_URL` es la IP fija de N1 en Tailscale. El teléfono necesita la app de Tailscale conectada a la red del equipo; la app confía en la CA de Zonalia porque se compila con `ZONALIA_CA` ([infra/tls/README.md](infra/tls/README.md)). Las versiones ya compiladas están en la [versión 1.1.0](https://github.com/ProyectoUltimaMilla/Zonalia/releases/latest).
+`API_URL` es la IP fija de N1 en Tailscale. El teléfono necesita la app de Tailscale conectada a la red del equipo; la app confía en la CA de Zonalia porque se compila con `ZONALIA_CA` ([infra/tls/README.md](infra/tls/README.md)). Las versiones ya compiladas están en la [versión 1.2.0](https://github.com/ProyectoUltimaMilla/Zonalia/releases/latest).
 
 ### Despliegue en los nodos
 
