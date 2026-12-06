@@ -4,6 +4,10 @@ import 'package:provider/provider.dart';
 import '../../core/api/cliente_api.dart';
 import '../../core/api/servicio_asignacion.dart';
 import '../../core/modelos/asignacion.dart';
+import '../animacion/animacion.dart';
+import '../componentes/componentes.dart';
+import '../tema/tema_zonalia.dart';
+import '../tour/marcas_tour.dart';
 
 /// Asignación por zona (#40): el supervisor elige una zona, marca paquetes, elige un
 /// repartidor de esa zona y los asigna. Cada paquete es un POST /asignaciones; la base
@@ -145,7 +149,7 @@ class _PantallaAsignacionState extends State<PantallaAsignacion> {
   @override
   Widget build(BuildContext context) {
     if (_cargando && _zonas.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const ListaEsqueleto();
     }
     final ancho = MediaQuery.sizeOf(context).width;
     final paquetes = _ListaPaquetes(
@@ -165,68 +169,101 @@ class _PantallaAsignacionState extends State<PantallaAsignacion> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final z in _zonas)
-                ChoiceChip(
-                  key: Key('zona_${z.zonaId}'),
-                  label: Text('${z.nombre} (${z.porAsignar})'),
-                  selected: z.zonaId == _zonaId,
-                  onSelected: _asignando ? null : (_) => _elegirZona(z.zonaId),
-                ),
-            ],
+          child: MarcaTour(
+            MarcasTour.paquetesZonas,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (i, z) in _zonas.indexed)
+                  Aparecer(
+                    indice: i,
+                    child: ChoiceChip(
+                      key: Key('zona_${z.zonaId}'),
+                      avatar: z.zonaId == _zonaId
+                          ? null
+                          : const Icon(Icons.place_rounded, size: 18),
+                      label: Text('${z.nombre} (${z.porAsignar})'),
+                      selected: z.zonaId == _zonaId,
+                      onSelected: _asignando
+                          ? null
+                          : (_) => _elegirZona(z.zonaId),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Card(
+            child: AvisoError(
+              _error!,
               key: const Key('error_asignacion'),
-              color: Theme.of(context).colorScheme.errorContainer,
-              child: ListTile(
-                leading: const Icon(Icons.error_outline),
-                title: Text(_error!),
-              ),
+              icono: Icons.error_outline_rounded,
             ),
           ),
-        if (_cargando) const LinearProgressIndicator(),
+        if (_cargando) const LinearProgressIndicator(minHeight: 2),
         Expanded(
           child: ancho >= 800
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 3, child: paquetes),
+                    Expanded(
+                      flex: 3,
+                      child: MarcaTour(
+                        MarcasTour.paquetesLista,
+                        child: paquetes,
+                      ),
+                    ),
                     const VerticalDivider(width: 1),
-                    Expanded(flex: 2, child: repartidores),
+                    Expanded(
+                      flex: 2,
+                      child: MarcaTour(
+                        MarcasTour.paquetesRepartidor,
+                        child: repartidores,
+                      ),
+                    ),
                   ],
                 )
               : ListView(
                   children: [
-                    SizedBox(height: 360, child: paquetes),
+                    SizedBox(
+                      height: 360,
+                      child: MarcaTour(
+                        MarcasTour.paquetesLista,
+                        child: paquetes,
+                      ),
+                    ),
                     const Divider(height: 1),
-                    SizedBox(height: 280, child: repartidores),
+                    SizedBox(
+                      height: 280,
+                      child: MarcaTour(
+                        MarcasTour.paquetesRepartidor,
+                        child: repartidores,
+                      ),
+                    ),
                   ],
                 ),
         ),
         Padding(
           padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(
-            key: const Key('boton_asignar'),
-            onPressed: _asignando || _marcados.isEmpty || _repartidorId == null
-                ? null
-                : _asignar,
-            icon: _asignando
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.assignment_ind_outlined),
-            label: Text(
-              _marcados.length == 1
-                  ? 'Asignar 1 paquete'
-                  : 'Asignar ${_marcados.length} paquetes',
+          child: MarcaTour(
+            MarcasTour.paquetesAsignar,
+            child: FilledButton.icon(
+              key: const Key('boton_asignar'),
+              onPressed:
+                  _asignando || _marcados.isEmpty || _repartidorId == null
+                  ? null
+                  : _asignar,
+              icon: _asignando
+                  ? const SizedBox(width: 36, child: PuntosDeCarga())
+                  : const Icon(Icons.assignment_ind_rounded),
+              label: Text(
+                _marcados.length == 1
+                    ? 'Asignar 1 paquete'
+                    : 'Asignar ${_marcados.length} paquetes',
+              ),
             ),
           ),
         ),
@@ -251,7 +288,13 @@ class _ListaPaquetes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (paquetes.isEmpty) {
-      return const Center(child: Text('No hay paquetes por asignar'));
+      return const SingleChildScrollView(
+        child: EstadoVacio(
+          icono: Icons.task_alt_rounded,
+          titulo: 'No hay paquetes por asignar',
+          texto: 'Todo lo de esta zona ya tiene repartidor. Elige otra zona.',
+        ),
+      );
     }
     final todos = marcados.length == paquetes.length;
     return Column(
@@ -274,6 +317,7 @@ class _ListaPaquetes extends StatelessWidget {
                 dense: true,
                 value: marcados.contains(p.paqueteId),
                 onChanged: (v) => alMarcar(p.paqueteId, v ?? false),
+                secondary: const Icon(Icons.inventory_2_rounded),
                 title: Text(p.guia),
                 subtitle: Text('${p.colonia} · CP ${p.codigoPostal}'),
               );
@@ -299,8 +343,12 @@ class _ListaRepartidores extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (repartidores.isEmpty) {
-      return const Center(
-        child: Text('No hay repartidores activos en la zona'),
+      return const SingleChildScrollView(
+        child: EstadoVacio(
+          icono: Icons.person_off_rounded,
+          titulo: 'No hay repartidores activos en la zona',
+          texto: 'Da de alta o activa un repartidor de esta zona en Usuarios.',
+        ),
       );
     }
     final tema = Theme.of(context);
@@ -318,6 +366,7 @@ class _ListaRepartidores extends StatelessWidget {
             RadioListTile<int>(
               key: Key('repartidor_${r.usuarioId}'),
               value: r.usuarioId,
+              secondary: AvatarIniciales(r.nombreCompleto),
               title: Text(r.nombreCompleto),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,16 +376,52 @@ class _ListaRepartidores extends StatelessWidget {
                     '${r.libres} libres',
                   ),
                   const SizedBox(height: 4),
-                  LinearProgressIndicator(
-                    value: r.capacidadDiaria == 0
-                        ? 1
-                        : r.cargaDelDia / r.capacidadDiaria,
-                    color: r.libres <= 0 ? tema.colorScheme.error : null,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(Radios.s),
+                    child: LinearProgressIndicator(
+                      minHeight: 6,
+                      value: r.capacidadDiaria == 0
+                          ? 1
+                          : r.cargaDelDia / r.capacidadDiaria,
+                      color: r.libres <= 0
+                          ? PaletaZonalia.fallido
+                          : PaletaZonalia.azulBrillante,
+                    ),
                   ),
                 ],
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Círculo con las iniciales de una persona (lista de repartidores y de usuarios).
+class AvatarIniciales extends StatelessWidget {
+  const AvatarIniciales(this.nombre, {super.key, this.color});
+
+  final String nombre;
+  final Color? color;
+
+  /// "Beatriz Loera" -> "BL"; "rep01" -> "R".
+  static String iniciales(String nombre) {
+    final partes = nombre
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty);
+    return partes.take(2).map((p) => p.characters.first.toUpperCase()).join();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fondo = color ?? Theme.of(context).colorScheme.primaryContainer;
+    return CircleAvatar(
+      backgroundColor: fondo,
+      foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+      child: Text(
+        iniciales(nombre),
+        style: const TextStyle(fontWeight: FontWeight.w700),
       ),
     );
   }

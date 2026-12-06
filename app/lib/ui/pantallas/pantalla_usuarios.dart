@@ -5,6 +5,11 @@ import '../../core/api/cliente_api.dart';
 import '../../core/api/servicio_usuarios.dart';
 import '../../core/modelos/usuario.dart';
 import 'formulario_usuario.dart';
+import '../animacion/animacion.dart';
+import '../componentes/componentes.dart';
+import '../tema/tema_zonalia.dart';
+import '../tour/marcas_tour.dart';
+import 'pantalla_asignacion.dart' show AvatarIniciales;
 
 /// Usuarios y repartidores (#38): lista con búsqueda, alta, edición y baja.
 class PantallaUsuarios extends StatefulWidget {
@@ -92,41 +97,49 @@ class _PantallaUsuariosState extends State<PantallaUsuarios> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('boton_nuevo_usuario'),
-        onPressed: _cargando ? null : _abrirFormulario,
-        icon: const Icon(Icons.person_add_alt),
-        label: const Text('Nuevo usuario'),
+      floatingActionButton: MarcaTour(
+        MarcasTour.usuariosNuevo,
+        child: FloatingActionButton.extended(
+          key: const Key('boton_nuevo_usuario'),
+          onPressed: _cargando ? null : _abrirFormulario,
+          icon: const Icon(Icons.person_add_alt_1_rounded),
+          label: const Text('Nuevo usuario'),
+        ),
       ),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: TextField(
-              key: const Key('campo_busqueda'),
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                labelText: 'Buscar por nombre o usuario',
-                border: OutlineInputBorder(),
+            child: MarcaTour(
+              MarcasTour.usuariosBuscar,
+              child: TextField(
+                key: const Key('campo_busqueda'),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search_rounded),
+                  labelText: 'Buscar por nombre o usuario',
+                ),
+                onChanged: (valor) => setState(() => _busqueda = valor),
               ),
-              onChanged: (valor) => setState(() => _busqueda = valor),
             ),
           ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                for (final entrada in {null: 'Todos', ...roles}.entries)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(entrada.value),
-                      selected: _rol == entrada.key,
-                      onSelected: (_) => setState(() => _rol = entrada.key),
+            child: MarcaTour(
+              MarcasTour.usuariosFiltro,
+              child: Row(
+                children: [
+                  for (final entrada in {null: 'Todos', ...roles}.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(entrada.value),
+                        selected: _rol == entrada.key,
+                        onSelected: (_) => setState(() => _rol = entrada.key),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           Expanded(child: _lista()),
@@ -136,25 +149,29 @@ class _PantallaUsuariosState extends State<PantallaUsuarios> {
   }
 
   Widget _lista() {
-    if (_cargando) return const Center(child: CircularProgressIndicator());
+    if (_cargando) return const ListaEsqueleto();
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: _cargar, child: const Text('Reintentar')),
-          ],
+      return EstadoVacio(
+        icono: Icons.cloud_off_rounded,
+        titulo: 'No se pudo cargar',
+        texto: _error!,
+        accion: FilledButton.icon(
+          onPressed: _cargar,
+          icon: const Icon(Icons.refresh_rounded),
+          label: const Text('Reintentar'),
         ),
       );
     }
     final usuarios = _filtrados;
     if (usuarios.isEmpty) {
-      return const Center(child: Text('No hay usuarios con ese filtro.'));
+      return const EstadoVacio(
+        icono: Icons.person_search_rounded,
+        titulo: 'Sin resultados',
+        texto: 'No hay usuarios con ese filtro.',
+      );
     }
     return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 88),
+      padding: const EdgeInsets.only(bottom: 88, top: Espacio.s),
       itemCount: usuarios.length,
       itemBuilder: (context, i) {
         final u = usuarios[i];
@@ -164,23 +181,36 @@ class _PantallaUsuariosState extends State<PantallaUsuarios> {
           if (u.esRepartidor) _nombreZona(u.zonaId),
           if (u.esRepartidor) '${u.capacidadDiaria} paquetes al día',
         ].join(' · ');
-        return ListTile(
-          key: Key('usuario_${u.usuarioId}'),
-          enabled: true,
-          leading: CircleAvatar(
-            child: Icon(u.activo ? Icons.person : Icons.person_off_outlined),
+        return Aparecer(
+          indice: i,
+          child: ListTile(
+            key: Key('usuario_${u.usuarioId}'),
+            enabled: true,
+            leading: AvatarIniciales(
+              u.nombreCompleto,
+              color: u.activo ? _colorRol(u.rol) : null,
+            ),
+            title: Text(
+              u.nombreCompleto,
+              style: u.activo
+                  ? null
+                  : const TextStyle(decoration: TextDecoration.lineThrough),
+            ),
+            subtitle: Text(detalle),
+            trailing: u.activo
+                ? const Icon(Icons.chevron_right_rounded)
+                : const ChipEstado(estado: 'fallido', texto: 'Baja'),
+            onTap: () => _abrirFormulario(u),
           ),
-          title: Text(
-            u.nombreCompleto,
-            style: u.activo
-                ? null
-                : const TextStyle(decoration: TextDecoration.lineThrough),
-          ),
-          subtitle: Text(detalle),
-          trailing: u.activo ? null : const Chip(label: Text('Baja')),
-          onTap: () => _abrirFormulario(u),
         );
       },
     );
   }
 }
+
+/// Fondo suave del avatar según el rol (no es un color de estado).
+Color _colorRol(String rol) => switch (rol) {
+  'admin' => const Color(0xFFE3DEFA),
+  'supervisor' => PaletaZonalia.azulClaro,
+  _ => const Color(0xFFFFE9C2),
+};

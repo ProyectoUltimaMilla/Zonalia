@@ -10,6 +10,12 @@ import '../../core/dispositivo/ubicacion.dart';
 import '../../core/modelos/parada.dart';
 import '../../estado/cola_confirmaciones.dart';
 import '../../estado/ruta_del_dia.dart';
+import '../animacion/animacion.dart';
+import '../componentes/componentes.dart';
+import '../tema/tema_zonalia.dart';
+import '../tour/ayuda_pantalla.dart';
+import '../tour/marcas_tour.dart';
+import '../tour/tour_guiado.dart';
 
 /// Motivos de una entrega fallida que el repartidor elige con un toque.
 const motivosFallo = [
@@ -20,6 +26,9 @@ const motivosFallo = [
 ];
 
 /// Confirmación de una entrega (#35): foto, ubicación y, si falló, el motivo.
+///
+/// Versión 1.2: al confirmar una entrega sale un círculo verde que rebota y una
+/// palomita que se dibuja, sobre el degradado verde que se mueve.
 class PantallaConfirmar extends StatefulWidget {
   const PantallaConfirmar({
     super.key,
@@ -118,6 +127,9 @@ class _PantallaConfirmarState extends State<PantallaConfirmar> {
         ),
       );
       ruta.marcar(widget.parada, widget.resultado);
+      if (envio == Envio.enviada && _esEntrega && mounted) {
+        await mostrarEntregaConfirmada(context, widget.parada.destinatario);
+      }
       avisos.showSnackBar(
         SnackBar(
           content: Text(switch (envio) {
@@ -146,19 +158,78 @@ class _PantallaConfirmarState extends State<PantallaConfirmar> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_esEntrega ? 'Confirmar entrega' : 'No se pudo entregar'),
+        actions: [
+          BotonAyuda(
+            pantalla: _esEntrega
+                ? AyudaPantalla.confirmar
+                : AyudaPantalla.noSePudo,
+          ),
+        ],
       ),
       body: Form(
         key: _formulario,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Espacio.l),
           children: [
-            Text(widget.parada.destinatario, style: tema.textTheme.titleLarge),
-            Text(widget.parada.direccion),
-            const SizedBox(height: 24),
-            if (_esEntrega) ..._seccionFoto(tema),
-            if (!_esEntrega) ..._seccionMotivo(),
-            const SizedBox(height: 24),
-            ..._seccionUbicacion(tema),
+            TarjetaZonalia(
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor:
+                        (_esEntrega
+                                ? PaletaZonalia.entregado
+                                : PaletaZonalia.fallido)
+                            .withValues(alpha: 0.14),
+                    child: Icon(
+                      _esEntrega
+                          ? Icons.check_circle_rounded
+                          : Icons.cancel_rounded,
+                      color: _esEntrega
+                          ? PaletaZonalia.entregado
+                          : PaletaZonalia.fallido,
+                    ),
+                  ),
+                  const SizedBox(width: Espacio.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.parada.destinatario,
+                          style: tema.textTheme.titleLarge,
+                        ),
+                        Text(widget.parada.direccion),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Espacio.xl),
+            if (_esEntrega)
+              MarcaTour(
+                MarcasInternas.confirmarFoto,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _seccionFoto(tema),
+                ),
+              ),
+            if (!_esEntrega)
+              MarcaTour(
+                MarcasInternas.confirmarMotivo,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _seccionMotivo(),
+                ),
+              ),
+            const SizedBox(height: Espacio.xl),
+            MarcaTour(
+              MarcasInternas.confirmarUbicacion,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _seccionUbicacion(tema),
+              ),
+            ),
             if (_error != null) ...[
               const SizedBox(height: 16),
               Text(
@@ -168,16 +239,16 @@ class _PantallaConfirmarState extends State<PantallaConfirmar> {
               ),
             ],
             const SizedBox(height: 24),
-            FilledButton(
-              key: const Key('boton_enviar'),
-              onPressed: _enviando ? null : _enviar,
-              child: _enviando
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Enviar'),
+            MarcaTour(
+              MarcasInternas.confirmarEnviar,
+              child: BotonPrincipal(
+                key: const Key('boton_enviar'),
+                texto: 'Enviar',
+                icono: Icons.send_rounded,
+                cargando: _enviando,
+                color: _esEntrega ? PaletaZonalia.entregado : null,
+                onPressed: _enviar,
+              ),
             ),
           ],
         ),
@@ -206,7 +277,7 @@ class _PantallaConfirmarState extends State<PantallaConfirmar> {
     OutlinedButton.icon(
       key: const Key('boton_foto'),
       onPressed: _enviando ? null : _tomarFoto,
-      icon: const Icon(Icons.photo_camera_outlined),
+      icon: const Icon(Icons.photo_camera_rounded),
       label: Text(_foto == null ? 'Tomar foto' : 'Tomar otra'),
     ),
   ];
@@ -247,15 +318,12 @@ class _PantallaConfirmarState extends State<PantallaConfirmar> {
       children: [
         Expanded(child: Text('Ubicación', style: tema.textTheme.titleMedium)),
         if (_buscandoUbicacion)
-          const SizedBox(
-            height: 16,
-            width: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
+          PuntosDeCarga(color: tema.colorScheme.primary)
         else
-          TextButton(
+          TextButton.icon(
             onPressed: _buscarUbicacion,
-            child: const Text('Volver a leer'),
+            icon: const Icon(Icons.my_location_rounded, size: 18),
+            label: const Text('Volver a leer'),
           ),
       ],
     ),
@@ -288,6 +356,97 @@ class _PantallaConfirmarState extends State<PantallaConfirmar> {
       ],
     ),
   ];
+}
+
+/// Pantalla de "Entrega confirmada": degradado verde que se mueve, círculo que rebota
+/// y palomita que se dibuja. Se cierra sola en menos de 2 segundos (o al tocarla).
+Future<void> mostrarEntregaConfirmada(
+  BuildContext context,
+  String destinatario,
+) => showGeneralDialog<void>(
+  context: context,
+  barrierDismissible: false,
+  transitionDuration: Movimiento.duracion(context, Duracion.media),
+  pageBuilder: (_, _, _) => _EntregaConfirmada(destinatario),
+  transitionBuilder: (_, animacion, _, hijo) => FadeTransition(
+    opacity: animacion,
+    child: ScaleTransition(
+      scale: Tween(begin: 1.06, end: 1.0).animate(animacion),
+      child: hijo,
+    ),
+  ),
+);
+
+class _EntregaConfirmada extends StatefulWidget {
+  const _EntregaConfirmada(this.destinatario);
+
+  final String destinatario;
+
+  @override
+  State<_EntregaConfirmada> createState() => _EntregaConfirmadaState();
+}
+
+class _EntregaConfirmadaState extends State<_EntregaConfirmada>
+    with SingleTickerProviderStateMixin {
+  /// Cuánto se queda en pantalla. Es una animación (no un temporizador): avanza
+  /// cuadro por cuadro y al terminar se cierra.
+  late final AnimationController _tiempo = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1700),
+  );
+
+  bool _cerrado = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tiempo.forward().whenComplete(_cerrar);
+  }
+
+  void _cerrar() {
+    if (_cerrado || !mounted) return;
+    _cerrado = true;
+    Navigator.of(context).pop();
+  }
+
+  @override
+  void dispose() {
+    _tiempo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    return GestureDetector(
+      onTap: _cerrar,
+      child: DegradadoVivo(
+        key: const Key('entrega_confirmada'),
+        colores: PaletaZonalia.degradadoExito,
+        ciclo: const Duration(seconds: 6),
+        child: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const PalomitaAnimada(tamano: 140, color: Colors.white24),
+                const SizedBox(height: Espacio.xl),
+                Text(
+                  '¡Entregado!',
+                  style: textos.headlineMedium?.copyWith(color: Colors.white),
+                ),
+                const SizedBox(height: Espacio.s),
+                Text(
+                  widget.destinatario,
+                  style: textos.titleMedium?.copyWith(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Campo de una coordenada. Es opcional, pero si se escribe debe ser válida.
