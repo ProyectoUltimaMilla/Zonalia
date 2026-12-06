@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/modelos/parada.dart';
 import '../../estado/cola_confirmaciones.dart';
 import '../../estado/ruta_del_dia.dart';
+import '../etiqueta_estado.dart';
 import 'pantalla_confirmar.dart';
 
 /// Detalle de una parada (#35): a quién se entrega, dónde, y los dos botones.
@@ -29,7 +30,10 @@ class PantallaParada extends StatelessWidget {
         children: [
           Text(actual.destinatario, style: texto.headlineSmall),
           const SizedBox(height: 8),
-          Chip(label: Text(textoEstado(actual.estado))),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: EtiquetaEstado(actual.estado),
+          ),
           const SizedBox(height: 8),
           _Dato(Icons.place_outlined, 'Dirección', actual.direccion),
           _Dato(

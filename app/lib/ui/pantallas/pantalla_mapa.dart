@@ -21,8 +21,10 @@ const Map<int, String> zonas = {
 };
 
 /// Mapa de entregas (#54): un marcador donde se entregó cada paquete del día.
-/// No traza rutas. El administrador y el supervisor ven todas y filtran por zona;
-/// el repartidor ve solo las suyas (la API decide qué regresa).
+/// El administrador y el supervisor ven todas y filtran por zona. El repartidor ve
+/// solo las suyas (la API decide qué regresa) y, además, la ruta que ya recorrió:
+/// una línea que une sus entregas en orden de hora, con cada marcador numerado.
+/// No es una ruta sugerida: solo une los puntos donde ya confirmó.
 class PantallaMapa extends StatefulWidget {
   const PantallaMapa({super.key, this.filtrarPorZona = true});
 
@@ -39,6 +41,13 @@ class PantallaMapa extends StatefulWidget {
 class _PantallaMapaState extends State<PantallaMapa> {
   late final ServicioMapa _servicio = ServicioMapa(context.read<ClienteApi>());
   final MapController _mapa = MapController();
+
+  /// El repartidor ve su recorrido: los puntos en orden de hora y numerados.
+  bool get _conRecorrido => !widget.filtrarPorZona;
+
+  /// Los puntos en el orden en que se confirmaron (el 1 es la primera entrega).
+  List<PuntoEntrega> get _enOrden =>
+      [..._puntos]..sort((a, b) => a.registradaEn.compareTo(b.registradaEn));
   DateTime _fecha = DateTime.now();
   int? _zonaId;
   List<PuntoEntrega> _puntos = const [];
@@ -154,16 +163,32 @@ class _PantallaMapaState extends State<PantallaMapa> {
                           'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'mx.edu.uaa.zonalia',
                     ),
+                  if (_conRecorrido && _puntos.length > 1)
+                    PolylineLayer(
+                      polylines: [
+                        Polyline(
+                          points: [
+                            for (final p in _enOrden)
+                              LatLng(p.latitud, p.longitud),
+                          ],
+                          strokeWidth: 4,
+                          color: PaletaZonalia.azul.withValues(alpha: 0.8),
+                        ),
+                      ],
+                    ),
                   MarkerLayer(
                     markers: [
-                      for (final punto in _puntos)
+                      for (final (i, punto) in _enOrden.indexed)
                         Marker(
                           point: LatLng(punto.latitud, punto.longitud),
                           width: 40,
                           height: 40,
-                          alignment: Alignment.topCenter,
+                          alignment: _conRecorrido
+                              ? Alignment.center
+                              : Alignment.topCenter,
                           child: _Marcador(
                             punto: punto,
+                            numero: _conRecorrido ? i + 1 : null,
                             onTap: () => _verDetalle(punto),
                           ),
                         ),
@@ -274,25 +299,51 @@ class _Leyenda extends StatelessWidget {
 }
 
 class _Marcador extends StatelessWidget {
-  const _Marcador({required this.punto, required this.onTap});
+  const _Marcador({required this.punto, required this.onTap, this.numero});
 
   final PuntoEntrega punto;
   final VoidCallback onTap;
 
+  /// Orden de la entrega en el recorrido del repartidor; null = marcador de pin.
+  final int? numero;
+
   @override
   Widget build(BuildContext context) {
+    final color = PaletaZonalia.deEstado(punto.resultado);
     return Semantics(
       button: true,
-      label: 'Entrega ${punto.guia}',
+      label: numero == null
+          ? 'Entrega ${punto.guia}'
+          : 'Entrega $numero, guía ${punto.guia}',
       child: GestureDetector(
         key: Key('marcador_${punto.guia}'),
         onTap: onTap,
-        child: Icon(
-          Icons.place,
-          size: 40,
-          color: PaletaZonalia.deEstado(punto.resultado),
-          shadows: const [Shadow(blurRadius: 4, color: Colors.black38)],
-        ),
+        child: numero == null
+            ? Icon(
+                Icons.place,
+                size: 40,
+                color: color,
+                shadows: const [Shadow(blurRadius: 4, color: Colors.black38)],
+              )
+            : Container(
+                key: Key('numero_$numero'),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 3),
+                  boxShadow: const [
+                    BoxShadow(blurRadius: 4, color: Colors.black38),
+                  ],
+                ),
+                child: Text(
+                  '$numero',
+                  style: TextStyle(
+                    color: PaletaZonalia.textoSobre(color),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
       ),
     );
   }

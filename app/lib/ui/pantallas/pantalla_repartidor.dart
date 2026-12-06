@@ -10,7 +10,10 @@ import '../../estado/cola_confirmaciones.dart';
 import '../../estado/ruta_del_dia.dart';
 import '../boton_cerrar_sesion.dart';
 import '../marca/logo_zonalia.dart';
+import '../etiqueta_estado.dart';
 import '../tema/tema_zonalia.dart';
+import '../tour/tour_guiado.dart';
+import 'pantalla_confirmar.dart';
 import 'pantalla_mapa.dart';
 import 'pantalla_parada.dart';
 
@@ -85,6 +88,7 @@ class _MisEntregas extends StatelessWidget {
             icon: const Icon(Icons.refresh),
             onPressed: ruta.cargando ? null : () => _actualizar(context),
           ),
+          const BotonTutorial(rol: 'repartidor'),
           const BotonCerrarSesion(),
         ],
       ),
@@ -175,49 +179,108 @@ class _MisEntregas extends StatelessWidget {
   }
 }
 
+/// Tarjeta compacta de una parada: número, destinatario, colonia y el estado como
+/// etiqueta de color. Si el paquete está en ruta, un botón grande para confirmar.
 class _TarjetaParada extends StatelessWidget {
   const _TarjetaParada(this.parada);
 
   final Parada parada;
 
+  /// La ruta y la cola (#41) pasan a la pantalla nueva, que es otra ruta del Navigator.
+  void _abrir(BuildContext context, Widget pantalla) {
+    final ruta = context.read<RutaDelDia>();
+    final cola = context.read<ColaConfirmaciones>();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: ruta),
+            ChangeNotifierProvider.value(value: cola),
+          ],
+          child: pantalla,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
+    final tema = Theme.of(context);
+    final esquema = tema.colorScheme;
     final colorEstado = PaletaZonalia.deEstado(parada.estado);
     return Card(
-      child: ListTile(
-        key: Key('parada_${parada.paqueteId}'),
-        leading: CircleAvatar(
-          backgroundColor: parada.terminada
-              ? esquema.surfaceContainerHighest
-              : esquema.primaryContainer,
-          foregroundColor: esquema.onPrimaryContainer,
-          child: Text('${parada.orden}'),
-        ),
-        title: Text(parada.destinatario),
-        subtitle: Text('${parada.direccion}\n${parada.colonia}'),
-        isThreeLine: true,
-        trailing: Chip(
-          label: Text(textoEstado(parada.estado)),
-          side: BorderSide(color: colorEstado),
-          backgroundColor: colorEstado.withValues(alpha: 0.12),
-        ),
-        onTap: () {
-          // La ruta y la cola (#41) pasan a la pantalla nueva, que es otra ruta del Navigator.
-          final ruta = context.read<RutaDelDia>();
-          final cola = context.read<ColaConfirmaciones>();
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => MultiProvider(
-                providers: [
-                  ChangeNotifierProvider.value(value: ruta),
-                  ChangeNotifierProvider.value(value: cola),
+      key: Key('tarjeta_${parada.paqueteId}'),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            key: Key('parada_${parada.paqueteId}'),
+            onTap: () => _abrir(context, PantallaParada(parada: parada)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundColor: colorEstado,
+                    foregroundColor: PaletaZonalia.textoSobre(colorEstado),
+                    child: Text(
+                      '${parada.orden}',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          parada.destinatario,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tema.textTheme.titleSmall,
+                        ),
+                        Text(
+                          '${parada.direccion} · ${parada.colonia}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tema.textTheme.bodySmall?.copyWith(
+                            color: esquema.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  EtiquetaEstado(parada.estado),
                 ],
-                child: PantallaParada(parada: parada),
               ),
             ),
-          );
-        },
+          ),
+          if (parada.sePuedeConfirmar)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: FilledButton.icon(
+                key: Key('confirmar_${parada.paqueteId}'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  backgroundColor: PaletaZonalia.entregado,
+                  foregroundColor: Colors.white,
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                icon: const Icon(Icons.check_circle_outline),
+                label: const Text('Confirmar entrega'),
+                onPressed: () => _abrir(
+                  context,
+                  PantallaConfirmar(parada: parada, resultado: 'entregado'),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
