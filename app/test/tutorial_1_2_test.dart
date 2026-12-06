@@ -23,6 +23,9 @@ Future<void> tocarAyuda(
 }) async {
   await tester.tap(find.byKey(Key(llave)));
   await tester.pumpAndSettle();
+  // El ? abre el Centro de ayuda; "Muéstramelo" señala los botones.
+  await tester.tap(find.byKey(const Key('ayuda_mostrar')));
+  await tester.pumpAndSettle();
 }
 
 void main() {
