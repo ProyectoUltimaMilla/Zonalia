@@ -13,6 +13,16 @@ Future<void> abrir(WidgetTester tester, String rol, double ancho) async {
   await tester.pumpAndSettle();
 }
 
+/// Toca una sección. En el teléfono, las que no caben en la barra están en "Más".
+Future<void> tocarSeccion(WidgetTester tester, String seccion) async {
+  if (find.text(seccion).evaluate().isEmpty) {
+    await tester.tap(find.text('Más'));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.text(seccion).last);
+  await tester.pumpAndSettle();
+}
+
 String tituloActual(WidgetTester tester) =>
     (tester.widget<AppBar>(find.byType(AppBar)).title! as Text).data!;
 
@@ -32,8 +42,7 @@ void main() {
         'Usuarios',
         'Inicio',
       ]) {
-        await tester.tap(find.text(seccion).last);
-        await tester.pumpAndSettle();
+        await tocarSeccion(tester, seccion);
         expect(tituloActual(tester), seccion);
       }
     });
@@ -46,6 +55,25 @@ void main() {
       expect(tituloActual(tester), 'Paquetes');
     });
   }
+
+  testWidgets('En el teléfono el admin tiene 5 botones y "Más" (1.2)', (
+    tester,
+  ) async {
+    await abrir(tester, 'admin', 400);
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.text('Más'), findsOneWidget);
+    expect(find.text('Usuarios'), findsNothing);
+    await tester.tap(find.text('Más'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reportes'), findsOneWidget);
+    expect(find.text('Usuarios'), findsOneWidget);
+  });
+
+  testWidgets('El supervisor en teléfono no necesita "Más"', (tester) async {
+    await abrir(tester, 'supervisor', 400);
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.text('Más'), findsNothing);
+  });
 
   testWidgets('Cerrar sesión regresa al login', (tester) async {
     await abrir(tester, 'supervisor', 1000);

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
 import 'package:zonalia/estado/sesion.dart';
+import 'package:zonalia/ui/pantallas/pantalla_mapa.dart';
 
 import 'apoyo_app.dart';
 
@@ -117,5 +119,13 @@ void main() {
     expect(find.text('Mapa de mis entregas'), findsOneWidget);
     expect(find.byKey(const Key('filtro_zona')), findsNothing);
     expect(find.byKey(const Key('marcador_JT0001')), findsOneWidget);
+  });
+
+  test('La línea del recorrido avanza de entrega en entrega (1.2)', () {
+    const puntos = [LatLng(0, 0), LatLng(0, 10), LatLng(10, 10)];
+    expect(recorridoHasta(puntos, 0), [const LatLng(0, 0), const LatLng(0, 0)]);
+    expect(recorridoHasta(puntos, 0.25).last, const LatLng(0, 5));
+    expect(recorridoHasta(puntos, 0.75).length, 3);
+    expect(recorridoHasta(puntos, 1), puntos);
   });
 }

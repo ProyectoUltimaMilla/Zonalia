@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zonalia/estado/sesion.dart';
+import 'package:zonalia/ui/seccion.dart';
+import 'package:zonalia/ui/tour/marcas_tour.dart';
 
 import 'apoyo_app.dart';
 
@@ -28,8 +30,35 @@ void main() {
 
   testWidgets('Tocar una sección cambia el contenido', (tester) async {
     await abrirConAncho(tester, 400);
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Reportes'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Mapa'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Mapa'), findsOneWidget);
+  });
+
+  testWidgets('El tutorial puede pedir abrir una sección (1.2)', (
+    tester,
+  ) async {
+    await abrirConAncho(tester, 1000);
+    await tester.pumpAndSettle();
+    MarcasTour.seccionPedida.value = 'Reportes';
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Reportes'), findsOneWidget);
+    expect(MarcasTour.seccionActual.value, 'Reportes');
+    expect(MarcasTour.seccionPedida.value, isNull);
+  });
+
+  testWidgets('Cada botón del menú tiene su marca para el tutorial', (
+    tester,
+  ) async {
+    await abrirConAncho(tester, 1300);
+    await tester.pumpAndSettle();
+    for (final s in seccionesPara('admin')) {
+      expect(
+        MarcasTour.visible(MarcasTour.menu(s.titulo)),
+        isTrue,
+        reason: s.titulo,
+      );
+    }
+    expect(find.byKey(const Key('menu_lateral')), findsOneWidget);
   });
 }

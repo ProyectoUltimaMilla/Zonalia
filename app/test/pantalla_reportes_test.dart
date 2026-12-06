@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:zonalia/core/api/cliente_api.dart';
 import 'package:zonalia/core/api/servicio_reportes.dart';
+import 'package:zonalia/ui/componentes/componentes.dart';
 import 'package:zonalia/ui/pantallas/pantalla_reportes.dart';
 
 import 'apoyo_app.dart';
@@ -54,20 +55,22 @@ void main() {
     expect(find.byType(Image), findsNWidgets(4));
     for (final i in indicadores) {
       expect(find.text(i.titulo), findsOneWidget);
+      expect(find.text(descripcionReporte[i.clave]!.$2), findsOneWidget);
     }
   });
 
-  testWidgets('Mientras llegan, cada gráfica muestra su indicador de carga', (
+  testWidgets('Mientras llegan, cada gráfica muestra su esqueleto (1.2)', (
     tester,
   ) async {
     final pendiente = Completer<http.Response>();
     await abrir(tester, (_) => pendiente.future);
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsNWidgets(4));
+    expect(find.byType(Brillo), findsNWidgets(4));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     pendiente.complete(http.Response.bytes(png, 200));
     await tester.pumpAndSettle();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(Brillo), findsNothing);
   });
 
   testWidgets('Si una falla, las demás se ven y esa se puede reintentar', (

@@ -118,6 +118,11 @@ Future<ApiUsuarios> abrirUsuarios(
 }) async {
   final apiUsuarios = api ?? ApiUsuarios();
   await iniciarAppAdmin(tester, apiUsuarios, ancho: ancho);
+  // En el teléfono (1.2), Usuarios está dentro de "Más".
+  if (find.text('Usuarios').evaluate().isEmpty) {
+    await tester.tap(find.text('Más'));
+    await tester.pumpAndSettle();
+  }
   await tester.tap(find.text('Usuarios').first);
   await tester.pumpAndSettle();
   return apiUsuarios;

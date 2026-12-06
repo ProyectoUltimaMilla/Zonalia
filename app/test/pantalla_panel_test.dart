@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:zonalia/estado/sesion.dart';
+import 'package:zonalia/ui/pantallas/pantalla_panel.dart';
 
 import 'apoyo_app.dart';
 
@@ -77,7 +78,10 @@ void main() {
     final api = ApiPanel();
     await abrirPanel(tester, api, 'admin');
     expect(find.text('N3 · Réplica'), findsOneWidget);
-    expect(find.textContaining('Caído · ConnectionTimeout'), findsOneWidget);
+    // Texto amigable (1.2): ni "ConnectionTimeout" ni nombres técnicos.
+    expect(find.textContaining('No responde desde'), findsOneWidget);
+    expect(find.text('Tardó demasiado en contestar'), findsOneWidget);
+    expect(find.textContaining('ConnectionTimeout'), findsNothing);
     expect(find.textContaining('Sin datos'), findsOneWidget);
     expect(
       find.text('66 entregados · 5 fallidos · 3 en ruta · 17 por asignar'),
@@ -97,14 +101,14 @@ void main() {
     final api = ApiPanel();
     await abrirPanel(tester, api, 'admin');
     expect(api.veces('/resumen-del-dia'), 1);
-    expect(find.textContaining('Caído'), findsOneWidget);
+    expect(find.textContaining('No responde'), findsOneWidget);
 
     api.estadoN3 = 'arriba'; // la réplica regresó
     await tester.pump(const Duration(seconds: 30));
     await tester.pumpAndSettle();
     expect(api.veces('/resumen-del-dia'), 2);
     expect(api.veces('/monitoreo'), 2);
-    expect(find.textContaining('Caído'), findsNothing);
+    expect(find.textContaining('No responde'), findsNothing);
   });
 
   testWidgets('Si MongoDB no responde, las zonas se siguen viendo', (
@@ -121,6 +125,10 @@ void main() {
   ) async {
     final api = ApiPanel();
     final monitoreo = Completer<http.Response>();
+    // Pantalla alta: Inicio crece (encabezado y números) y las zonas quedan abajo.
+    tester.view.physicalSize = const Size(1000, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       appDePrueba(Sesion()..iniciar('token', 'admin'), (request) {
         if (request.url.path == '/monitoreo') return monitoreo.future;
@@ -150,5 +158,32 @@ void main() {
     expect(find.byKey(const Key('nodo_N3')), findsOneWidget);
     resumen.complete(jsonFalso(<Object>[], 200));
     await tester.pumpAndSettle();
+  });
+
+  test('Fecha, saludo y motivo en palabras normales (1.2)', () {
+    expect(fechaDeHoy(DateTime(2026, 12, 5)), 'Hoy, sábado 5 dic');
+    expect(saludo(DateTime(2026, 12, 5, 9)), 'Buenos días');
+    expect(saludo(DateTime(2026, 12, 5, 15)), 'Buenas tardes');
+    expect(saludo(DateTime(2026, 12, 5, 21)), 'Buenas noches');
+    expect(motivoAmigable('ConnectionTimeout'), 'Tardó demasiado en contestar');
+    expect(motivoAmigable('OperationalError'), 'No acepta conexiones');
+  });
+
+  testWidgets('Mientras llega el resumen se ve el esqueleto, no un círculo', (
+    tester,
+  ) async {
+    final resumen = Completer<http.Response>();
+    await tester.pumpWidget(
+      appDePrueba(Sesion()..iniciar('token', 'supervisor'), (request) {
+        if (request.url.path == '/resumen-del-dia') return resumen.future;
+        return soloPanel(request);
+      }),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('panel_cargando')), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    resumen.complete(jsonFalso(<Object>[], 200));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('panel_cargando')), findsNothing);
   });
 }

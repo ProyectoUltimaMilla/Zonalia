@@ -6,7 +6,10 @@ import 'package:provider/provider.dart';
 import '../../core/api/cliente_api.dart';
 import '../../core/api/servicio_mapa.dart';
 import '../../core/modelos/punto_entrega.dart';
+import '../animacion/animacion.dart';
+import '../componentes/componentes.dart';
 import '../tema/tema_zonalia.dart';
+import '../tour/marcas_tour.dart';
 
 /// Centro de la ciudad de Aguascalientes: donde abre el mapa si no hay puntos.
 const LatLng centroAguascalientes = LatLng(21.8818, -102.2916);
@@ -25,6 +28,9 @@ const Map<int, String> zonas = {
 /// solo las suyas (la API decide qué regresa) y, además, la ruta que ya recorrió:
 /// una línea que une sus entregas en orden de hora, con cada marcador numerado.
 /// No es una ruta sugerida: solo une los puntos donde ya confirmó.
+///
+/// Versión 1.2: los marcadores caen uno tras otro y la línea del recorrido se dibuja
+/// en el orden de las entregas.
 class PantallaMapa extends StatefulWidget {
   const PantallaMapa({super.key, this.filtrarPorZona = true});
 
@@ -142,70 +148,124 @@ class _PantallaMapaState extends State<PantallaMapa> {
             ],
           ),
         Expanded(
-          child: Stack(
-            children: [
-              FlutterMap(
-                mapController: _mapa,
-                options: MapOptions(
-                  initialCenter: centroAguascalientes,
-                  initialZoom: 12,
-                  minZoom: 10,
-                  maxZoom: 18,
-                  onMapReady: () {
-                    _mapaListo = true;
-                    _encuadrar();
-                  },
-                ),
-                children: [
-                  if (PantallaMapa.mostrarMosaicos)
-                    TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'mx.edu.uaa.zonalia',
-                    ),
-                  if (_conRecorrido && _puntos.length > 1)
-                    PolylineLayer(
-                      polylines: [
-                        Polyline(
-                          points: [
-                            for (final p in _enOrden)
-                              LatLng(p.latitud, p.longitud),
-                          ],
-                          strokeWidth: 4,
-                          color: PaletaZonalia.azul.withValues(alpha: 0.8),
-                        ),
+          child: MarcaTour(
+            MarcasTour.mapaMarcadores,
+            child: Stack(
+              children: [
+                FlutterMap(
+                  mapController: _mapa,
+                  options: MapOptions(
+                    initialCenter: centroAguascalientes,
+                    initialZoom: 12,
+                    minZoom: 10,
+                    maxZoom: 18,
+                    onMapReady: () {
+                      _mapaListo = true;
+                      _encuadrar();
+                    },
+                  ),
+                  children: [
+                    if (PantallaMapa.mostrarMosaicos)
+                      TileLayer(
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'mx.edu.uaa.zonalia',
+                      ),
+                    if (_conRecorrido && _puntos.length > 1)
+                      _RutaQueSeDibuja(
+                        key: ValueKey(_enOrden.map((p) => p.guia).join()),
+                        puntos: [
+                          for (final p in _enOrden)
+                            LatLng(p.latitud, p.longitud),
+                        ],
+                      ),
+                    MarkerLayer(
+                      markers: [
+                        for (final (i, punto) in _enOrden.indexed)
+                          Marker(
+                            point: LatLng(punto.latitud, punto.longitud),
+                            width: 40,
+                            height: 40,
+                            alignment: _conRecorrido
+                                ? Alignment.center
+                                : Alignment.topCenter,
+                            // Cada marcador cae desde arriba, uno tras otro.
+                            child: Aparecer(
+                              key: ValueKey(
+                                'cae_${punto.guia}_$_fecha$_zonaId',
+                              ),
+                              indice: i,
+                              desde: const Offset(0, -0.9),
+                              child: _Marcador(
+                                punto: punto,
+                                numero: _conRecorrido ? i + 1 : null,
+                                onTap: () => _verDetalle(punto),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
-                  MarkerLayer(
-                    markers: [
-                      for (final (i, punto) in _enOrden.indexed)
-                        Marker(
-                          point: LatLng(punto.latitud, punto.longitud),
-                          width: 40,
-                          height: 40,
-                          alignment: _conRecorrido
-                              ? Alignment.center
-                              : Alignment.topCenter,
-                          child: _Marcador(
-                            punto: punto,
-                            numero: _conRecorrido ? i + 1 : null,
-                            onTap: () => _verDetalle(punto),
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (PantallaMapa.mostrarMosaicos)
-                    SimpleAttributionLayer.singleLink(
-                      text: '© colaboradores de OpenStreetMap',
-                    ),
-                ],
-              ),
-              if (!_cargando && _error == null && _puntos.isEmpty)
-                const _SinPuntos(),
-            ],
+                    if (PantallaMapa.mostrarMosaicos)
+                      SimpleAttributionLayer.singleLink(
+                        text: '© colaboradores de OpenStreetMap',
+                      ),
+                  ],
+                ),
+                if (!_cargando && _error == null && _puntos.isEmpty)
+                  const _SinPuntos(),
+              ],
+            ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Los puntos del recorrido hasta la fracción [t] (0 a 1), cortando el último tramo
+/// a la mitad del camino si hace falta: así la línea "avanza" de entrega en entrega.
+List<LatLng> recorridoHasta(List<LatLng> puntos, double t) {
+  if (t >= 1 || puntos.length < 2) return puntos;
+  final avance = t.clamp(0, 1) * (puntos.length - 1);
+  final completos = avance.floor();
+  final resto = avance - completos;
+  final a = puntos[completos];
+  final b = puntos[completos + 1];
+  return [
+    ...puntos.take(completos + 1),
+    LatLng(
+      a.latitude + (b.latitude - a.latitude) * resto,
+      a.longitude + (b.longitude - a.longitude) * resto,
+    ),
+  ];
+}
+
+/// Línea del recorrido del repartidor que se dibuja de la primera entrega a la última.
+class _RutaQueSeDibuja extends StatelessWidget {
+  const _RutaQueSeDibuja({super.key, required this.puntos});
+
+  final List<LatLng> puntos;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Movimiento.duracion(
+        context,
+        Duration(milliseconds: (300 * (puntos.length - 1)).clamp(600, 2400)),
+      ),
+      curve: Curves.easeInOut,
+      builder: (context, t, _) => PolylineLayer(
+        polylines: [
+          Polyline(
+            points: recorridoHasta(puntos, t),
+            strokeWidth: 5,
+            color: PaletaZonalia.azulBrillante.withValues(alpha: 0.85),
+            borderStrokeWidth: 2,
+            borderColor: Colors.white,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -242,29 +302,38 @@ class _Filtros extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ActionChip(
-              key: const Key('filtro_fecha'),
-              avatar: const Icon(Icons.calendar_today_outlined, size: 18),
-              label: Text(dia),
-              onPressed: onFecha,
+            MarcaTour(
+              MarcasTour.mapaCalendario,
+              child: ActionChip(
+                key: const Key('filtro_fecha'),
+                avatar: const Icon(Icons.calendar_month_rounded, size: 18),
+                label: Text(dia),
+                onPressed: onFecha,
+              ),
             ),
             if (filtrarPorZona)
-              DropdownButton<int?>(
-                key: const Key('filtro_zona'),
-                value: zonaId,
-                underline: const SizedBox.shrink(),
-                borderRadius: BorderRadius.circular(12),
-                items: [
-                  const DropdownMenuItem(child: Text('Todas las zonas')),
-                  for (final zona in zonas.entries)
-                    DropdownMenuItem(value: zona.key, child: Text(zona.value)),
-                ],
-                onChanged: onZona,
+              MarcaTour(
+                MarcasTour.mapaZona,
+                child: DropdownButton<int?>(
+                  key: const Key('filtro_zona'),
+                  value: zonaId,
+                  underline: const SizedBox.shrink(),
+                  borderRadius: BorderRadius.circular(12),
+                  items: [
+                    const DropdownMenuItem(child: Text('Todas las zonas')),
+                    for (final zona in zonas.entries)
+                      DropdownMenuItem(
+                        value: zona.key,
+                        child: Text(zona.value),
+                      ),
+                  ],
+                  onChanged: onZona,
+                ),
               ),
             if (total != null)
               Chip(
                 key: const Key('total_puntos'),
-                avatar: const Icon(Icons.place_outlined, size: 18),
+                avatar: const Icon(Icons.place_rounded, size: 18),
                 label: Text(total == 1 ? '1 entrega' : '$total entregas'),
               ),
             const _Leyenda(),
@@ -283,7 +352,7 @@ class _Leyenda extends StatelessWidget {
     Widget item(Color color, String texto) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.place, color: color, size: 18),
+        Icon(Icons.place_rounded, color: color, size: 18),
         const SizedBox(width: 2),
         Text(texto, style: Theme.of(context).textTheme.bodySmall),
       ],
@@ -320,7 +389,7 @@ class _Marcador extends StatelessWidget {
         onTap: onTap,
         child: numero == null
             ? Icon(
-                Icons.place,
+                Icons.place_rounded,
                 size: 40,
                 color: color,
                 shadows: const [Shadow(blurRadius: 4, color: Colors.black38)],
@@ -366,10 +435,20 @@ class _DetallePunto extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Guía ${punto.guia}', style: texto.titleLarge),
-          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text('Guía ${punto.guia}', style: texto.titleLarge),
+              ),
+              ChipEstado(
+                estado: punto.resultado,
+                texto: punto.resultado == 'entregado' ? 'Entregado' : 'Fallido',
+              ),
+            ],
+          ),
+          const SizedBox(height: Espacio.s),
           Text('Zona ${punto.zona} · ${punto.resultado} a las $hora'),
-          const SizedBox(height: 4),
+          const SizedBox(height: Espacio.xs),
           Text(
             '${punto.latitud.toStringAsFixed(5)}, '
             '${punto.longitud.toStringAsFixed(5)}',
@@ -388,12 +467,28 @@ class _SinPuntos extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.topCenter,
-      child: Card(
-        key: const Key('sin_puntos'),
-        margin: const EdgeInsets.all(16),
-        child: const Padding(
-          padding: EdgeInsets.all(16),
-          child: Text('Ese día no hay entregas con ubicación.'),
+      child: Padding(
+        padding: const EdgeInsets.all(Espacio.l),
+        child: Aparecer(
+          child: TarjetaZonalia(
+            key: const Key('sin_puntos'),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.wrong_location_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: Espacio.m),
+                const Flexible(
+                  child: Text(
+                    'Ese día no hay entregas con ubicación. Prueba con otro '
+                    'día en el calendario.',
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
