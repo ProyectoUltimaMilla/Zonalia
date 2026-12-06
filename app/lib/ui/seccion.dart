@@ -21,32 +21,36 @@ class Seccion {
   final bool soloEscritorio;
 }
 
+/// En el teléfono caben 5 botones en la barra inferior sin partir las etiquetas
+/// ("Paquet/es"). Si un rol tiene más, los últimos van en "Más".
+const int maximoBarraInferior = 5;
+
 /// Secciones de la app. Cada una tendrá su pantalla en su issue
 /// (#40 asignación, #38 usuarios, #42 manifiesto y reportes, #43 panel, #54 mapa).
 const List<Seccion> secciones = [
   Seccion(
     'Inicio',
-    Icons.home_outlined,
+    Icons.space_dashboard_rounded,
     'Entregas del día y estado de los nodos',
   ),
-  Seccion('Paquetes', Icons.inventory_2_outlined, 'Asignar paquetes por zona'),
+  Seccion('Paquetes', Icons.inventory_2_rounded, 'Asignar paquetes por zona'),
   Seccion(
     'Manifiesto',
-    Icons.upload_file_outlined,
+    Icons.upload_file_rounded,
     'Importar el manifiesto del día',
   ),
-  Seccion('Mapa', Icons.map_outlined, 'Dónde se entregó cada paquete'),
-  Seccion('Reportes', Icons.bar_chart_outlined, 'Entregas y fallas por zona'),
+  Seccion('Mapa', Icons.map_rounded, 'Dónde se entregó cada paquete'),
+  Seccion('Reportes', Icons.insert_chart_rounded, 'Entregas y fallas por zona'),
   Seccion(
     'Usuarios',
-    Icons.group_outlined,
+    Icons.group_rounded,
     'Usuarios y repartidores',
     soloAdmin: true,
   ),
   // Botones para tirar nodos en la presentación (#140). La API los apaga por omisión.
   Seccion(
     'Demo de fallas',
-    Icons.bolt_outlined,
+    Icons.bolt_rounded,
     'Simular caídas de nodos en la presentación',
     soloAdmin: true,
     soloEscritorio: true,

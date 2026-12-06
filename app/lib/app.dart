@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'estado/sesion.dart';
 import 'ui/marco_adaptable.dart';
 import 'ui/pantallas/pantalla_login.dart';
+import 'ui/animacion/movimiento.dart';
 import 'ui/pantallas/pantalla_repartidor.dart';
 import 'ui/tema/tema_zonalia.dart';
 
@@ -55,9 +56,17 @@ class Inicio extends StatelessWidget {
           );
         });
       }
-      return const PantallaLogin();
     }
-    if (sesion.rol == 'repartidor') return const PantallaRepartidor();
-    return const MarcoAdaptable();
+    // Entrar y salir no es un salto: la pantalla nueva aparece suave (1.2).
+    return AnimatedSwitcher(
+      duration: Movimiento.duracion(context, const Duration(milliseconds: 400)),
+      child: switch ((sesion.iniciada, sesion.rol)) {
+        (false, _) => const PantallaLogin(key: ValueKey('login')),
+        (true, 'repartidor') => const PantallaRepartidor(
+          key: ValueKey('repartidor'),
+        ),
+        _ => const MarcoAdaptable(key: ValueKey('marco')),
+      },
+    );
   }
 }
