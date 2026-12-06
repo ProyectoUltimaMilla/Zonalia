@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -29,8 +31,9 @@ const Map<int, String> zonas = {
 /// una línea que une sus entregas en orden de hora, con cada marcador numerado.
 /// No es una ruta sugerida: solo une los puntos donde ya confirmó.
 ///
-/// Versión 1.2: los marcadores caen uno tras otro y la línea del recorrido se dibuja
-/// en el orden de las entregas.
+/// Versión 1.2: pines en forma de gota con el color y el ícono del estado, que caen
+/// uno tras otro; la línea del recorrido se dibuja en orden; el mapa de fondo va
+/// tenue (u oscuro) para que resalten; filtros, leyenda y controles flotan encima.
 class PantallaMapa extends StatefulWidget {
   const PantallaMapa({super.key, this.filtrarPorZona = true});
 
@@ -60,6 +63,9 @@ class _PantallaMapaState extends State<PantallaMapa> {
   bool _cargando = true;
   bool _mapaListo = false;
   String? _error;
+
+  /// Guía del pin elegido: crece y late mientras su ficha está abierta.
+  String? _elegida;
 
   @override
   void initState() {
@@ -113,114 +119,190 @@ class _PantallaMapaState extends State<PantallaMapa> {
     await _cargar();
   }
 
-  void _verDetalle(PuntoEntrega punto) {
-    showModalBottomSheet<void>(
+  Future<void> _verDetalle(PuntoEntrega punto, int? numero) async {
+    setState(() => _elegida = punto.guia);
+    final centrar = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
-      builder: (context) => _DetallePunto(punto),
+      builder: (context) =>
+          _DetallePunto(punto, numero: numero, total: _puntos.length),
     );
+    if (!mounted) return;
+    setState(() => _elegida = null);
+    if (centrar == true) {
+      _mapa.move(LatLng(punto.latitud, punto.longitud), 17);
+    }
+  }
+
+  void _zoom(double cambio) {
+    final camara = _mapa.camera;
+    _mapa.move(camara.center, (camara.zoom + cambio).clamp(10, 18));
   }
 
   @override
   Widget build(BuildContext context) {
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final enOrden = _enOrden;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Filtros(
-          fecha: _fecha,
-          zonaId: _zonaId,
-          filtrarPorZona: widget.filtrarPorZona,
-          total: _cargando ? null : _puntos.length,
-          onFecha: _elegirFecha,
-          onZona: (zona) {
-            _zonaId = zona;
-            _cargar();
-          },
-        ),
-        if (_cargando) const LinearProgressIndicator(minHeight: 2),
         if (_error != null)
           MaterialBanner(
             key: const Key('error_mapa'),
-            leading: const Icon(Icons.wifi_off),
+            leading: const Icon(Icons.wifi_off_rounded),
             content: Text(_error!),
             actions: [
               TextButton(onPressed: _cargar, child: const Text('Reintentar')),
             ],
           ),
         Expanded(
-          child: MarcaTour(
-            MarcasTour.mapaMarcadores,
-            child: Stack(
-              children: [
-                FlutterMap(
-                  mapController: _mapa,
-                  options: MapOptions(
-                    initialCenter: centroAguascalientes,
-                    initialZoom: 12,
-                    minZoom: 10,
-                    maxZoom: 18,
-                    onMapReady: () {
-                      _mapaListo = true;
-                      _encuadrar();
-                    },
-                  ),
-                  children: [
-                    if (PantallaMapa.mostrarMosaicos)
-                      TileLayer(
-                        urlTemplate:
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'mx.edu.uaa.zonalia',
-                      ),
-                    if (_conRecorrido && _puntos.length > 1)
-                      _RutaQueSeDibuja(
-                        key: ValueKey(_enOrden.map((p) => p.guia).join()),
-                        puntos: [
-                          for (final p in _enOrden)
-                            LatLng(p.latitud, p.longitud),
-                        ],
-                      ),
-                    MarkerLayer(
-                      markers: [
-                        for (final (i, punto) in _enOrden.indexed)
-                          Marker(
-                            point: LatLng(punto.latitud, punto.longitud),
-                            width: 40,
-                            height: 40,
-                            alignment: _conRecorrido
-                                ? Alignment.center
-                                : Alignment.topCenter,
-                            // Cada marcador cae desde arriba, uno tras otro.
-                            child: Aparecer(
-                              key: ValueKey(
-                                'cae_${punto.guia}_$_fecha$_zonaId',
-                              ),
-                              indice: i,
-                              desde: const Offset(0, -0.9),
-                              child: _Marcador(
-                                punto: punto,
-                                numero: _conRecorrido ? i + 1 : null,
-                                onTap: () => _verDetalle(punto),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: MarcaTour(
+                  MarcasTour.mapaMarcadores,
+                  child: FlutterMap(
+                    mapController: _mapa,
+                    options: MapOptions(
+                      initialCenter: centroAguascalientes,
+                      initialZoom: 12,
+                      minZoom: 10,
+                      maxZoom: 18,
+                      backgroundColor: oscuro
+                          ? PaletaZonalia.fondoOscuro
+                          : PaletaZonalia.fondo,
+                      onMapReady: () {
+                        _mapaListo = true;
+                        _encuadrar();
+                      },
+                    ),
+                    children: [
+                      if (PantallaMapa.mostrarMosaicos)
+                        TileLayer(
+                          urlTemplate:
+                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'mx.edu.uaa.zonalia',
+                          tileBuilder: oscuro
+                              ? darkModeTileBuilder
+                              : mosaicoTenue,
+                        ),
+                      if (_conRecorrido && _puntos.length > 1)
+                        _RutaQueSeDibuja(
+                          key: ValueKey(enOrden.map((p) => p.guia).join()),
+                          puntos: [
+                            for (final p in enOrden)
+                              LatLng(p.latitud, p.longitud),
+                          ],
+                        ),
+                      MarkerLayer(
+                        markers: [
+                          for (final (i, punto) in enOrden.indexed)
+                            Marker(
+                              point: LatLng(punto.latitud, punto.longitud),
+                              width: PinMapa.ancho,
+                              height: PinMapa.alto,
+                              alignment: Alignment.topCenter,
+                              // Cada pin cae desde arriba, uno tras otro.
+                              child: Aparecer(
+                                key: ValueKey(
+                                  'cae_${punto.guia}_$_fecha$_zonaId',
+                                ),
+                                indice: i,
+                                desde: const Offset(0, -0.9),
+                                child: _Marcador(
+                                  punto: punto,
+                                  numero: _conRecorrido ? i + 1 : null,
+                                  primero: _conRecorrido && i == 0,
+                                  ultimo:
+                                      _conRecorrido &&
+                                      i == enOrden.length - 1 &&
+                                      i > 0,
+                                  elegido: _elegida == punto.guia,
+                                  onTap: () => _verDetalle(
+                                    punto,
+                                    _conRecorrido ? i + 1 : null,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                    if (PantallaMapa.mostrarMosaicos)
-                      SimpleAttributionLayer.singleLink(
-                        text: '© colaboradores de OpenStreetMap',
+                        ],
                       ),
-                  ],
+                      if (PantallaMapa.mostrarMosaicos)
+                        SimpleAttributionLayer.singleLink(
+                          text: '© colaboradores de OpenStreetMap',
+                        ),
+                    ],
+                  ),
                 ),
-                if (!_cargando && _error == null && _puntos.isEmpty)
-                  const _SinPuntos(),
-              ],
-            ),
+              ),
+              if (_cargando)
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: LinearProgressIndicator(minHeight: 3),
+                ),
+              Positioned(
+                top: Espacio.m,
+                left: Espacio.m,
+                right: Espacio.m,
+                child: _Filtros(
+                  fecha: _fecha,
+                  zonaId: _zonaId,
+                  filtrarPorZona: widget.filtrarPorZona,
+                  total: _cargando ? null : _puntos.length,
+                  onFecha: _elegirFecha,
+                  onZona: (zona) {
+                    _zonaId = zona;
+                    _cargar();
+                  },
+                ),
+              ),
+              if (_puntos.isNotEmpty)
+                Positioned(
+                  left: Espacio.m,
+                  bottom: Espacio.xl,
+                  child: _Leyenda(
+                    entregadas: _puntos
+                        .where((p) => p.resultado == 'entregado')
+                        .length,
+                    fallidas: _puntos
+                        .where((p) => p.resultado != 'entregado')
+                        .length,
+                    conRecorrido: _conRecorrido,
+                  ),
+                ),
+              Positioned(
+                right: Espacio.m,
+                bottom: Espacio.xl,
+                child: _Controles(
+                  onAcercar: () => _zoom(1),
+                  onAlejar: () => _zoom(-1),
+                  onEncuadrar: _puntos.isEmpty ? null : _encuadrar,
+                ),
+              ),
+              if (!_cargando && _error == null && _puntos.isEmpty)
+                const _SinPuntos(),
+            ],
           ),
         ),
       ],
     );
   }
 }
+
+/// Mosaico de OpenStreetMap con menos color y un poco más claro: así los pines de
+/// estado son lo primero que se ve. Solo cambia cómo se pinta, no de dónde viene.
+Widget mosaicoTenue(BuildContext context, Widget tile, TileImage imagen) =>
+    ColorFiltered(
+      colorFilter: const ColorFilter.matrix(<double>[
+        0.62, 0.30, 0.08, 0, 14, //
+        0.17, 0.75, 0.08, 0, 14, //
+        0.17, 0.30, 0.53, 0, 14, //
+        0, 0, 0, 1, 0, //
+      ]),
+      child: tile,
+    );
 
 /// Los puntos del recorrido hasta la fracción [t] (0 a 1), cortando el último tramo
 /// a la mitad del camino si hace falta: así la línea "avanza" de entrega en entrega.
@@ -260,9 +342,11 @@ class _RutaQueSeDibuja extends StatelessWidget {
           Polyline(
             points: recorridoHasta(puntos, t),
             strokeWidth: 5,
-            color: PaletaZonalia.azulBrillante.withValues(alpha: 0.85),
-            borderStrokeWidth: 2,
+            color: PaletaZonalia.azulBrillante.withValues(alpha: 0.9),
+            borderStrokeWidth: 3,
             borderColor: Colors.white,
+            strokeCap: StrokeCap.round,
+            strokeJoin: StrokeJoin.round,
           ),
         ],
       ),
@@ -270,6 +354,7 @@ class _RutaQueSeDibuja extends StatelessWidget {
   }
 }
 
+/// Tarjeta flotante con los filtros del mapa.
 class _Filtros extends StatelessWidget {
   const _Filtros({
     required this.fecha,
@@ -292,33 +377,42 @@ class _Filtros extends StatelessWidget {
     final dia =
         '${fecha.day.toString().padLeft(2, '0')}/'
         '${fecha.month.toString().padLeft(2, '0')}/${fecha.year}';
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      elevation: 1,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            MarcaTour(
-              MarcasTour.mapaCalendario,
-              child: ActionChip(
-                key: const Key('filtro_fecha'),
-                avatar: const Icon(Icons.calendar_month_rounded, size: 18),
-                label: Text(dia),
-                onPressed: onFecha,
-              ),
+    final esquema = Theme.of(context).colorScheme;
+    return _Flotante(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Espacio.m,
+        vertical: Espacio.s,
+      ),
+      child: Wrap(
+        spacing: Espacio.s,
+        runSpacing: Espacio.s,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          MarcaTour(
+            MarcasTour.mapaCalendario,
+            child: ActionChip(
+              key: const Key('filtro_fecha'),
+              avatar: const Icon(Icons.calendar_month_rounded, size: 18),
+              label: Text(dia),
+              tooltip: 'Cambiar el día',
+              onPressed: onFecha,
             ),
-            if (filtrarPorZona)
-              MarcaTour(
-                MarcasTour.mapaZona,
+          ),
+          if (filtrarPorZona)
+            MarcaTour(
+              MarcasTour.mapaZona,
+              child: Container(
+                padding: const EdgeInsets.only(left: Espacio.m),
+                decoration: BoxDecoration(
+                  border: Border.all(color: esquema.outlineVariant),
+                  borderRadius: BorderRadius.circular(Radios.s),
+                ),
                 child: DropdownButton<int?>(
                   key: const Key('filtro_zona'),
                   value: zonaId,
                   underline: const SizedBox.shrink(),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(Radios.m),
+                  icon: const Icon(Icons.expand_more_rounded),
                   items: [
                     const DropdownMenuItem(child: Text('Todas las zonas')),
                     for (final zona in zonas.entries)
@@ -330,13 +424,119 @@ class _Filtros extends StatelessWidget {
                   onChanged: onZona,
                 ),
               ),
-            if (total != null)
-              Chip(
-                key: const Key('total_puntos'),
-                avatar: const Icon(Icons.place_rounded, size: 18),
-                label: Text(total == 1 ? '1 entrega' : '$total entregas'),
+            ),
+          if (total != null)
+            Chip(
+              key: const Key('total_puntos'),
+              avatar: Icon(
+                Icons.location_on_rounded,
+                size: 18,
+                color: esquema.primary,
               ),
-            const _Leyenda(),
+              label: Text(total == 1 ? '1 entrega' : '$total entregas'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Fondo de las piezas que flotan sobre el mapa: superficie casi opaca, borde fino
+/// y sombra suave, igual que las tarjetas del resto de la app.
+class _Flotante extends StatelessWidget {
+  const _Flotante({super.key, required this.child, this.padding});
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Container(
+      padding: padding ?? const EdgeInsets.all(Espacio.s),
+      decoration: BoxDecoration(
+        color: tema.colorScheme.surface.withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(Radios.l),
+        border: Border.all(color: tema.colorScheme.outlineVariant),
+        boxShadow: Sombra.suave(tema.brightness),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Leyenda flotante con cuántas entregas hay de cada resultado.
+class _Leyenda extends StatelessWidget {
+  const _Leyenda({
+    required this.entregadas,
+    required this.fallidas,
+    required this.conRecorrido,
+  });
+
+  final int entregadas;
+  final int fallidas;
+  final bool conRecorrido;
+
+  @override
+  Widget build(BuildContext context) {
+    final texto = Theme.of(context).textTheme;
+    Widget fila(String estado, String nombre, int cuantas) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 18,
+            height: 22,
+            child: CustomPaint(
+              painter: _PintorGota(PaletaZonalia.deEstado(estado)),
+            ),
+          ),
+          const SizedBox(width: Espacio.s),
+          Text(nombre, style: texto.bodySmall),
+          const SizedBox(width: Espacio.s),
+          Text(
+            '$cuantas',
+            style: texto.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+    return MarcaTour(
+      MarcasTour.mapaLeyenda,
+      child: _Flotante(
+        key: const Key('leyenda_mapa'),
+        padding: const EdgeInsets.fromLTRB(
+          Espacio.m,
+          Espacio.s,
+          Espacio.m,
+          Espacio.s,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            fila('entregado', 'Entregadas', entregadas),
+            fila('fallido', 'No entregadas', fallidas),
+            if (conRecorrido)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 18,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: PaletaZonalia.azulBrillante,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: Espacio.s),
+                    Text('Tu recorrido', style: texto.bodySmall),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -344,117 +544,323 @@ class _Filtros extends StatelessWidget {
   }
 }
 
-class _Leyenda extends StatelessWidget {
-  const _Leyenda();
+/// Acercar, alejar y ver todas las entregas.
+class _Controles extends StatelessWidget {
+  const _Controles({
+    required this.onAcercar,
+    required this.onAlejar,
+    required this.onEncuadrar,
+  });
+
+  final VoidCallback onAcercar;
+  final VoidCallback onAlejar;
+  final VoidCallback? onEncuadrar;
 
   @override
   Widget build(BuildContext context) {
-    Widget item(Color color, String texto) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.place_rounded, color: color, size: 18),
-        const SizedBox(width: 2),
-        Text(texto, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    );
-    return Wrap(
-      spacing: 12,
-      children: [
-        item(PaletaZonalia.entregado, 'Entregado'),
-        item(PaletaZonalia.fallido, 'Fallido'),
-      ],
-    );
-  }
-}
-
-class _Marcador extends StatelessWidget {
-  const _Marcador({required this.punto, required this.onTap, this.numero});
-
-  final PuntoEntrega punto;
-  final VoidCallback onTap;
-
-  /// Orden de la entrega en el recorrido del repartidor; null = marcador de pin.
-  final int? numero;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = PaletaZonalia.deEstado(punto.resultado);
-    return Semantics(
-      button: true,
-      label: numero == null
-          ? 'Entrega ${punto.guia}'
-          : 'Entrega $numero, guía ${punto.guia}',
-      child: GestureDetector(
-        key: Key('marcador_${punto.guia}'),
-        onTap: onTap,
-        child: numero == null
-            ? Icon(
-                Icons.place_rounded,
-                size: 40,
-                color: color,
-                shadows: const [Shadow(blurRadius: 4, color: Colors.black38)],
-              )
-            : Container(
-                key: Key('numero_$numero'),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
-                  boxShadow: const [
-                    BoxShadow(blurRadius: 4, color: Colors.black38),
-                  ],
-                ),
-                child: Text(
-                  '$numero',
-                  style: TextStyle(
-                    color: PaletaZonalia.textoSobre(color),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+    Widget boton(Key key, IconData icono, String ayuda, VoidCallback? accion) =>
+        IconButton(
+          key: key,
+          icon: Icon(icono),
+          tooltip: ayuda,
+          onPressed: accion,
+        );
+    return MarcaTour(
+      MarcasTour.mapaControles,
+      child: _Flotante(
+        padding: const EdgeInsets.all(Espacio.xs),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            boton(
+              const Key('mapa_acercar'),
+              Icons.add_rounded,
+              'Acercar',
+              onAcercar,
+            ),
+            boton(
+              const Key('mapa_alejar'),
+              Icons.remove_rounded,
+              'Alejar',
+              onAlejar,
+            ),
+            const Divider(height: 1, indent: 8, endIndent: 8),
+            boton(
+              const Key('mapa_encuadrar'),
+              Icons.fit_screen_rounded,
+              'Ver todas las entregas',
+              onEncuadrar,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _DetallePunto extends StatelessWidget {
-  const _DetallePunto(this.punto);
+/// Medidas del pin (la punta de la gota es el lugar exacto de la entrega).
+abstract final class PinMapa {
+  static const double ancho = 48;
+  static const double alto = 60;
+}
+
+/// Gota del pin: círculo arriba y punta abajo, con borde blanco y sombra.
+class _PintorGota extends CustomPainter {
+  const _PintorGota(this.color, {this.conSombraPiso = false});
+
+  final Color color;
+  final bool conSombraPiso;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ancho = size.width;
+    // Deja abajo un poco de aire para la sombra del piso.
+    final alto = conSombraPiso ? size.height - 4 : size.height;
+    final radio = ancho / 2 - 2;
+    final centro = Offset(ancho / 2, radio + 2);
+    final punta = Offset(ancho / 2, alto - 1);
+
+    if (conSombraPiso) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(ancho / 2, size.height - 3),
+          width: ancho * 0.36,
+          height: 6,
+        ),
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.22)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      );
+    }
+
+    final gota = ui.Path.combine(
+      PathOperation.union,
+      ui.Path()..addOval(Rect.fromCircle(center: centro, radius: radio)),
+      ui.Path()
+        ..moveTo(centro.dx - radio * 0.72, centro.dy + radio * 0.69)
+        ..quadraticBezierTo(ancho / 2, alto * 0.86, punta.dx, punta.dy)
+        ..quadraticBezierTo(
+          ancho / 2,
+          alto * 0.86,
+          centro.dx + radio * 0.72,
+          centro.dy + radio * 0.69,
+        )
+        ..close(),
+    );
+    canvas.drawShadow(gota, Colors.black, 3, false);
+    canvas.drawPath(gota, Paint()..color = color);
+    canvas.drawPath(
+      gota,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ancho > 30 ? 2.5 : 1.5,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorGota anterior) =>
+      anterior.color != color || anterior.conSombraPiso != conSombraPiso;
+}
+
+/// Pin de una entrega: gota con el color del resultado y, adentro, la palomita o el
+/// tache; en el recorrido del repartidor, el número de orden. El primero y el último
+/// llevan bandera. El elegido crece y late mientras su ficha está abierta.
+class _Marcador extends StatelessWidget {
+  const _Marcador({
+    required this.punto,
+    required this.onTap,
+    this.numero,
+    this.primero = false,
+    this.ultimo = false,
+    this.elegido = false,
+  });
 
   final PuntoEntrega punto;
+  final VoidCallback onTap;
+
+  /// Orden de la entrega en el recorrido del repartidor; null = pin con ícono.
+  final int? numero;
+  final bool primero;
+  final bool ultimo;
+  final bool elegido;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = PaletaZonalia.deEstado(punto.resultado);
+    final sobre = PaletaZonalia.textoSobre(color);
+    final entregada = punto.resultado == 'entregado';
+    const circulo = PinMapa.ancho - 4;
+    final contenido = numero == null
+        ? Icon(
+            entregada ? Icons.check_rounded : Icons.close_rounded,
+            color: sobre,
+            size: 22,
+          )
+        : Text(
+            '$numero',
+            key: Key('numero_$numero'),
+            style: TextStyle(
+              color: sobre,
+              fontWeight: FontWeight.w800,
+              fontSize: numero! > 99 ? 12 : 15,
+            ),
+          );
+    final pin = SizedBox(
+      width: PinMapa.ancho,
+      height: PinMapa.alto,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _PintorGota(color, conSombraPiso: true),
+            ),
+          ),
+          Positioned(
+            top: 2,
+            left: 2,
+            width: circulo,
+            height: circulo,
+            child: Center(child: contenido),
+          ),
+          if (primero || ultimo)
+            Positioned(
+              top: -4,
+              right: -4,
+              child: Container(
+                key: Key(primero ? 'pin_inicio' : 'pin_fin'),
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: Sombra.suave(Brightness.light),
+                ),
+                child: Icon(
+                  primero ? Icons.flag_rounded : Icons.sports_score_rounded,
+                  size: 14,
+                  color: PaletaZonalia.azul,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    return Semantics(
+      button: true,
+      label: numero == null
+          ? 'Entrega ${punto.guia}, ${entregada ? 'entregada' : 'no entregada'}'
+          : 'Entrega $numero, guía ${punto.guia}',
+      child: GestureDetector(
+        key: Key('marcador_${punto.guia}'),
+        onTap: onTap,
+        child: AnimatedScale(
+          scale: elegido ? 1.2 : 1,
+          duration: Movimiento.duracion(context, Duracion.media),
+          curve: Curves.easeOutBack,
+          alignment: Alignment.bottomCenter,
+          child: Pulso(activo: elegido, child: pin),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ficha de una entrega: guía, resultado, zona, hora y lugar, sin datos del
+/// destinatario. "Centrar en el mapa" acerca el mapa a ese pin.
+class _DetallePunto extends StatelessWidget {
+  const _DetallePunto(this.punto, {this.numero, required this.total});
+
+  final PuntoEntrega punto;
+  final int? numero;
+  final int total;
 
   @override
   Widget build(BuildContext context) {
     final hora =
         '${punto.registradaEn.hour.toString().padLeft(2, '0')}:'
         '${punto.registradaEn.minute.toString().padLeft(2, '0')}';
-    final texto = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final tema = Theme.of(context);
+    final texto = tema.textTheme;
+    final color = PaletaZonalia.deEstado(punto.resultado);
+    final entregada = punto.resultado == 'entregado';
+    Widget dato(IconData icono, String valor) => Padding(
+      padding: const EdgeInsets.only(bottom: Espacio.s),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text('Guía ${punto.guia}', style: texto.titleLarge),
-              ),
-              ChipEstado(
-                estado: punto.resultado,
-                texto: punto.resultado == 'entregado' ? 'Entregado' : 'Fallido',
-              ),
-            ],
-          ),
-          const SizedBox(height: Espacio.s),
-          Text('Zona ${punto.zona} · ${punto.resultado} a las $hora'),
-          const SizedBox(height: Espacio.xs),
-          Text(
-            '${punto.latitud.toStringAsFixed(5)}, '
-            '${punto.longitud.toStringAsFixed(5)}',
-            style: texto.bodySmall,
-          ),
+          Icon(icono, size: 20, color: tema.colorScheme.onSurfaceVariant),
+          const SizedBox(width: Espacio.m),
+          Expanded(child: Text(valor)),
         ],
+      ),
+    );
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Espacio.xl,
+          0,
+          Espacio.xl,
+          Espacio.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    PaletaZonalia.iconoDeEstado(punto.resultado),
+                    color: color,
+                  ),
+                ),
+                const SizedBox(width: Espacio.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Guía ${punto.guia}', style: texto.titleLarge),
+                      if (numero != null)
+                        Text(
+                          'Entrega $numero de $total de tu recorrido',
+                          style: texto.bodySmall,
+                        ),
+                    ],
+                  ),
+                ),
+                ChipEstado(
+                  estado: punto.resultado,
+                  texto: entregada ? 'Entregado' : 'Fallido',
+                ),
+              ],
+            ),
+            const SizedBox(height: Espacio.l),
+            dato(Icons.map_rounded, 'Zona ${punto.zona}'),
+            dato(
+              Icons.schedule_rounded,
+              '${entregada ? 'Entregado' : 'Registrado como fallido'} a las '
+              '$hora',
+            ),
+            dato(
+              Icons.my_location_rounded,
+              '${punto.latitud.toStringAsFixed(5)}, '
+              '${punto.longitud.toStringAsFixed(5)}',
+            ),
+            const SizedBox(height: Espacio.s),
+            OutlinedButton.icon(
+              key: const Key('centrar_punto'),
+              onPressed: () => Navigator.pop(context, true),
+              icon: const Icon(Icons.center_focus_strong_rounded),
+              label: const Text('Centrar en el mapa'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -466,25 +872,24 @@ class _SinPuntos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.topCenter,
       child: Padding(
-        padding: const EdgeInsets.all(Espacio.l),
+        padding: const EdgeInsets.all(Espacio.xl),
         child: Aparecer(
           child: TarjetaZonalia(
             key: const Key('sin_puntos'),
-            child: Row(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.wrong_location_rounded,
+                  size: 40,
                   color: Theme.of(context).colorScheme.primary,
                 ),
-                const SizedBox(width: Espacio.m),
-                const Flexible(
-                  child: Text(
-                    'Ese día no hay entregas con ubicación. Prueba con otro '
-                    'día en el calendario.',
-                  ),
+                const SizedBox(height: Espacio.m),
+                const Text(
+                  'Ese día no hay entregas con ubicación. Prueba con otro '
+                  'día en el calendario.',
+                  textAlign: TextAlign.center,
                 ),
               ],
             ),

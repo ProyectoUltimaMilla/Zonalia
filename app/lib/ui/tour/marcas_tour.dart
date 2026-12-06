@@ -56,6 +56,8 @@ abstract final class MarcasTour {
   static const mapaCalendario = 'mapa_calendario';
   static const mapaZona = 'mapa_zona';
   static const mapaMarcadores = 'mapa_marcadores';
+  static const mapaLeyenda = 'mapa_leyenda';
+  static const mapaControles = 'mapa_controles';
 
   // Reportes
   static const reportesGraficas = 'reportes_graficas';
