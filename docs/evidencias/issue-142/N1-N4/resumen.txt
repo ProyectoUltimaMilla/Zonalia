@@ -1,0 +1,3 @@
+﻿2026-12-05 18:08 · LAPTOP-PEQMKPEM · N1-N4 · antes · [*] 12/5/2026 6:08:57 PM - Your HardeningKitty score is: 3.23. HardeningKitty Statistics: Total checks: 418 - Passed: 87, Low: 68, Medium: 261, High: 2.
+2026-12-05 18:15 · N1-N4 · aplicar · 98 ajustes de la lista oficial (IDs en lista-zonalia.csv)
+2026-12-05 18:29 · LAPTOP-PEQMKPEM · N1-N4 · despues · [*] 12/5/2026 6:29:29 PM - Your HardeningKitty score is: 3.73. HardeningKitty Statistics: Total checks: 418 - Passed: 152, Low: 39, Medium: 226, High: 1.
