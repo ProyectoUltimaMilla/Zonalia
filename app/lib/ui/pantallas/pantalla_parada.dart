@@ -4,8 +4,15 @@ import 'package:provider/provider.dart';
 import '../../core/modelos/parada.dart';
 import '../../estado/cola_confirmaciones.dart';
 import '../../estado/ruta_del_dia.dart';
+import '../animacion/animacion.dart';
+import '../componentes/componentes.dart';
 import '../etiqueta_estado.dart';
+import '../tema/tema_zonalia.dart';
+import '../tour/ayuda_pantalla.dart';
+import '../tour/marcas_tour.dart';
+import '../tour/tour_guiado.dart';
 import 'pantalla_confirmar.dart';
+import 'pantalla_repartidor.dart' show heroParada;
 
 /// Detalle de una parada (#35): a quién se entrega, dónde, y los dos botones.
 class PantallaParada extends StatelessWidget {
@@ -22,48 +29,115 @@ class PantallaParada extends StatelessWidget {
         orElse: () => parada,
       ),
     );
-    final texto = Theme.of(context).textTheme;
+    final tema = Theme.of(context);
+    final colorEstado = PaletaZonalia.deEstado(actual.estado);
     return Scaffold(
-      appBar: AppBar(title: Text('Parada ${actual.orden}')),
+      appBar: AppBar(
+        title: Text('Parada ${actual.orden}'),
+        actions: const [BotonAyuda(pantalla: AyudaPantalla.parada)],
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Espacio.l),
         children: [
-          Text(actual.destinatario, style: texto.headlineSmall),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: EtiquetaEstado(actual.estado),
+          Row(
+            children: [
+              Hero(
+                tag: heroParada(actual),
+                child: CircleAvatar(
+                  radius: 28,
+                  backgroundColor: colorEstado,
+                  foregroundColor: PaletaZonalia.textoSobre(colorEstado),
+                  child: Text(
+                    '${actual.orden}',
+                    style: tema.textTheme.titleLarge?.copyWith(
+                      color: PaletaZonalia.textoSobre(colorEstado),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: Espacio.l),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      actual.destinatario,
+                      style: tema.textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: Espacio.xs),
+                    EtiquetaEstado(actual.estado),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          _Dato(Icons.place_outlined, 'Dirección', actual.direccion),
-          _Dato(
-            Icons.map_outlined,
-            'Colonia',
-            '${actual.colonia}, C.P. ${actual.codigoPostal}',
+          const SizedBox(height: Espacio.l),
+          Aparecer(
+            child: MarcaTour(
+              MarcasInternas.paradaDatos,
+              child: TarjetaZonalia(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Espacio.l,
+                  vertical: Espacio.xs,
+                ),
+                child: Column(
+                  children: [
+                    _Dato(Icons.place_rounded, 'Dirección', actual.direccion),
+                    _Dato(
+                      Icons.map_rounded,
+                      'Colonia',
+                      '${actual.colonia}, C.P. ${actual.codigoPostal}',
+                    ),
+                    if (actual.referencias != null)
+                      _Dato(
+                        Icons.info_rounded,
+                        'Referencias',
+                        actual.referencias!,
+                      ),
+                    if (actual.telefono != null)
+                      _Dato(Icons.phone_rounded, 'Teléfono', actual.telefono!),
+                    _Dato(Icons.qr_code_2_rounded, 'Guía', actual.guia),
+                  ],
+                ),
+              ),
+            ),
           ),
-          if (actual.referencias != null)
-            _Dato(Icons.info_outline, 'Referencias', actual.referencias!),
-          if (actual.telefono != null)
-            _Dato(Icons.phone_outlined, 'Teléfono', actual.telefono!),
-          _Dato(Icons.qr_code_2, 'Guía', actual.guia),
-          const SizedBox(height: 24),
+          const SizedBox(height: Espacio.xl),
           if (actual.estado == 'asignado')
-            const Text(
+            const AvisoError(
               'Toca "Iniciar ruta" en Mis entregas para poder confirmar.',
+              icono: Icons.info_rounded,
             ),
           if (actual.sePuedeConfirmar) ...[
-            FilledButton.icon(
-              key: const Key('boton_entregado'),
-              onPressed: () => _confirmar(context, actual, 'entregado'),
-              icon: const Icon(Icons.check_circle_outline),
-              label: const Text('Confirmar entrega'),
+            MarcaTour(
+              MarcasInternas.paradaEntregado,
+              child: Pulso(
+                child: FilledButton.icon(
+                  key: const Key('boton_entregado'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                    backgroundColor: PaletaZonalia.entregado,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () => _confirmar(context, actual, 'entregado'),
+                  icon: const Icon(Icons.check_circle_rounded),
+                  label: const Text('Confirmar entrega'),
+                ),
+              ),
             ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              key: const Key('boton_fallido'),
-              onPressed: () => _confirmar(context, actual, 'fallido'),
-              icon: const Icon(Icons.cancel_outlined),
-              label: const Text('No se pudo entregar'),
+            const SizedBox(height: Espacio.m),
+            MarcaTour(
+              MarcasInternas.paradaFallido,
+              child: OutlinedButton.icon(
+                key: const Key('boton_fallido'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: PaletaZonalia.fallido,
+                  side: const BorderSide(color: PaletaZonalia.fallido),
+                ),
+                onPressed: () => _confirmar(context, actual, 'fallido'),
+                icon: const Icon(Icons.cancel_rounded),
+                label: const Text('No se pudo entregar'),
+              ),
             ),
           ],
         ],
@@ -100,7 +174,7 @@ class _Dato extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icono),
+      leading: Icon(icono, color: Theme.of(context).colorScheme.primary),
       title: Text(valor),
       subtitle: Text(etiqueta),
     );
