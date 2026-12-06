@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 /// - [azul]: el color del logo. Barras, botones principales y textos de marca.
 /// - [azulProfundo]: barras en tema oscuro y fondos de marca.
 /// - [ambar]: acento cálido (paquete). Botón flotante, indicador de la sección activa.
-/// - Los colores de estado ([entregado], [enRuta], [fallido], [pendiente]) son los
-///   mismos en las tarjetas, los chips y los marcadores del mapa.
+/// - Colores fijos por estado, los mismos en toda la app (etiquetas, números de Inicio,
+///   marcadores y ruta del mapa): verde [entregado], ámbar [enRuta], rojo [fallido] y
+///   gris [pendiente] (por asignar o por salir). Nunca se usa otro color para un estado.
 abstract final class PaletaZonalia {
   static const Color azul = Color(0xFF1A3970);
   static const Color azulProfundo = Color(0xFF10254D);
@@ -17,7 +18,11 @@ abstract final class PaletaZonalia {
   static const Color entregado = Color(0xFF2E7D32);
   static const Color enRuta = Color(0xFFF5A623);
   static const Color fallido = Color(0xFFC62828);
-  static const Color pendiente = Color(0xFF607D8B);
+  static const Color pendiente = Color(0xFF757575);
+
+  /// Texto oscuro sobre ámbar: el blanco no se lee bien sobre ese fondo.
+  static Color textoSobre(Color fondo) =>
+      fondo == enRuta ? const Color(0xFF3D2800) : Colors.white;
 
   /// Color de un estado de paquete o de un resultado de entrega.
   static Color deEstado(String estado) => switch (estado) {

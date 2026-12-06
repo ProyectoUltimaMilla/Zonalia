@@ -13,6 +13,7 @@ import 'pantallas/pantalla_reportes.dart';
 import 'pantallas/pantalla_seccion.dart';
 import 'pantallas/pantalla_usuarios.dart';
 import 'seccion.dart';
+import 'tour/tour_guiado.dart';
 
 /// Ancho a partir del cual se usa el riel lateral (tabletas, escritorio y web).
 const double anchoRiel = 600;
@@ -61,7 +62,10 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
             child: LogoZonalia(alto: 36, sobreColor: true),
           ),
           title: Text(seccion.titulo),
-          actions: const [BotonCerrarSesion()],
+          actions: [
+            BotonTutorial(rol: rol),
+            const BotonCerrarSesion(),
+          ],
         ),
         body: contenido,
         bottomNavigationBar: NavigationBar(
@@ -84,7 +88,10 @@ class _MarcoAdaptableState extends State<MarcoAdaptable> {
           child: LogoZonalia(alto: 20, sobreColor: true),
         ),
         title: Text(seccion.titulo),
-        actions: const [BotonCerrarSesion()],
+        actions: [
+          BotonTutorial(rol: rol),
+          const BotonCerrarSesion(),
+        ],
       ),
       body: Row(
         children: [

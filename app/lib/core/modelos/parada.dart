@@ -77,6 +77,7 @@ class Parada {
 
 /// Texto que ve el repartidor para cada estado del paquete.
 String textoEstado(String estado) => switch (estado) {
+  'por_asignar' || 'pendiente' => 'Por asignar',
   'asignado' => 'Por salir',
   'en_ruta' => 'En ruta',
   'entregado' => 'Entregado',
