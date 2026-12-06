@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zonalia/estado/sesion.dart';
 import 'package:zonalia/ui/etiqueta_estado.dart';
+import 'package:zonalia/ui/seccion.dart';
 import 'package:zonalia/ui/tema/tema_zonalia.dart';
 import 'package:zonalia/ui/tour/tour_guiado.dart';
 
@@ -10,16 +11,19 @@ import 'apoyo_ruta.dart';
 import 'pantalla_mapa_test.dart' show abrirMapa, puntos;
 import 'pantalla_panel_test.dart' show ApiPanel, abrirPanel;
 
+/// Abre el tutorial completo desde el botón ? (como "Tutorial completo").
+Future<void> abrirTourCompleto(WidgetTester tester, String rol) async {
+  mostrarTour(tester.element(find.byKey(const Key('boton_tutorial'))), rol);
+  await tester.pumpAndSettle();
+}
+
 /// Diseño de la versión 1.1.0 (#141): tour, colores por estado, Inicio, Mis entregas,
-/// login y ruta recorrida.
+/// login y ruta recorrida. En la 1.2 el tour señala los botones reales (coach marks).
 void main() {
   group('Tour guiado', () {
-    testWidgets('El botón Ver tutorial abre el tour y avanza hasta terminar', (
-      tester,
-    ) async {
+    testWidgets('El tutorial completo avanza hasta terminar', (tester) async {
       await abrirPanel(tester, ApiPanel(), 'admin');
-      await tester.tap(find.byKey(const Key('boton_tutorial')));
-      await tester.pumpAndSettle();
+      await abrirTourCompleto(tester, 'admin');
 
       final total = pasosPara('admin').length;
       expect(find.text('Paso 1 de $total'), findsOneWidget);
@@ -36,9 +40,54 @@ void main() {
     test('Cada rol ve solo lo que puede usar', () {
       String titulos(String rol) =>
           pasosPara(rol).map((p) => p.titulo).join(',');
-      expect(titulos('admin'), contains('Nodos y usuarios'));
-      expect(titulos('supervisor'), isNot(contains('Nodos y usuarios')));
+      expect(titulos('admin'), contains('Estado de los nodos'));
+      expect(titulos('admin'), contains('Usuarios'));
+      expect(titulos('supervisor'), isNot(contains('Estado de los nodos')));
+      expect(titulos('supervisor'), isNot(contains('Usuarios')));
+      expect(titulos('supervisor'), isNot(contains('Demo de fallas')));
       expect(titulos('repartidor'), contains('Confirma cada entrega'));
+      expect(titulos('repartidor'), contains('Cuando no se puede entregar'));
+      expect(titulos('repartidor'), isNot(contains('Manifiesto')));
+    });
+
+    test('El tour explica cada sección que el rol tiene en la navegación', () {
+      for (final rol in ['admin', 'supervisor']) {
+        final titulos = pasosPara(rol).map((p) => p.titulo).join(',');
+        for (final s in seccionesPara(rol)) {
+          expect(titulos, contains(s.titulo), reason: '$rol: ${s.titulo}');
+        }
+      }
+    });
+
+    test('Cada sección dice dónde está y trae sus subfunciones', () {
+      for (final rol in ['admin', 'supervisor', 'repartidor']) {
+        for (final paso in pasosPara(rol)) {
+          expect(paso.detalles, isNotEmpty, reason: '$rol: ${paso.titulo}');
+        }
+      }
+      final reportes = pasosPara('supervisor')
+          .firstWhere((p) => p.titulo == 'Reportes');
+      expect(reportes.donde, 'Reportes');
+      expect(reportes.detalles.length, greaterThanOrEqualTo(4));
+    });
+
+    testWidgets('El tour muestra dónde está la sección y la barra de avance', (
+      tester,
+    ) async {
+      await abrirPanel(tester, ApiPanel(), 'supervisor');
+      await abrirTourCompleto(tester, 'supervisor');
+      expect(find.byKey(const Key('tour_avance')), findsOneWidget);
+      // Paso 1 (bienvenida) no tiene "dónde"; el 2 (Cómo moverte) sí.
+      expect(find.byKey(const Key('tour_donde')), findsNothing);
+      await tester.tap(find.byKey(const Key('tour_siguiente')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tour_donde')), findsOneWidget);
+      await tester.tap(find.text('Anterior'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Paso 1 de ${pasosPara('supervisor').length}'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -137,10 +186,9 @@ void main() {
       expect(find.byKey(const Key('boton_foto')), findsOneWidget);
     });
 
-    testWidgets('El repartidor también tiene Ver tutorial', (tester) async {
+    testWidgets('El repartidor también tiene su tutorial', (tester) async {
       await abrirRepartidor(tester, ApiFalsa([paradaJson(1, 'asignado')]));
-      await tester.tap(find.byKey(const Key('boton_tutorial')));
-      await tester.pumpAndSettle();
+      await abrirTourCompleto(tester, 'repartidor');
       expect(find.text('Inicia tu ruta'), findsNothing);
       expect(find.text('Bienvenido a Zonalia'), findsOneWidget);
     });
