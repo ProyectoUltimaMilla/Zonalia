@@ -489,7 +489,7 @@ PantallaExplicada? explicacionDe(
       BotonExplicado(
         Icons.send_rounded,
         'Enviar',
-        'Se activa cuando hay foto.',
+        'Necesita la foto; si falta, te avisa.',
         alTocarlo:
             'Sale el círculo verde con la palomita. Sin señal se guarda en '
             'el teléfono y se manda sola después.',
