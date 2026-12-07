@@ -11,7 +11,7 @@ requires-python = ">=3.12"
 # 2 dic (docs/seguridad/dependencias.md). Así la imagen de la API se construye igual el día
 # de la evaluación. Para actualizar: cambiar el número aquí, correr pruebas y pip-audit.
 dependencies = [
-    "fastapi==0.165.0",
+    "fastapi==0.165.1",
     "uvicorn[standard]==0.55.0",
     "argon2-cffi==25.1.0",
     "pyjwt==2.15.1",
